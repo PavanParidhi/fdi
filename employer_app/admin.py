@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import DetectionLog
+from .models import SupportTicket, SupportMessage
 
 # Register your models here.
 
@@ -22,3 +23,18 @@ class DetectionLogAdmin(admin.ModelAdmin):
     
     def has_change_permission(self, request, obj=None):
         return False  # Prevent editing of log entries
+
+class SupportMessageInline(admin.TabularInline):
+    model = SupportMessage
+    extra = 0
+    readonly_fields = ('sender', 'role', 'text', 'created_at')
+    can_delete = False
+ 
+ 
+@admin.register(SupportTicket)
+class SupportTicketAdmin(admin.ModelAdmin):
+    list_display = ('id', 'sender', 'subject', 'status', 'created_at', 'resolved_at')
+    search_fields = ('id', 'sender', 'subject')
+    list_filter = ('status', 'created_at')
+    inlines = [SupportMessageInline]
+    readonly_fields = ('id', 'created_at')

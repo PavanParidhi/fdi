@@ -1,0 +1,18 @@
+[Unit]
+Description=Daphne ASGI server for FaceDInterview
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/facedinterview/app  # UPDATE PATH
+Environment="DJANGO_SETTINGS_MODULE=employer_project.settings"
+ExecStart=/usr/bin/python3 -m daphne employer_project.asgi:application --bind 0.0.0.0 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
+

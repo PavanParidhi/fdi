@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .video-container { margin: 20px 0; }
+        video { width: 100%; max-width: 400px; border: 2px solid #ccc; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .info { background-color: #d1ecf1; color: #0c5460; }
+        button { padding: 10px 20px; margin: 5px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Video Connection Test</h1>
+        <p>This page tests your camera and microphone access for the live interview feature.</p>
+        
+        <div class="video-container">
+            <h3>Your Video (Local)</h3>
+            <video id="localVideo" autoplay muted></video>
+        </div>
+        
+        <div class="video-container">
+            <h3>Remote Video (Will appear when connected)</h3>
+            <video id="remoteVideo" autoplay></video>
+        </div>
+        
+        <div id="status" class="status info">
+            Click "Start Test" to begin video connection test
+        </div>
+        
+        <button onclick="startTest()">Start Test</button>
+        <button onclick="stopTest()">Stop Test</button>
+        <button onclick="testWebSocket()">Test WebSocket</button>
+        
+        <div id="logs" style="margin-top: 20px; padding: 10px; background-color: #f8f9fa; border-radius: 5px; max-height: 300px; overflow-y: auto;">
+            <h4>Test Logs:</h4>
+            <div id="logContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let localStream = null;
+        let peerConnection = null;
+        
+        function log(message) {
+            const logContent = document.getElementById('logContent');
+            const timestamp = new Date().toLocaleTimeString();
+            logContent.innerHTML += `<div>[${timestamp}] ${message}</div>`;
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+        
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+        
+        async function startTest() {
+            try {
+                log('Starting video connection test...');
+                updateStatus('Requesting camera and microphone access...', 'info');
+                
+                // Get user media
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 },
+                    audio: true
+                });
+                
+                log('✅ Camera and microphone access granted');
+                updateStatus('Camera and microphone access granted', 'success');
+                
+                // Display local video
+                const localVideo = document.getElementById('localVideo');
+                localVideo.srcObject = localStream;
+                
+                log('✅ Local video stream started');
+                
+                // Test WebRTC peer connection
+                await testWebRTC();
+                
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+                updateStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testWebRTC() {
+            try {
+                log('Testing WebRTC peer connection...');
+                
+                const configuration = {
+                    iceServers: [
+                        { urls: 'stun:stun.l.google.com:19302' },
+                        { urls: 'stun:stun1.l.google.com:19302' }
+                    ]
+                };
+                
+                peerConnection = new RTCPeerConnection(configuration);
+                
+                // Add local stream
+                localStream.getTracks().forEach(track => {
+                    peerConnection.addTrack(track, localStream);
+                });
+                
+                // Handle remote stream
+                peerConnection.ontrack = (event) => {
+                    log('✅ Remote stream received');
+                    const remoteVideo = document.getElementById('remoteVideo');
+                    remoteVideo.srcObject = event.streams[0];
+                };
+                
+                // Create offer
+                const offer = await peerConnection.createOffer();
+                await peerConnection.setLocalDescription(offer);
+                
+                log('✅ WebRTC peer connection test successful');
+                updateStatus('Video connection test completed successfully!', 'success');
+                
+            } catch (error) {
+                log(`❌ WebRTC test failed: ${error.message}`);
+                updateStatus(`WebRTC test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        async function testWebSocket() {
+            try {
+                log('Testing WebSocket connection...');
+                
+                const wsUrl = 'ws://localhost:8000/ws/interview/test-session-123/interviewer/';
+                const socket = new WebSocket(wsUrl);
+                
+                socket.onopen = () => {
+                    log('✅ WebSocket connection opened');
+                    updateStatus('WebSocket connection successful', 'success');
+                };
+                
+                socket.onerror = (error) => {
+                    log(`❌ WebSocket error: ${error}`);
+                    updateStatus('WebSocket connection failed', 'error');
+                };
+                
+                socket.onmessage = (event) => {
+                    log(`📩 WebSocket message: ${event.data}`);
+                };
+                
+            } catch (error) {
+                log(`❌ WebSocket test failed: ${error.message}`);
+                updateStatus(`WebSocket test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        function stopTest() {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            
+            if (peerConnection) {
+                peerConnection.close();
+                peerConnection = null;
+            }
+            
+            const localVideo = document.getElementById('localVideo');
+            const remoteVideo = document.getElementById('remoteVideo');
+            localVideo.srcObject = null;
+            remoteVideo.srcObject = null;
+            
+            log('Test stopped');
+            updateStatus('Test stopped', 'info');
+        }
+    </script>
+</body>
+</html>

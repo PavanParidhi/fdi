@@ -358,7 +358,11 @@ def delete_selected_questions(request):
         assessment_name = request.session.get('assessment_name')
         if assessment_name:
             try:
-                assessment = Assessment.objects.get(name=assessment_name)
+                # Get the most recent assessment with this name to handle duplicates
+                assessment = Assessment.objects.filter(name=assessment_name).order_by('-id').first()
+                if not assessment:
+                    print(f"Assessment '{assessment_name}' not found")
+                    return redirect('dashboard_page')
                 
                 # Get the remaining questions (not removed)
                 if model and mapped_level:
@@ -521,7 +525,15 @@ def invite_candidates_view(request):
     removed_questions = request.session.get('removed_questions', [])
 
     try:
-        assessment = Assessment.objects.get(name=assessment_name)
+        # Get the most recent assessment with this name to handle duplicates
+        assessment = Assessment.objects.filter(name=assessment_name).order_by('-id').first()
+        if not assessment:
+            return render(request, "assessment_questions.html", {
+                "error": f"Assessment '{assessment_name}' not found.",
+                "questions": [],
+                "language": language,
+                "level": level,
+            })
         # Null-safe language handling
         language = get_assessment_language_safe(assessment)
         model = MODEL_MAP.get(language)

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compiler Service Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #output { background: #f8f9fa; padding: 10px; border-radius: 3px; white-space: pre-wrap; }
+        textarea { width: 100%; height: 100px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Compiler Service Test</h1>
+    <p>Testing compiler service at: <strong id="backend-url">Loading...</strong></p>
+    
+    <div class="test-section">
+        <h3>1. Schema Test</h3>
+        <button onclick="testSchema()">Test Schema Endpoint</button>
+        <div id="schema-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>2. Python Test</h3>
+        <textarea id="python-code">print("Hello from VM Compiler!")
+print("Python is working correctly!")</textarea>
+        <button onclick="testPython()">Run Python Code</button>
+        <div id="python-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>3. JavaScript Test</h3>
+        <textarea id="js-code">console.log("JavaScript works in VM!");
+console.log("Node.js is running correctly!");</textarea>
+        <button onclick="testJavaScript()">Run JavaScript Code</button>
+        <div id="js-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>4. Output</h3>
+        <div id="output">Ready to test...</div>
+    </div>
+
+    <script>
+        // Set the backend URL for VM deployment
+        window.COMPILER_BACKEND_URL = 'http://172.23.160.1:3001';
+        const backendUrl = window.COMPILER_BACKEND_URL;
+        
+        document.getElementById('backend-url').textContent = backendUrl;
+        
+        function log(message) {
+            const output = document.getElementById('output');
+            output.textContent += new Date().toLocaleTimeString() + ': ' + message + '\n';
+        }
+        
+        async function testSchema() {
+            const resultDiv = document.getElementById('schema-result');
+            resultDiv.innerHTML = '<p>Testing...</p>';
+            
+            try {
+                const response = await fetch(`${backendUrl}/schema`);
+                if (response.ok) {
+                    const data = await response.json();
+                    resultDiv.innerHTML = `<div class="success"><strong>✅ Schema Test PASSED</strong><br>Found ${Object.keys(data).length} tables: ${Object.keys(data).join(', ')}</div>`;
+                    log('Schema test: PASSED');
+                } else {
+                    resultDiv.innerHTML = `<div class="error"><strong>❌ Schema Test FAILED</strong><br>HTTP ${response.status}</div>`;
+                    log('Schema test: FAILED - HTTP ' + response.status);
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error"><strong>❌ Schema Test FAILED</strong><br>${error.message}</div>`;
+                log('Schema test: FAILED - ' + error.message);
+            }
+        }
+        
+        async function testPython() {
+            const code = document.getElementById('python-code').value;
+            const resultDiv = document.getElementById('python-result');
+            resultDiv.innerHTML = '<p>Running...</p>';
+            
+            try {
+                const response = await fetch(`${backendUrl}/execute`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ language: 'python3', code: code })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.sessionId) {
+                        resultDiv.innerHTML = `<div class="success"><strong>✅ Python Execution Started</strong><br>Session ID: ${result.sessionId}</div>`;
+                        log('Python execution: STARTED - Session ' + result.sessionId);
+                        
+                        // Poll for results
+                        pollResults(result.sessionId, 'python-result');
+                    } else {
+                        resultDiv.innerHTML = `<div class="success"><strong>✅ Python Test PASSED</strong><br>Output: ${result.output || 'No output'}</div>`;
+                        log('Python execution: COMPLETED');
+                    }
+                } else {
+                    const error = await response.text();
+                    resultDiv.innerHTML = `<div class="error"><strong>❌ Python Test FAILED</strong><br>${error}</div>`;
+                    log('Python execution: FAILED - ' + error);
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error"><strong>❌ Python Test FAILED</strong><br>${error.message}</div>`;
+                log('Python execution: FAILED - ' + error.message);
+            }
+        }
+        
+        async function testJavaScript() {
+            const code = document.getElementById('js-code').value;
+            const resultDiv = document.getElementById('js-result');
+            resultDiv.innerHTML = '<p>Running...</p>';
+            
+            try {
+                const response = await fetch(`${backendUrl}/execute`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ language: 'javascript', code: code })
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.sessionId) {
+                        resultDiv.innerHTML = `<div class="success"><strong>✅ JavaScript Execution Started</strong><br>Session ID: ${result.sessionId}</div>`;
+                        log('JavaScript execution: STARTED - Session ' + result.sessionId);
+                        
+                        // Poll for results
+                        pollResults(result.sessionId, 'js-result');
+                    } else {
+                        resultDiv.innerHTML = `<div class="success"><strong>✅ JavaScript Test PASSED</strong><br>Output: ${result.output || 'No output'}</div>`;
+                        log('JavaScript execution: COMPLETED');
+                    }
+                } else {
+                    const error = await response.text();
+                    resultDiv.innerHTML = `<div class="error"><strong>❌ JavaScript Test FAILED</strong><br>${error}</div>`;
+                    log('JavaScript execution: FAILED - ' + error);
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error"><strong>❌ JavaScript Test FAILED</strong><br>${error.message}</div>`;
+                log('JavaScript execution: FAILED - ' + error.message);
+            }
+        }
+        
+        async function pollResults(sessionId, resultElementId) {
+            const maxPolls = 20;
+            let pollCount = 0;
+            
+            const pollInterval = setInterval(async () => {
+                pollCount++;
+                
+                try {
+                    const response = await fetch(`${backendUrl}/poll/${sessionId}`);
+                    const result = await response.json();
+                    
+                    if (!result.isStillRunning) {
+                        clearInterval(pollInterval);
+                        const resultDiv = document.getElementById(resultElementId);
+                        
+                        if (result.error) {
+                            resultDiv.innerHTML = `<div class="error"><strong>❌ Execution FAILED</strong><br>Error: ${result.error}</div>`;
+                            log(`Session ${sessionId}: FAILED - ${result.error}`);
+                        } else {
+                            resultDiv.innerHTML = `<div class="success"><strong>✅ Execution COMPLETED</strong><br>Output: ${result.output || 'No output'}</div>`;
+                            log(`Session ${sessionId}: COMPLETED - ${result.output || 'No output'}`);
+                        }
+                    }
+                } catch (error) {
+                    if (pollCount >= maxPolls) {
+                        clearInterval(pollInterval);
+                        const resultDiv = document.getElementById(resultElementId);
+                        resultDiv.innerHTML = `<div class="error"><strong>❌ Execution TIMEOUT</strong><br>Polling timeout</div>`;
+                        log(`Session ${sessionId}: TIMEOUT`);
+                    }
+                }
+            }, 1000);
+        }
+        
+        // Auto-test schema on page load
+        window.onload = function() {
+            log('Compiler service test page loaded');
+            testSchema();
+        };
+    </script>
+</body>
+</html>

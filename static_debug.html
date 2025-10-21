@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Static Files Debug</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+    </style>
+</head>
+<body>
+    <h1>Static Files Debug Page</h1>
+    
+    <div class="test-section info">
+        <h2>🔍 Debug Information</h2>
+        <p><strong>Current URL:</strong> <span id="current-url"></span></p>
+        <p><strong>User Agent:</strong> <span id="user-agent"></span></p>
+        <p><strong>Timestamp:</strong> <span id="timestamp"></span></p>
+    </div>
+    
+    <div class="test-section">
+        <h2>📁 Direct File Links</h2>
+        <p><a href="/static/css/Question_Style.css" target="_blank">CSS File: /static/css/Question_Style.css</a></p>
+        <p><a href="/static/js/Question_Script.js" target="_blank">JS File: /static/js/Question_Script.js</a></p>
+    </div>
+    
+    <div class="test-section">
+        <h2>🎨 CSS Test</h2>
+        <p>If CSS loads, this section should be styled:</p>
+        <div id="css-test" style="padding: 10px; margin: 10px 0; border: 2px dashed #ccc;">
+            <p>This is a test div for CSS styling.</p>
+        </div>
+        <link rel="stylesheet" href="/static/css/Question_Style.css" onload="document.getElementById('css-status').innerHTML='✅ CSS Loaded Successfully'" onerror="document.getElementById('css-status').innerHTML='❌ CSS Failed to Load'">
+        <p><strong>CSS Status:</strong> <span id="css-status">⏳ Loading...</span></p>
+    </div>
+    
+    <div class="test-section">
+        <h2>⚡ JavaScript Test</h2>
+        <button onclick="testJavaScript()">Test JavaScript</button>
+        <p><strong>JS Status:</strong> <span id="js-status">⏳ Loading...</span></p>
+        <script src="/static/js/Question_Script.js" onload="document.getElementById('js-status').innerHTML='✅ JS Loaded Successfully'" onerror="document.getElementById('js-status').innerHTML='❌ JS Failed to Load'"></script>
+    </div>
+    
+    <div class="test-section">
+        <h2>🔧 Console Errors</h2>
+        <p>Check the browser console (F12) for any 404 errors or other issues.</p>
+        <button onclick="checkConsoleErrors()">Check for Errors</button>
+        <div id="console-errors"></div>
+    </div>
+    
+    <script>
+        // Set debug information
+        document.getElementById('current-url').textContent = window.location.href;
+        document.getElementById('user-agent').textContent = navigator.userAgent;
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+        
+        function testJavaScript() {
+            document.getElementById('js-status').innerHTML = '✅ JavaScript is working!';
+        }
+        
+        function checkConsoleErrors() {
+            // This function would need to be implemented to capture console errors
+            document.getElementById('console-errors').innerHTML = 'Check the browser console (F12) for detailed error information.';
+        }
+        
+        // Test if files are accessible
+        fetch('/static/css/Question_Style.css')
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById('css-status').innerHTML = '✅ CSS Accessible (Status: ' + response.status + ')';
+                } else {
+                    document.getElementById('css-status').innerHTML = '❌ CSS Error (Status: ' + response.status + ')';
+                }
+            })
+            .catch(error => {
+                document.getElementById('css-status').innerHTML = '❌ CSS Network Error: ' + error.message;
+            });
+            
+        fetch('/static/js/Question_Script.js')
+            .then(response => {
+                if (response.ok) {
+                    document.getElementById('js-status').innerHTML = '✅ JS Accessible (Status: ' + response.status + ')';
+                } else {
+                    document.getElementById('js-status').innerHTML = '❌ JS Error (Status: ' + response.status + ')';
+                }
+            })
+            .catch(error => {
+                document.getElementById('js-status').innerHTML = '❌ JS Network Error: ' + error.message;
+            });
+    </script>
+</body>
+</html>

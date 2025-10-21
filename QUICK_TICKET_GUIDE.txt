@@ -1,0 +1,65 @@
+╔══════════════════════════════════════════════════════════════════╗
+║           HOW TO CREATE A SUPPORT TICKET - QUICK GUIDE          ║
+╚══════════════════════════════════════════════════════════════════╝
+
+❌ WRONG WAY (No Ticket Created):
+┌────────────────────────────────────────────┐
+│  Bot    [Assistant]  Live Chat            │  ← On "Assistant" tab
+├────────────────────────────────────────────┤
+│  💬 Assistant Mode - General help         │  ← Blue banner
+│     (no ticket created)                   │
+├────────────────────────────────────────────┤
+│  Bot: I am your assistant...              │
+│                                            │
+├────────────────────────────────────────────┤
+│  Type message... [Send]                   │
+└────────────────────────────────────────────┘
+Result: Only gets AI response, NO TICKET! ❌
+
+
+✅ CORRECT WAY (Ticket Created):
+┌────────────────────────────────────────────┐
+│  Bot    Assistant  [Live Chat]            │  ← Click "Live Chat" tab!
+├────────────────────────────────────────────┤
+│  🎫 Live Support - Ticket will be created │  ← Green banner
+├────────────────────────────────────────────┤
+│  Bot: Welcome to Live Support!            │
+│  Your message will create a ticket...     │
+│                                            │
+├────────────────────────────────────────────┤
+│  Describe your issue... [Send]            │  ← Type & Send
+└────────────────────────────────────────────┘
+Result: Ticket created! ✅
+
+┌───────────────────────────────────────────┐
+│  ✓ Support Ticket Created!               │  ← Notification appears
+│    Ticket #123 - We'll respond soon.     │
+└───────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════
+
+STEP-BY-STEP INSTRUCTIONS:
+
+1. Click the blue chat bubble button (bottom-right corner)
+   
+2. Click the "Live Chat" tab (it's pulsing to get your attention!)
+   
+3. Look for the GREEN banner that says "🎫 Live Support"
+   
+4. Type your message and click Send
+   
+5. You'll see a notification: "Support Ticket Created! Ticket #XXX"
+
+═══════════════════════════════════════════════════════════════════
+
+REMEMBER:
+- "Assistant" tab = Quick answers, NO ticket ❌
+- "Live Chat" tab = Creates ticket for support team ✅
+
+Look for these visual cues:
+  💬 Blue banner = Assistant (no ticket)
+  🎫 Green banner = Live Chat (creates ticket)
+
+═══════════════════════════════════════════════════════════════════
+
