@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+  <meta charset="UTF-8" />
+  <title>Candidate Assessment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <style>
+    /* Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Utility Classes */
+    .hidden {
+      display: none;
+    }
+
+    .block {
+      display: block;
+    }
+
+    .flex {
+      display: flex;
+    }
+
+    .grid {
+      display: grid;
+    }
+
+    .relative {
+      position: relative;
+    }
+
+    .fixed {
+      position: fixed;
+    }
+
+    /* Layout Classes */
+    .flex-1 {
+      flex: 1 1 0%;
+    }
+
+    .items-center {
+      align-items: center;
+    }
+
+    .justify-between {
+      justify-content: space-between;
+    }
+
+    .justify-center {
+      justify-content: center;
+    }
+
+    .grid-cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    /* Spacing Classes */
+    .gap-2 {
+      gap: 0.5rem;
+    }
+
+    .px-4 {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .px-6 {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+
+    .py-2 {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .p-2 {
+      padding: 0.5rem;
+    }
+
+    .p-4 {
+      padding: 1rem;
+    }
+
+    .p-6 {
+      padding: 1.5rem;
+    }
+
+    .mb-1 {
+      margin-bottom: 0.25rem;
+    }
+
+    .mb-2 {
+      margin-bottom: 0.5rem;
+    }
+
+    .mt-8 {
+      margin-top: 2rem;
+    }
+
+    /* Typography Classes */
+    .text-left {
+      text-align: left;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .text-white {
+      color: #ffffff;
+    }
+
+    .text-gray-700 {
+      color: #374151;
+    }
+
+    .text-gray-800 {
+      color: #1f2937;
+    }
+
+    .text-gray-900 {
+      color: #111827;
+    }
+
+    .text-yellow-800 {
+      color: #92400e;
+    }
+
+    .text-red-600 {
+      color: #dc2626;
+    }
+
+    .text-blue-600 {
+      color: #2563eb;
+    }
+
+    .text-sm {
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+
+    .text-lg {
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+    }
+
+    .font-bold {
+      font-weight: 700;
+    }
+
+    .font-semibold {
+      font-weight: 600;
+    }
+
+    .underline {
+      text-decoration: underline;
+    }
+
+    /* Background Colors */
+    .bg-gray-50 {
+      background-color: #f9fafb;
+    }
+
+    .bg-gray-300 {
+      background-color: #d1d5db;
+    }
+
+    .bg-yellow-100 {
+      background-color: #fef3c7;
+    }
+
+    .bg-red-100 {
+      background-color: #fee2e2;
+    }
+
+    .bg-red-500 {
+      background-color: #ef4444;
+    }
+
+    .bg-green-100 {
+      background-color: #d1fae5;
+    }
+
+    .bg-green-500 {
+      background-color: #10b981;
+    }
+
+    .bg-green-600 {
+      background-color: #059669;
+    }
+
+    .bg-blue-600 {
+      background-color: #2563eb;
+    }
+
+    .bg-yellow-500 {
+      background-color: #eab308;
+    }
+
+    /* Border Classes */
+    .border-r {
+      border-right-width: 1px;
+      border-color: #e5e7eb;
+      border-style: solid;
+    }
+
+    .rounded {
+      border-radius: 0.25rem;
+    }
+
+    .rounded-lg {
+      border-radius: 0.5rem;
+    }
+
+    /* Shadow Classes */
+    .shadow {
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    /* Opacity Classes */
+    .opacity-90 {
+      opacity: 0.9;
+    }
+
+    .opacity-50 {
+      opacity: 0.5;
+    }
+
+    /* Pointer Events */
+    .pointer-events-none {
+      pointer-events: none;
+    }
+
+    /* Custom Component Classes */
+    .max-w-6xl {
+      max-width: 72rem;
+    }
+
+    .mx-auto {
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .min-w-90 {
+      min-width: 90px;
+    }
+
+    /* Header Styles */
+    .header-container {
+      color: #ffffff;
+      text-align: center;
+      background-color: #059669;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+    }
+
+    .header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    /* Alert Styles */
+    .timeout-alert {
+      background-color: #fef3c7;
+      color: #92400e;
+      text-align: center;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+    }
+
+    /* Main Container */
+    .main-container {
+      display: flex;
+      max-width: 72rem;
+      margin-left: auto;
+      margin-right: auto;
+      margin-top: 2rem;
+      background-color: #ffffff;
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    /* Sidebar Styles */
+    .sidebar {
+      padding: 1rem;
+      border-right: 1px solid #e5e7eb;
+      min-width: 90px;
+      background-color: #f9fafb;
+    }
+
+    .sidebar-title {
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+      color: #374151;
+      text-align: center;
+    }
+
+    .sidebar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+
+    .question-panel {
+      position: relative;
+      background: #fff;
+      border-radius: 0.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      transition: background 0.3s;
+      overflow: hidden;
+    }
+
+    .question-panel::before {
+      content: "Face D Interview";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-20deg);
+      font-size: 2.5rem;
+      color: rgba(0, 0, 0, 0.08);
+      font-weight: 1500px;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .sidebar-btn {
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: 0.5rem;
+      background: #e0e7ff;
+      color: #1d2686;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-btn.active,
+    .sidebar-btn.answered {
+      background: #1d2686 !important;
+      color: #fff !important;
+    }
+
+    .question-panel.bg-green-100 { 
+      background: #d1fae5 !important; 
+    }
+
+    .question-panel.bg-red-100 { 
+      background: #fee2e2 !important; 
+    }
+
+    /* Content Area */
+    .content-area {
+      flex: 1 1 0%;
+      padding: 1.5rem;
+    }
+
+    /* Question Styles */
+    .question-title {
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+      font-size: 1.125rem;
+      line-height: 1.75rem;
+      color: #111827;
+    }
+
+    .question-text {
+      margin-bottom: 0.5rem;
+      color: #1f2937;
+    }
+
+    .options-title {
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .options-list {
+      margin-bottom: 0.5rem;
+    }
+
+    .option-label {
+      display: block;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .clear-response {
+      color: #2563eb;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      text-decoration: underline;
+    }
+
+    /* Error Container */
+    .error-container {
+      background-color: #fee2e2;
+      padding: 1rem;
+      border-radius: 0.25rem;
+    }
+
+    .error-title {
+      font-weight: 700;
+      color: #991b1b;
+    }
+
+    /* Feedback */
+    #feedback {
+      padding: 0.5rem;
+      border-radius: 0.25rem;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    /* Navigation Buttons */
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+
+    .btn-prev {
+      padding-left: 1rem;
+      padding-right: 1rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      background-color: #d1d5db;
+      border-radius: 0.25rem;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn-prev:hover:not(:disabled) {
+      background-color: #9ca3af;
+    }
+
+    .btn-prev:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .btn-next {
+      padding-left: 1rem;
+      padding-right: 1rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      background-color: #2563eb;
+      color: #ffffff;
+      border-radius: 0.25rem;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn-next:hover:not(:disabled) {
+      background-color: #1d4ed8;
+    }
+
+    .btn-next:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Submit Button */
+    .submit-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .btn-submit {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      background-color: #059669;
+      color: #ffffff;
+      border-radius: 0.25rem;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background-color: #047857;
+    }
+
+    .btn-submit:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Review Options List */
+    .review-options-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .review-options-list li {
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Popup Messages */
+    .popup-message {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #D32F2F;
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+      z-index: 9999;
+      opacity: 0.95;
+      animation: slide-down 0.4s ease-out;
+    }
+
+    @keyframes slide-in {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 0.95; }
+    }
+
+    @keyframes slide-down {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 0.95; }
+    }
+  </style>
+</head>
+<body>
+<!-- Popup Container -->
+<div id="popupContainer"></div>
+
+<div class="header-container">
+  <div class="header-flex">
+    <div class="text-left">
+      <div class="text-sm opacity-90">Assessment: {{ assessment.name|default:"Python Assessment" }}</div>
+    </div>
+    <div>⏱ Time Left: <span id="timer">--:--</span></div>
+  </div>
+</div>
+<div id="timeoutAlert" class="hidden timeout-alert">
+  ⏱ Time's up! Submitting your assessment...
+</div>
+
+<div class="main-container">
+  <div class="sidebar">
+    <div class="sidebar-title">Q Panel</div>
+    <div class="sidebar-grid">
+      {% for q in questions %}
+      <button type="button"
+              data-index="{{ forloop.counter0 }}"
+              class="sidebar-btn {% if forloop.first %}active{% endif %}">
+        {{ forloop.counter|stringformat:"02d" }}
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="content-area">
+
+
+    <form id="assessmentForm">
+      {% for q in questions %}
+      <div class="question-panel"
+           data-question="{{ forloop.counter0 }}"
+           data-qid="{{ q.id }}"
+           {% if not forloop.first %}style="display:none"{% endif %}>
+        <div class="question-title">{% if questions|length > 1 %}Question {{ forloop.counter }}{% else %}Question{% endif %}</div>
+        <div class="question-text">{% if q.question_text_full %}{{ q.question_text_full|safe }}{% else %}{{ q.text|safe }}{% endif %}</div>
+        {% if q.question_type == "MCQ" %}
+      <div class="options-title">Options</div>
+      <div class="options-list">
+        {% if q.options %}
+          {% for option in q.options %}
+            <label class="option-label">
+              <input type="radio"
+                     name="question_{{ forloop.parentloop.counter0 }}"
+                     value="{{ forloop.counter0 }}"
+                     class="option-radio"
+                     data-question="{{ forloop.parentloop.counter0 }}"
+                     data-option="{{ forloop.counter0 }}">
+              <span>{% if option.text %}{{ option.text }}{% else %}{{ option }}{% endif %}</span>
+            </label>
+          {% endfor %}
+        {% endif %}
+      </div>
+      <a href="#" class="clear-response" onclick="clearResponse('{{ forloop.counter0 }}');return false;">Clear Response</a>
+    {% elif q.question_type == "MSQ" or q.question_type == "Multiple Selection" %}
+      <div class="options-title">Options</div>
+      <div class="options-list">
+        {% if q.options %}
+          {% for option in q.options %}
+            <label class="option-label">
+              <input type="checkbox"
+                     name="question_{{ forloop.parentloop.counter0 }}[]"
+                     value="{{ forloop.counter0 }}"
+                     class="option-radio"
+                     data-question="{{ forloop.parentloop.counter0 }}"
+                     data-option="{{ forloop.counter0 }}">
+              <span>{% if option.text %}{{ option.text }}{% else %}{{ option }}{% endif %}</span>
+            </label>
+          {% endfor %}
+        {% endif %}
+      </div>
+      <a href="#" class="clear-response" onclick="clearResponse('{{ forloop.counter0 }}');return false;">Clear Response</a>
+    {% elif q.question_type == "True or False" %}
+      <ul class="review-options-list">
+        <li>
+          <input type="radio" name="question_{{ forloop.counter0 }}" value="True" class="option-radio">
+          <label>True</label>
+        </li>
+        <li>
+          <input type="radio" name="question_{{ forloop.counter0 }}" value="False" class="option-radio">
+          <label>False</label>
+        </li>
+      </ul>
+      <a href="#" class="clear-response" onclick="clearResponse('{{ forloop.counter0 }}');return false;">Clear Response</a>
+    {% elif q.question_type == "Text Entry" %}
+      <input type="text"
+             name="question_{{ forloop.counter0 }}"
+             class="option-radio"
+             style="margin-left: 8px; padding: 5px; border-radius: 4px; border: 1px solid #ccc; width: 250px;" />
+    {% elif q.question_type == "Text Drop Down" %}
+      <select name="question_{{ forloop.counter0 }}"
+              class="option-radio"
+              style="padding: 5px 8px; border-radius: 4px; border: 1px solid #ccc;">
+        <option value="">Select...</option>
+        {% if q.options %}
+          {% for option in q.options %}
+            <option value="{% if option.text %}{{ option.text }}{% else %}{{ option }}{% endif %}">{% if option.text %}{{ option.text }}{% else %}{{ option }}{% endif %}</option>
+          {% endfor %}
+        {% endif %}
+      </select>
+    {% elif q.question_type == "Essay Type" or q.question_type == "Open Ended" or q.question_type == "Descriptive" %}
+      <textarea name="question_{{ forloop.counter0 }}"
+                rows="5"
+                class="option-radio"
+                style="width: 100%; min-height: 120px; margin-top: 10px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;"></textarea>
+    {% else %}
+      <!-- Default fallback for any other question types -->
+      {% if q.options %}
+        <div class="options-title">Options</div>
+        <div class="options-list">
+          {% for option in q.options %}
+            <label class="option-label">
+              <input type="radio"
+                     name="question_{{ forloop.parentloop.counter0 }}"
+                     value="{{ forloop.counter0 }}"
+                     class="option-radio"
+                     data-question="{{ forloop.parentloop.counter0 }}"
+                     data-option="{{ forloop.counter0 }}">
+              <span>{% if option.text %}{{ option.text }}{% else %}{{ option }}{% endif %}</span>
+            </label>
+          {% endfor %}
+        </div>
+        <a href="#" class="clear-response" onclick="clearResponse('{{ forloop.counter0 }}');return false;">Clear Response</a>
+      {% else %}
+        <div class="mb-2 text-red-600">No options found for this question type: {{ q.question_type }}</div>
+      {% endif %}
+    {% endif %}
+      </div>
+      {% empty %}
+      <div class="error-container">
+        <h3 class="error-title">No questions found!</h3>
+        <p>Please check if the assessment has questions assigned.</p>
+      </div>
+      {% endfor %}
+    </form>
+
+    <div id="feedback" class="hidden"></div>
+
+    <div class="nav-container">
+      <button id="prevBtn" class="btn-prev" disabled>Previous</button>
+      <button id="nextBtn" class="btn-next">Next</button>
+    </div>
+
+    <div id="submitWrapper" class="hidden submit-wrapper">
+      <button id="submitBtn" class="btn-submit">
+        Submit
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+  const form = document.getElementById('assessmentForm');
+  const submitBtn = document.getElementById('submitBtn');
+
+  // Prevent form from submitting automatically
+  form.addEventListener('submit', (e) => {
+    e.preventDefault(); // Prevent default form submission
+    // We handle submission through our custom submit button click handler
+  });
+</script>
+
+<!-- Video Window at Bottom Right -->
+<div id="video-window" style="
+  position: fixed;
+  bottom: 10px;
+  left: 24px;
+  width: 260px;
+  height: 150px;
+  background: #000;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  z-index: 9999;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+">
+  <video id="webcam-video" width="100%" height="100%" autoplay muted playsinline style="object-fit: cover;"></video>
+</div>
+
+<script>
+  const questions = document.querySelectorAll('.question-panel');
+  const sidebarBtns = document.querySelectorAll('.sidebar-btn');
+  let current = 0;
+  let answers = Array(questions.length).fill(null);
+  const question_ids = Array.from(questions).map(q => q.getAttribute('data-qid'));
+  let responseData = null;
+
+  function saveCurrentAnswer() {
+    const radios = questions[current].querySelectorAll('input[type="radio"]');
+    const checkboxes = questions[current].querySelectorAll('input[type="checkbox"]');
+    
+    // Handle radio buttons (single selection)
+    if (radios.length > 0) {
+      radios.forEach(radio => {
+        if (radio.checked) {
+          answers[current] = radio.value;
+          sidebarBtns[current].classList.add('answered');
+        }
+      });
+    }
+    
+    // Handle checkboxes (multiple selection)
+    if (checkboxes.length > 0) {
+      const selectedCheckboxes = Array.from(checkboxes)
+        .filter(checkbox => checkbox.checked)
+        .map(checkbox => checkbox.value);
+      
+      if (selectedCheckboxes.length > 0) {
+        answers[current] = selectedCheckboxes;
+        sidebarBtns[current].classList.add('answered');
+      } else {
+        answers[current] = null;
+        sidebarBtns[current].classList.remove('answered');
+      }
+    }
+  }
+
+  function restoreAnswer(idx) {
+    const radios = questions[idx].querySelectorAll('input[type="radio"]');
+    const checkboxes = questions[idx].querySelectorAll('input[type="checkbox"]');
+    
+    // Handle radio buttons (single selection)
+    if (radios.length > 0) {
+      radios.forEach(radio => {
+        radio.checked = (answers[idx] === radio.value);
+      });
+    }
+    
+    // Handle checkboxes (multiple selection)
+    if (checkboxes.length > 0) {
+      const selectedValues = answers[idx];
+      if (Array.isArray(selectedValues)) {
+        checkboxes.forEach(checkbox => {
+          checkbox.checked = selectedValues.includes(checkbox.value);
+        });
+      } else {
+        checkboxes.forEach(checkbox => {
+          checkbox.checked = false;
+        });
+      }
+    }
+  }
+
+  function showFeedback(index) {
+    const feedback = document.getElementById('feedback');
+    if (!responseData) return feedback.classList.add("hidden");
+
+    const isCorrect = responseData.results[index] === true;
+    const correctAnswer = responseData.correct_answers[index];
+
+    if (answers[index] === null || answers[index] === '') {
+  feedback.innerHTML = "Option not selected.";
+  // feedback.innerHTML = "Option not selected.<br>Correct answer: " + correctAnswer;
+  // feedback.innerHTML = "Incorrect.<br>Correct answer: Python"; 
+  feedback.className = "bg-yellow-500";
+} else if (isCorrect) {
+  feedback.textContent = "Correct!";
+  feedback.className = "bg-green-500";
+} else {
+  feedback.innerHTML = "Incorrect.<br>Correct answer: " + correctAnswer;
+feedback.className = "bg-red-500";
+
+}
+
+
+    feedback.className = (isCorrect ? "bg-green-500" : "bg-red-500");
+    feedback.classList.remove("hidden");
+  }
+
+  function showQuestion(index) {
+    console.log('showQuestion called with index:', index, 'Total questions:', questions.length);
+    
+    if (questions[current]) {
+      questions[current].style.display = 'none';
+    }
+    if (sidebarBtns[current]) {
+      sidebarBtns[current].classList.remove('active');
+    }
+    saveCurrentAnswer();
+    current = index;
+    
+    if (questions[current]) {
+      questions[current].style.display = '';
+      console.log('Question displayed:', questions[current].textContent.substring(0, 50) + '...');
+    } else {
+      console.log('Question not found at index:', current);
+    }
+    
+    if (sidebarBtns[current]) {
+      sidebarBtns[current].classList.add('active');
+    }
+
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === questions.length - 1;
+
+    restoreAnswer(current);
+
+    const submitWrapper = document.getElementById('submitWrapper');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Show submit button on last question
+    if (current === questions.length - 1) {
+      submitWrapper.classList.remove('hidden');
+      if (submitBtn) {
+        submitBtn.disabled = false; // Ensure submit button is enabled
+        submitBtn.textContent = 'Submit';
+        submitBtn.style.backgroundColor = '#059669';
+      }
+    } else {
+      submitWrapper.classList.add('hidden');
+    }
+
+    showFeedback(current);
+  }
+
+  sidebarBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => showQuestion(idx));
+  });
+
+  document.getElementById('prevBtn').addEventListener('click', e => {
+    e.preventDefault();
+    if (current > 0) showQuestion(current - 1);
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', e => {
+    e.preventDefault();
+    if (current < questions.length - 1) showQuestion(current + 1);
+  });
+
+  function clearResponse(idx) {
+    const radios = questions[idx].querySelectorAll('input[type="radio"]');
+    const checkboxes = questions[idx].querySelectorAll('input[type="checkbox"]');
+    
+    // Clear radio buttons
+    radios.forEach(r => r.checked = false);
+    
+    // Clear checkboxes
+    checkboxes.forEach(cb => cb.checked = false);
+    
+    answers[idx] = null;
+    sidebarBtns[idx].classList.remove('answered');
+  }
+
+  let totalSeconds = Number("{{ total_seconds|default:0 }}");
+
+  function updateTimer() {
+    const min = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const sec = String(totalSeconds % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = `${min}:${sec}`;
+
+    if (totalSeconds > 0) {
+      totalSeconds--;
+    } else {
+      clearInterval(timerInterval);
+      document.getElementById('timeoutAlert').classList.remove("hidden");
+      setTimeout(() => document.getElementById('submitBtn').click(), 1000);
+    }
+  }
+
+  let timerInterval = setInterval(updateTimer, 1000);
+  updateTimer();
+
+  document.getElementById('submitBtn').addEventListener('click', function (e) {
+    e.preventDefault();
+    
+    console.log('Submit button clicked');
+    
+    // Prevent multiple submissions
+    if (this.disabled) {
+      console.log('Submit button already disabled');
+      return;
+    }
+    
+    console.log('Starting submission process...');
+    clearInterval(timerInterval);
+    this.disabled = true;
+
+    // Collect all answers
+    answers = Array.from(questions).map((qPanel) => {
+      const radios = qPanel.querySelectorAll('input[type="radio"]');
+      const checkboxes = qPanel.querySelectorAll('input[type="checkbox"]');
+      
+      // Handle radio buttons (single selection)
+      if (radios.length > 0) {
+        const selected = qPanel.querySelector('input[type="radio"]:checked');
+        return selected ? selected.value : null;
+      }
+      
+      // Handle checkboxes (multiple selection)
+      if (checkboxes.length > 0) {
+        const selectedCheckboxes = Array.from(checkboxes)
+          .filter(checkbox => checkbox.checked)
+          .map(checkbox => checkbox.value);
+        return selectedCheckboxes.length > 0 ? selectedCheckboxes : null;
+      }
+      
+      return null;
+    });
+
+    // Show loading state
+    this.textContent = 'Submitting...';
+    this.style.backgroundColor = '#9ca3af';
+
+    console.log('Sending answers:', answers);
+    console.log('Question IDs:', question_ids);
+    console.log('Token:', "{{ token }}");
+    
+    fetch("{% url 'check_answers' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}"
+      },
+      body: JSON.stringify({
+        answers: answers,
+        question_ids: question_ids,
+        token: "{{ token }}"
+      })
+    })
+    .then(res => {
+      console.log('Response status:', res.status);
+      console.log('Response headers:', res.headers);
+      
+      if (!res.ok) {
+        return res.text().then(text => {
+          console.log('Error response body:', text);
+          throw new Error(`HTTP ${res.status}: ${text}`);
+        });
+      }
+      return res.json();
+    })
+    .then(data => {
+      console.log('Success response:', data);
+      
+      // ✅ Disable everything
+      localStorage.setItem('assessmentSubmitted', 'true');
+      disableAllButtonsForSubmission();
+      
+      // Show success message
+      this.textContent = 'Submitted Successfully!';
+      this.style.backgroundColor = '#10b981';
+      
+      // Redirect to thank you page after a short delay
+      setTimeout(() => {
+        window.location.href = "{% url 'thank_you' %}?token={{ token }}&message=Assessment submitted successfully!";
+      }, 1500);
+    })
+    .catch(error => {
+      console.error('Error submitting assessment:', error);
+      this.textContent = 'Submit';
+      this.disabled = false;
+      this.style.backgroundColor = '#059669';
+      
+      // Show more detailed error message
+      let errorMessage = 'Error submitting assessment. Please try again.';
+      if (error.message.includes('HTTP')) {
+        errorMessage = `Server Error: ${error.message}`;
+      } else if (error.message.includes('Failed to fetch')) {
+        errorMessage = 'Network Error: Unable to connect to server. Please check your connection.';
+      }
+      
+      alert(errorMessage);
+    });
+  });
+
+  function disableAllButtons() {
+    // Disable navigation buttons
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+
+    // Disable all Clear Response links
+    document.querySelectorAll('a[onclick^="clearResponse"]').forEach(link => {
+      link.classList.add('pointer-events-none', 'opacity-50');
+      link.onclick = function(e) { e.preventDefault(); return false; };
+      link.tabIndex = -1;
+    });
+
+    // Disable all radio buttons
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+      radio.disabled = true;
+    });
+
+    // Hide question panel
+    const questionPanel = document.querySelector('.max-w-6xl');
+    if (questionPanel) {
+      questionPanel.style.display = 'none';
+    }
+  }
+
+  function disableAllButtonsForSubmission() {
+    // This function is specifically for normal submission (not violation termination)
+    // Disable navigation buttons
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
+    if (submitBtn) submitBtn.disabled = true;
+
+    // Disable all Clear Response links
+    document.querySelectorAll('a[onclick^="clearResponse"]').forEach(link => {
+      link.classList.add('pointer-events-none', 'opacity-50');
+      link.onclick = function(e) { e.preventDefault(); return false; };
+      link.tabIndex = -1;
+    });
+
+    // Disable all radio buttons
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+      radio.disabled = true;
+    });
+
+    // Hide question panel but keep submit button visible for feedback
+    const questionPanel = document.querySelector('.max-w-6xl');
+    if (questionPanel) {
+      questionPanel.style.display = 'none';
+    }
+  }
+
+    // ✅ Initialize the first question on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('DOMContentLoaded triggered');
+      console.log('Questions found:', questions.length);
+      
+      // Clear any existing localStorage to ensure fresh start
+      localStorage.removeItem('assessmentSubmitted');
+      console.log('Cleared localStorage');
+      
+      if (questions.length > 0) {
+        console.log('Calling showQuestion(0)');
+        showQuestion(0);
+        // Ensure submit button is visible on last question
+        if (questions.length === 1) {
+          const submitWrapper = document.getElementById('submitWrapper');
+          if (submitWrapper) {
+            submitWrapper.classList.remove('hidden');
+          }
+        }
+      } else {
+        console.log('No questions found to display');
+      }
+    });
+  </script>
+
+  <!-- Proxy Detection System -->
+  <script>
+    // ==========================
+    // PROXY DETECTION VARIABLES
+    // ==========================
+    let streamInterval = null;
+    let cameraReady = false;
+    let isCameraOn = true;
+    let lastPersonDetectedTime = Date.now();
+    let noPersonPopupShown = false;
+    const videoElement = document.getElementById('webcam-video');
+    const popupContainer = document.getElementById('popupContainer');
+
+    // Violation count tracking
+    let violationCount = 0;
+    const violationLimit = 4;
+
+    // Detection thresholds and timing
+    const NO_PERSON_THRESHOLD = 10000; // 10 seconds without person detection
+    const DETECTION_PAUSE_DURATION = 7000; // 7 seconds pause after violation
+    let isDetectionPaused = false;
+    let pauseTimeout = null;
+
+    // ==========================
+    // CAMERA INITIALIZATION
+    // ==========================
+    window.addEventListener('DOMContentLoaded', function() {
+      console.log('Camera initialization started');
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+          .then(function(stream) {
+            console.log('Camera access granted');
+            videoElement.srcObject = stream;
+            videoElement.onloadedmetadata = function() {
+              cameraReady = true;
+              startDetection(); // Start detection once camera is ready
+              console.log('Camera ready, detection started');
+            };
+          })
+          .catch(function(err) {
+            console.error('Camera access denied:', err);
+            showPopup('Camera access required for assessment');
+          });
+      } else {
+        console.error('Camera not supported');
+        showPopup('Camera not supported');
+      }
+    });
+
+    // ==========================
+    // DETECTION CONTROL
+    // ==========================
+    function startDetection() {
+      if (!streamInterval && !isDetectionPaused) {
+        streamInterval = setInterval(sendFrame, 1000); // Check every second for threshold detection
+        console.log("Detection started.");
+      }
+    }
+
+    function stopDetection() {
+      if (streamInterval) {
+        clearInterval(streamInterval);
+        streamInterval = null;
+        console.log("Detection stopped.");
+      }
+    }
+
+    function pauseDetection() {
+      if (isDetectionPaused) return; // Already paused
+      
+      isDetectionPaused = true;
+      stopDetection();
+      console.log(`Detection paused for ${DETECTION_PAUSE_DURATION/1000} seconds to allow settling.`);
+      
+      // Clear any existing pause timeout
+      if (pauseTimeout) {
+        clearTimeout(pauseTimeout);
+      }
+      
+      // Resume detection after pause duration
+      pauseTimeout = setTimeout(() => {
+        isDetectionPaused = false;
+        if (isCameraOn) {
+          startDetection();
+          console.log("Detection resumed after pause.");
+        }
+      }, DETECTION_PAUSE_DURATION);
+    }
+
+    // ==========================
+    // POPUP ALERTS
+    // ==========================
+    function showPopup(message) {
+      const popup = document.createElement('div');
+      popup.className = 'popup-message';
+      popup.textContent = message;
+      popupContainer.appendChild(popup);
+      setTimeout(() => popup.remove(), 6000);
+    }
+
+    // ==========================
+    // Register Violation with 7-second pause for settling
+    // ==========================
+    function registerViolation(reason) {
+      violationCount += 1;
+
+      if (violationCount >= violationLimit) {
+        showPopup(`❌ Maximum warnings reached. Assessment is ending.`);
+        endInterview();
+      } else {
+        showPopup(`⚠️ ${reason} `);
+        pauseDetection(); // Pause detection for 7 seconds to allow settling
+      }
+    }
+
+    // ==========================
+    // END INTERVIEW FUNCTION
+    // ==========================
+    function endInterview() {
+      // Stop detection and clear any pending timeouts
+      stopDetection();
+      if (pauseTimeout) {
+        clearTimeout(pauseTimeout);
+      }
+      
+      // Disable all functionality
+      disableAllButtons();
+      
+      // Hide assessment content and show only video screen
+      hideAssessmentContent();
+      
+      // Show final message
+      showPopup('❌ Assessment terminated due to violations.');
+      
+      // Set termination flag in localStorage for security monitoring
+      localStorage.setItem('assessmentTerminated', 'true');
+      
+      // Notify backend to close this attempt so it cannot be re-opened
+      try {
+        fetch("{% url 'terminate_assessment' %}", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+          },
+          body: JSON.stringify({ token: "{{ token }}" })
+        }).catch(() => {});
+      } catch (e) {}
+
+      // Redirect to thank you page after delay
+      setTimeout(() => {
+        window.location.href = "{% url 'thank_you' %}?token={{ token }}&message=Assessment terminated due to violations.";
+      }, 3000);
+    }
+
+    // ==========================
+    // HIDE ASSESSMENT CONTENT FUNCTION
+    // ==========================
+    function hideAssessmentContent() {
+      // Hide the main assessment container
+      const assessmentContainer = document.querySelector('.max-w-6xl');
+      if (assessmentContainer) {
+        assessmentContainer.style.display = 'none';
+      }
+      
+      // Hide the sidebar
+      const sidebar = document.querySelector('.bg-gray-100');
+      if (sidebar) {
+        sidebar.style.display = 'none';
+      }
+      
+      // Hide navigation buttons
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      
+      if (prevBtn) prevBtn.style.display = 'none';
+      if (nextBtn) nextBtn.style.display = 'none';
+      if (submitBtn) submitBtn.style.display = 'none';
+      
+      // Hide timer
+      const timer = document.getElementById('timer');
+      if (timer) {
+        timer.style.display = 'none';
+      }
+      
+      // Show only the video feed
+      const videoContainer = document.querySelector('.video-container');
+      if (videoContainer) {
+        videoContainer.style.position = 'fixed';
+        videoContainer.style.top = '0';
+        videoContainer.style.left = '0';
+        videoContainer.style.width = '100%';
+        videoContainer.style.height = '100%';
+        videoContainer.style.zIndex = '1000';
+        videoContainer.style.backgroundColor = '#000';
+      }
+    }
+
+    // ==========================
+    // SEND FRAME TO BACKEND - THRESHOLD DETECTION
+    // ==========================
+    function sendFrame() {
+      if (!cameraReady || !isCameraOn || isDetectionPaused) return;
+
+      let canvas = document.createElement('canvas');
+      canvas.width = videoElement.videoWidth;
+      canvas.height = videoElement.videoHeight;
+      canvas.getContext('2d').drawImage(videoElement, 0, 0);
+
+      canvas.toBlob(blob => {
+        let formData = new FormData();
+        formData.append('image', blob, 'frame.jpg');
+        fetch('/video_stream/', {
+          method: 'POST',
+          body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.status === 'success') {
+            const persons = data.persons || 0;
+            const gadgets = data.gadgets || [];
+
+            const now = Date.now();
+
+            // Update person detection time if person is detected
+            if (persons > 0) {
+              lastPersonDetectedTime = now;
+              noPersonPopupShown = false;
+            }
+
+            // Check threshold for no person detection
+            const timeSincePerson = now - lastPersonDetectedTime;
+            if (persons === 0 && timeSincePerson >= NO_PERSON_THRESHOLD && !noPersonPopupShown) {
+              registerViolation("No participant detected for 10 seconds. Please stay in frame.");
+              noPersonPopupShown = true;
+            }
+
+            // Check for multiple people (immediate violation)
+            if (persons > 1) {
+              registerViolation(`Multiple people detected`);
+            }
+
+            // Check for electronic devices (immediate violation)
+            if (gadgets.length > 0) {
+              registerViolation("Electronic device detected: " + gadgets.join(', '));
+            }
+
+          } else {
+            showPopup(data.alert || 'Error occurred');
+          }
+        })
+        .catch(err => console.error('Error:', err));
+      }, 'image/jpeg');
+    }
+
+    function fetchLog() {
+      fetch('/get_log/')
+        .then(res => res.json())
+        .then(data => console.log('Log:', data))
+        .catch(err => console.error('Log error:', err));
+    }
+
+    // ==========================
+    // PAGE VISIBILITY HANDLING
+    // ==========================
+    document.addEventListener('visibilitychange', function() {
+      if (document.hidden) {
+        showPopup('⚠️ Tab switching detected. Please stay on this page.');
+        registerViolation('Tab switching detected');
+      }
+    });
+
+    // ==========================
+    // KEYBOARD SHORTCUT PREVENTION
+    // ==========================
+    document.addEventListener('keydown', function(e) {
+      // Prevent common shortcuts
+      if ((e.ctrlKey || e.metaKey) && (
+        e.key === 'c' || // Copy
+        e.key === 'v' || // Paste
+        e.key === 'a' || // Select all
+        e.key === 'z' || // Undo
+        e.key === 'y' || // Redo
+        e.key === 'f' || // Find
+        e.key === 'p' || // Print
+        e.key === 's' || // Save
+        e.key === 'u' || // View source
+        e.key === 'i' || // Inspect
+        e.key === 'j' || // Developer tools
+        e.key === 'k'    // Developer tools
+      )) {
+        e.preventDefault();
+        showPopup('⚠️ Keyboard shortcuts are disabled during assessment.');
+        registerViolation('Keyboard shortcut attempted');
+      }
+    });
+
+    // ==========================
+    // RIGHT CLICK PREVENTION
+    // ==========================
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      showPopup('⚠️ Right-click is disabled during assessment.');
+      registerViolation('Right-click attempted');
+    });
+
+    // ==========================
+    // CLEANUP ON PAGE UNLOAD
+    // ==========================
+    window.addEventListener('beforeunload', function() {
+      stopDetection();
+      if (pauseTimeout) {
+        clearTimeout(pauseTimeout);
+      }
+    });
+
+    // ==========================
+    // ENHANCED SECURITY MEASURES
+    // ==========================
+    
+    // Log that assessment page loaded successfully
+    console.log('✅ Candidate Assessment Page Loaded Successfully');
+    console.log('Window opener:', window.opener ? 'Opened from another window' : 'Opened directly');
+    console.log('Token:', "{{ token }}");
+    
+    // Clear browser history to prevent back navigation
+    if (window.history && window.history.pushState) {
+      // Replace current history entry
+      history.replaceState(null, null, location.href);
+      // Push new state to prevent back
+      history.pushState(null, null, location.href);
+      console.log('✅ Browser history cleared - back navigation disabled');
+    }
+    
+    // Comprehensive back navigation prevention
+    window.onpopstate = function(event) {
+      // Check if assessment was submitted
+      if (localStorage.getItem('assessmentSubmitted') === 'true') {
+        window.location.href = "{% url 'thank_you' %}?token={{ token }}";
+        return;
+      }
+      
+      // Check if assessment is terminated
+      if (localStorage.getItem('assessmentTerminated') === 'true') {
+        window.location.href = "{% url 'thank_you' %}?token={{ token }}&message=Assessment terminated due to violations.";
+        return;
+      }
+      
+      // For normal back navigation during assessment, prevent it completely
+      history.pushState(null, null, location.href);
+      showPopup('⚠️ Back navigation is disabled during the assessment.');
+    };
+    
+    // Prevent window closure during active assessment
+    window.addEventListener('beforeunload', function(e) {
+      if (localStorage.getItem('assessmentSubmitted') !== 'true' && 
+          localStorage.getItem('assessmentTerminated') !== 'true') {
+        e.preventDefault();
+        e.returnValue = '';
+        return 'Are you sure you want to leave? Your assessment is still in progress.';
+      }
+    });
+    
+    // Disable right-click context menu
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      return false;
+    });
+    
+    // Disable common keyboard shortcuts that might help navigation
+    document.addEventListener('keydown', function(e) {
+      // Disable F5, Ctrl+R, Ctrl+Shift+R (refresh)
+      if (e.key === 'F5' || (e.ctrlKey && e.key === 'r') || (e.ctrlKey && e.shiftKey && e.key === 'R')) {
+        e.preventDefault();
+        alert('⚠️ Page refresh is not allowed during assessment.');
+        return false;
+      }
+      
+      // Disable Alt+Left Arrow (back navigation)
+      if (e.altKey && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        alert('⚠️ Back navigation is not permitted during assessment.');
+        return false;
+      }
+      
+      // Disable browser back button (Backspace key) when not in input fields
+      if (e.key === 'Backspace' && !e.target.matches('input, textarea')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+    
+    // Monitor for assessment termination
+    setInterval(function() {
+      // Check if assessment was terminated by checking localStorage
+      if (localStorage.getItem('assessmentTerminated') === 'true') {
+        window.location.href = "{% url 'thank_you' %}?token={{ token }}&message=Assessment terminated due to violations.";
+      }
+    }, 1000); // Check every second
+    
+    // Clear any cached data on page load
+    if ('caches' in window) {
+      caches.keys().then(function(names) {
+        names.forEach(function(name) {
+          caches.delete(name);
+        });
+      });
+    }
+    
+    console.log('🔒 Security measures activated for assessment session');
+  </script>
+
+  </body>
+  </html>

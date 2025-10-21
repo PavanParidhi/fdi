@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidates List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Base Styles */
+        body {
+            font-family: 'Calibri', sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        #main-container {
+            width: 100%;
+            transition: transform 0.3s ease-in-out;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            padding-top: 50px; 
+        }
+
+        body.modal-open #main-container {
+            transform: translateX(-320px);
+        }
+
+        /* --- HEADER STYLES --- */
+        .top-header {
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .brand-title {
+            background-color: #1d2686;
+            color: #fff;
+            font-size: 20px;
+            padding: 10px 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-title-text {
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        
+         .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px; /* Reduced gap */
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+ 
+        /* Profile avatar (the 'S' circle) */
+        .profile-avatar {
+            width: 28px; /* Reduced size */
+            height: 28px; /* Reduced size */
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #1d2686;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px; /* Reduced font size */
+            text-transform: uppercase;
+        }
+ 
+        /* Styles for the new question mark icon next to 'S' */
+        .profile-help-icon {
+            color: #fff; /* White color for the question mark icon */
+            font-size: 20px; /* Increased font size for visual weight to match 'S' visually */
+            width: 28px; /* Matched width with .profile-avatar */
+            height: 28px; /* Matched height with .profile-avatar */
+            border-radius: 6px; /* Slightly rounded corners for the square */
+            display: flex; /* Use flex to center the icon */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            margin-left: 10px; /* Space it out from the profile avatar/dropdown */
+            cursor: pointer; /* Indicate it's clickable */
+        }
+ 
+        /* Profile dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 200px; /* Slightly reduced width */
+            display: none;
+            z-index: 100;
+            margin-top: 8px; /* Reduced gap */
+            font-family: 'Inter', sans-serif;
+        }
+ 
+        .profile-dropdown.show {
+            display: block;
+        }
+ 
+        /* Header within the dropdown (Sri, email, company) */
+        .profile-dropdown-header {
+            padding: 8px 12px; /* Reduced padding */
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+ 
+        .profile-dropdown-header span {
+            font-size: 14px; /* Reduced font size */
+        }
+ 
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px; /* Reduced font size */
+        }
+ 
+        /* Individual items in the dropdown menu */
+        .profile-dropdown-item {
+            padding: 8px 12px; /* Reduced padding */
+            display: flex;
+            align-items: center;
+            gap: 8px; /* Reduced gap */
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 12px; /* Reduced font size */
+            transition: background-color 0.2s;
+        }
+ 
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+ 
+        .profile-dropdown-item i {
+            color: #1d2686;
+        }
+
+        /* Main Content & List Styles */
+        .content-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+        }
+        .content-container {
+            padding: 1rem;
+            background-color: #fff;
+            margin: 0;
+            border-radius: 0;
+        }
+        
+        .search-input-group {
+            display: flex;
+            align-items: center;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            background-color: #fff;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .search-input-group i {
+            color: #6b7280;
+            margin: 0 0.75rem;
+        }
+
+        .search-input-group input {
+            border: none;
+            outline: none;
+            flex-grow: 1;
+            padding: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .candidates-grid {
+            display: grid;
+            grid-template-columns: minmax(40px, auto) minmax(250px, 1.5fr) repeat(6, 1fr);
+            gap: 0;
+            align-items: center;
+        }
+
+        .table-wrapper {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .candidates-grid-header {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .candidates-grid-header > div,
+        .candidate-list-item > div {
+            padding: 0.4rem 0.75rem;
+        }
+
+        .candidate-list-item {
+            border-bottom: 1px solid #e5e7eb;
+            transition: background-color 0.2s ease-in-out;
+        }
+        
+        #candidates-list > .candidate-list-item:last-child {
+            border-bottom: none;
+        }
+
+        .candidate-list-item:hover {
+            background-color: #f9fafb;
+        }
+        
+        .candidate-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .candidate-initials {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .initials-red { background-color: #ef4444; }
+        .initials-blue { background-color: #3b82f6; }
+        .initials-green { background-color: #22c55e; }
+        .initials-purple { background-color: #8b5cf6; }
+        .initials-orange { background-color: #f97316; }
+
+        .candidate-details .name {
+            font-weight: 600;
+            color: #111827;
+        }
+        .candidate-details .contact {
+            font-size: 0.875rem;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+        
+        .grid-cell {
+            font-size: 0.875rem;
+            color: #374151;
+            font-weight: 500;
+            white-space: normal;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .action-icon {
+            color: #3b82f6;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: color 0.2s;
+            justify-self: end;
+        }
+        .action-icon:hover {
+            color: #2563eb;
+        }
+
+        /* Profile Panel Styles */
+        .profile-panel {
+            position: fixed;
+            top: 0;
+            right: -320px;
+            width: 320px;
+            height: 100%;
+            background-color: #fff;
+            box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
+            transition: right 0.3s ease-in-out;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-panel.active {
+            right: 0;
+        }
+
+        .profile-panel-header {
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .profile-panel-close-btn, .profile-panel-edit-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+        }
+        .profile-panel-edit-btn {
+            font-size: 1rem;
+            margin-right: 0.5rem;
+        }
+
+        .profile-panel-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .panel-profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        #profile-panel-initials {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 9999px;
+            background-color: #3b82f6;
+            color: white;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .panel-header-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .panel-action-btn {
+            background-color: #e5e7eb;
+            border: none;
+            border-radius: 0.375rem;
+            width: 2.25rem;
+            height: 2.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #4b5563;
+            font-size: 1rem;
+        }
+        .panel-action-btn:hover {
+            background-color: #d1d5db;
+        }
+
+        #profile-panel-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+            margin-bottom: 1rem;
+        }
+
+        .profile-contact-details {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: #6b7280;
+        }
+
+        #profile-panel-email, #profile-panel-phone {
+            font-size: 0.875rem;
+            color: #374151;
+            margin: 0;
+            flex-grow: 1;
+            word-break: break-all;
+        }
+        
+        .view-profile-btn {
+            width: 100%;
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .view-profile-btn:hover {
+            background-color: #2563eb;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        /* Custom Modal Styles */
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1002;
+        }
+        .custom-modal-content {
+            background-color: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 90%;
+        }
+        .custom-modal-close-btn {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            cursor: pointer;
+        }
+        
+        #help-modal-close-x {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            line-height: 1;
+            color: #6b7280;
+        }
+         #help-modal-close-x:hover {
+            color: #1f2937;
+         }
+
+        /* Show Dropdown Styles */
+        .show-dropdown-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .show-dropdown-container label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4b5563;
+        }
+        .show-dropdown-container select {
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        /* Utility class to hide elements */
+        .hidden {
+            display: none !important;
+        }
+
+        .page-btn {
+            min-width: 2.25rem;
+            height: 2.25rem;
+            padding: 0.5rem;
+            text-align: center;
+            border: 1px solid #d1d5db;
+            background-color: white;
+            color: #374151;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            border-radius: 0.375rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .page-btn:hover:not(:disabled) {
+            background-color: #f3f4f6;
+            border-color: #9ca3af;
+        }
+        .page-btn:disabled {
+            background-color: #f9fafb;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .page-btn.active-page {
+            background-color: #1d2686;
+            color: white;
+            border-color: #1d2686;
+            z-index: 10;
+        }
+        .page-ellipsis {
+            min-width: 2.25rem;
+            height: 2.25rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+        }
+
+        /* Calendar & Duration Dropdown Styles */
+        .nav-dropdown {
+            position: relative;
+        }
+        .duration-btn {
+            padding: 8px 14px;
+            font-size: 14px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            background-color: #fff;
+            color: #111827;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .duration-btn:hover {
+            background-color: #f3f4f6;
+        }
+        .duration-dropdown { position: relative; }
+        .duration-options {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 0.5rem;
+            background-color: white;
+            border-radius: 0.375rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            z-index: 20;
+            padding: 0.25rem 0;
+            color: #111827;
+            min-width: 220px;
+        }
+        .duration-options.show-dropdown-content { display: block; } 
+        .duration-option-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem; 
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+            color: #111827;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .duration-option-item:hover {
+            background-color: #f3f4f6;
+        }
+        .calendar-container {
+            display: none;
+            padding: 10px; 
+            width: 250px; 
+            border-radius: 8px;
+            background-color: #fff;
+            margin-top: 8px; 
+        }
+        .duration-options.calendar-open .calendar-container { display: block; }
+        .duration-options.calendar-open .duration-option-item { display: none; }
+        .calendar-tabs {
+            display: flex;
+            margin-bottom: 10px; 
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .calendar-tab {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0; 
+            cursor: pointer;
+            font-weight: 500;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 13px; 
+        }
+        .calendar-tab.active {
+            color: #3b82f6;
+            border-color: #3b82f6;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px; 
+        }
+        .calendar-header button {
+            background: none;
+            border: none;
+            font-size: 16px; 
+            cursor: pointer;
+            color: #555;
+            padding: 4px; 
+        }
+        .calendar-header h3 {
+            margin: 0;
+            font-size: 14px; 
+            font-weight: 600;
+        }
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            color: #777;
+            font-size: 12px; 
+            margin-bottom: 4px; 
+        }
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px; 
+        }
+        .calendar-day {
+            padding: 6px; 
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background-color 0.2s ease, color 0.2s ease;
+            font-size: 13px; 
+            text-align: center;
+        }
+        .calendar-day:hover:not(.empty):not(.selected):not(.disabled) { background-color: #eef2ff; }
+        .calendar-day.selected { background-color: #3b82f6; color: white; font-weight: bold; }
+        .calendar-day.range-selected { background-color: #dbeafe; color: #1e40af; border-radius: 0; }
+        .calendar-day.selected.range-start { border-radius: 50% 0 0 50%; }
+        .calendar-day.selected.range-end { border-radius: 0 50% 50% 0; }
+        .calendar-day.selected.range-start.range-end { border-radius: 50%; }
+        .calendar-day.disabled { color: #ccc; cursor: not-allowed; background-color: #f9fafb; }
+        .calendar-footer { margin-top: 10px; font-size: 11px; color: #888; text-align: center; }
+        .ml-1 { margin-left: 0.25rem; }
+        .fa-xs { font-size: 0.75em; }
+
+    </style>
+</head>
+<body>
+    <!-- MODIFIED: Full Candidate Profile Page Layout -->
+    <div id="profile-page" class="hidden absolute top-0 left-0 w-full h-full bg-white z-[1000] flex flex-col">
+        <div class="flex-grow overflow-y-auto">
+            <div class="p-8">
+                <!-- Profile Header -->
+                <div class="flex items-start gap-6 mb-8">
+                    <div id="profile-page-initials" class="w-24 h-24 rounded-full text-white flex items-center justify-center text-4xl font-bold mr-6 flex-shrink-0">AS</div>
+                    <div>
+                        <h1 id="profile-page-name" class="text-3xl font-bold text-gray-800">Aarav Sharma</h1>
+                        <p id="profile-page-email" class="text-lg text-gray-600 mt-1">aarav.sharma@example.com</p>
+                        <p id="profile-page-phone" class="text-lg text-gray-600">9876543210</p>
+                    </div>
+                </div>
+                <!-- Assessments Section -->
+                <div>
+                    <h3 class="font-semibold text-gray-800 text-xl mb-4">Assessments</h3>
+                    <div class="bg-gray-100 p-4 rounded-md">
+                        <ul id="profile-page-assessments" class="list-disc list-inside text-gray-700 space-y-1">
+                            <li>No assessments taken.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer with Back Button -->
+        <div class="p-4 bg-white text-right border-t border-gray-200">
+            <button id="back-to-list-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg inline-flex items-center transition-colors">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Candidates
+            </button>
+        </div>
+    </div>
+    
+    <!-- HEADER -->
+    <div class="top-header">
+        <div class="brand-title px-3 py-2">
+            <span class="brand-title-text" onclick="redirectToFDI()" style="cursor: pointer;">FDI</span>
+            <div class="header-top-icons" style="position: relative; z-index: 999;">              
+<div class="profile-menu-container" id="profileMenuContainer">
+    <div class="profile-avatar">
+        {% if employer %}
+            {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+        {% else %}
+            G
+        {% endif %}
+    </div>
+ 
+    <!-- Help icon next to profile -->
+    <i id="helpIcon"></i>
+ 
+    <!-- Dropdown Menu -->
+    <div class="profile-dropdown" id="profileDropdown">
+        <div class="profile-dropdown-header">
+            {% if employer %}
+                <span>{{ employer.first_name }}</span><br>
+                <small>{{ employer.email }}</small><br>
+                <small>{{ employer.organization_name }}</small>
+            {% else %}
+                <span>Guest</span><br>
+                <small>Not Logged In</small>
+            {% endif %}
+        </div>
+        <a href="/company-profile/" class="profile-dropdown-item">
+            <i class="fas fa-building"></i> Company Profile
+        </a>
+        <a href="/team-members/" class="profile-dropdown-item">
+            <i class="fas fa-users"></i> Team Members
+        </a>
+        <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-envelope"></i> Email Templates
+        </a>
+        <a href="/question-library/" class="profile-dropdown-item">
+            <i class="fas fa-question-circle"></i> Connect Question Library
+        </a>
+        <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-chart-bar"></i> Plan Usage
+        </a>
+        <a href="/setting/" class="profile-dropdown-item">
+            <i class="fas fa-cog"></i> Setting Options
+        </a>
+        <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-user-circle"></i> My Account
+        </a>
+        <a href="logout/" class="profile-dropdown-item">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+</div>
+</div>
+
+ 
+
+        </div>
+    </div>
+
+    <div id="main-container">
+        <div class="bg-[#010000ff] p-4 flex-shrink-0">
+            <div class="flex items-center">
+                <h1 class="text-xl font-semibold text-white mr-6">Candidates</h1>
+                <div class="search-input-group">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search by Name, Email or Phone">
+                </div>
+            </div>
+            <p class="text-sm font-medium text-gray-200 mt-1"><span id="total-candidates">0</span> Total</p>
+        </div>
+
+        <div class="content-wrapper">
+            <div class="content-container">
+                <div class="flex justify-end items-center gap-4 mb-4">
+                    <div class="duration-dropdown nav-dropdown">
+                        <button id="durationDisplayBtn" class="duration-btn">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Select duration</span>
+                            <i class="fas fa-chevron-down fa-xs ml-1"></i>
+                        </button>
+                        <div class="dropdown-menu duration-options">
+                            <a href="#" class="duration-option-item" data-duration="Last 30 days"><i class="far fa-clock"></i> Last 30 days</a>
+                            <a href="#" class="duration-option-item" data-duration="Last 60 days"><i class="far fa-clock"></i> Last 60 days</a>
+                            <a href="#" class="duration-option-item" data-duration="Last 90 days"><i class="far fa-clock"></i> Last 90 days</a>
+                            <a href="#" class="duration-option-item" data-duration="Date range" id="dateRangeOption"><i class="far fa-calendar-alt"></i> Date range</a>
+                            <div id="calendarContainer" class="calendar-container">
+                                <div class="calendar-tabs">
+                                    <div class="calendar-tab active" id="startDateTab">Start Date</div>
+                                    <div class="calendar-tab" id="endDateTab">End Date</div>
+                                </div>
+                                <div class="calendar-header">
+                                    <button id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                                    <h3 id="currentMonthYear"></h3>
+                                    <button id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+                                </div>
+                                <div class="calendar-weekdays">
+                                    <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+                                </div>
+                                <div class="calendar-days" id="calendarDays"></div>
+                                <div class="calendar-footer">Date range can be selected for up to 3 months.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="show-dropdown-container">
+                        <label for="show-entries">SHOW</label>
+                        <select id="show-entries">
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="30">30</option>
+                            <option value="40">40</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <div class="candidates-grid candidates-grid-header">
+                        <div><input type="checkbox" id="select-all-checkbox"></div>
+                        <div>Name</div>
+                        <div>Contact Details</div>
+                        <div>Assignment Invited For</div>
+                        <div>Result</div>
+                        <div>Interview Details</div>
+                        <div>Date Created</div>
+                        <div></div>
+                    </div>
+                    <div id="candidates-list">
+                        <!-- JS will render candidates here -->
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center mt-4">
+                    <div id="pagination-container" class="flex items-center space-x-1">
+                        <!-- Pagination buttons will be dynamically generated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Slide-out Panel -->
+    <div id="profile-panel" class="profile-panel">
+        <div class="profile-panel-header">
+             <h2 class="text-lg font-semibold text-gray-800">Candidate Profile</h2>
+             <div>
+                <button id="edit-profile-btn" class="profile-panel-edit-btn"><i class="fas fa-pencil-alt"></i></button>
+                <button id="profile-panel-close-btn" class="profile-panel-close-btn">&times;</button>
+             </div>
+        </div>
+        <div class="profile-panel-body">
+            <div class="panel-profile-header">
+                <div id="profile-panel-initials"></div>
+                <div class="panel-header-actions">
+                    <button id="panel-action-resume" class="panel-action-btn"><i class="far fa-file-lines"></i></button>
+                    <div class="relative">
+                        <button id="panel-action-copy" class="panel-action-btn"><i class="far fa-clone"></i></button>
+                        <span id="copy-toast" class="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs rounded py-1 px-2 opacity-0 transition-opacity duration-300 pointer-events-none">
+                            Copied!
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <h3 id="profile-panel-name"></h3>
+            <div class="profile-contact-details">
+                <div class="contact-item">
+                    <p id="profile-panel-email"></p>
+                </div>
+                <div class="contact-item">
+                    <p id="profile-panel-phone"></p>
+                </div>
+            </div>
+            <button id="view-profile-button" class="view-profile-btn">VIEW CANDIDATE PROFILE</button>
+        </div>
+    </div>
+    <input type="file" id="panel-resume-upload" class="hidden" accept=".pdf,.doc,.docx">
+
+    <!-- Custom Modal for general messages -->
+    <div id="custom-modal" class="custom-modal-overlay">
+        <div class="custom-modal-content text-center">
+            <p id="custom-modal-message"></p>
+            <button id="custom-modal-close" class="custom-modal-close-btn">Close</button>
+        </div>
+    </div>
+
+    <!-- Help & Information Modal -->
+    <div id="help-modal" class="custom-modal-overlay">
+        <div class="custom-modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-gray-800">Help & Information</h2>
+                <button id="help-modal-close-x">&times;</button>
+            </div>
+            <p class="text-gray-600 mb-6">This is a placeholder for help information. You can add details about how to use the dashboard here.</p>
+            <div class="flex justify-end">
+                <button id="help-modal-ok" class="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pass Django data to JS -->
+    <script>
+        window.allCandidates = JSON.parse('{{ candidates_json|escapejs }}' || '[]');
+    </script>
+    <script>
+         function redirectToFDI() {
+            window.location.href = '/home/';
+         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- DOM Element Selection ---
+            const appHeader = document.getElementById('app-header');
+            const mainContainer = document.getElementById('main-container');
+            const candidatesListContainer = document.getElementById('candidates-list');
+            const totalCandidatesSpan = document.getElementById('total-candidates');
+            const searchInput = document.getElementById('search-input');
+            const showEntriesSelect = document.getElementById('show-entries');
+            const selectAllCheckbox = document.getElementById('select-all-checkbox');
+            const paginationContainer = document.getElementById('pagination-container');
+            
+            // Profile Panel Elements
+            const profilePanel = document.getElementById('profile-panel');
+            const profilePanelCloseBtn = document.getElementById('profile-panel-close-btn');
+            const profilePanelInitials = document.getElementById('profile-panel-initials');
+            const profilePanelName = document.getElementById('profile-panel-name');
+            const profilePanelEmail = document.getElementById('profile-panel-email');
+            const profilePanelPhone = document.getElementById('profile-panel-phone');
+            const editProfileBtn = document.getElementById('edit-profile-btn');
+            const resumeBtn = document.getElementById('panel-action-resume');
+            const copyBtn = document.getElementById('panel-action-copy');
+            const panelResumeUpload = document.getElementById('panel-resume-upload');
+            const copyToast = document.getElementById('copy-toast');
+            
+            // Header & Menu Elements
+            const profileMenuContainer = document.getElementById('profileMenuContainer');
+            const profileDropdown = document.getElementById('profileDropdown');
+            const helpIcon = document.getElementById('helpIcon');
+
+            // Modal Elements
+            const customModal = document.getElementById('custom-modal');
+            const customModalMessage = document.getElementById('custom-modal-message');
+            const customModalClose = document.getElementById('custom-modal-close');
+            const helpModal = document.getElementById('help-modal');
+            const helpModalCloseX = document.getElementById('help-modal-close-x');
+            const helpModalOk = document.getElementById('help-modal-ok');
+            
+            // Full Profile Page Elements
+            const profilePage = document.getElementById('profile-page');
+            const backToListBtn = document.getElementById('back-to-list-btn');
+            const viewProfileBtn = document.getElementById('view-profile-button');
+
+            // Duration/Calendar Elements
+            const durationDisplayBtn = document.getElementById("durationDisplayBtn");
+            const durationOptionItems = document.querySelectorAll('.duration-option-item');
+            const durationOptionsDropdown = document.querySelector('.duration-options');
+            const calendarContainer = document.getElementById('calendarContainer');
+            const currentMonthYear = document.getElementById("currentMonthYear");
+            const prevMonthBtn = document.getElementById("prevMonth");
+            const nextMonthBtn = document.getElementById("nextMonth");
+            const calendarDays = document.getElementById("calendarDays");
+
+            // --- State Variables ---
+            let allCandidates = [];
+            let processedCandidates = [];
+            let currentFilteredList = []; 
+            let currentCandidate = null;
+            let viewingCandidateId = null;
+            let isEditing = false;
+            let candidatesPerPage = 10;
+            let currentPage = 1; 
+            const initialColors = ['initials-red', 'initials-blue', 'initials-green', 'initials-purple', 'initials-orange'];
+            
+            let calendarDate = new Date();
+            let selectedStartDate = null;
+            let selectedEndDate = null;
+            let isSelectingStartDate = true;
+            
+            //--profile dropdown
+            
+
+            // --- Data Functions ---
+            // MODIFICATION: Process candidates to group by email
+            function processCandidates(candidates) {
+                const candidatesByEmail = new Map();
+
+                candidates.forEach(candidate => {
+                    if (!candidate.email) return; 
+
+                    const email = candidate.email.toLowerCase();
+                    if (candidatesByEmail.has(email)) {
+                        const existing = candidatesByEmail.get(email);
+                        if (candidate.assessment && candidate.assessment.name) {
+                            existing.assessments.push(candidate.assessment.name);
+                        }
+                    } else {
+                        const newCandidateEntry = { ...candidate };
+                        newCandidateEntry.assessments = [];
+                        if (candidate.assessment && candidate.assessment.name) {
+                            newCandidateEntry.assessments.push(candidate.assessment.name);
+                        }
+                        delete newCandidateEntry.assessment;
+                        candidatesByEmail.set(email, newCandidateEntry);
+                    }
+                });
+
+                return Array.from(candidatesByEmail.values());
+            }
+
+            function setupInitialData() {
+                allCandidates = window.allCandidates || [];
+                processedCandidates = processCandidates(allCandidates);
+            }
+
+            // --- Rendering Functions ---
+            function getInitials(name) {
+                if (!name) return '';
+                const parts = name.split(' ').filter(n => n);
+                if (parts.length === 0) return '';
+                if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+                return (parts[0].charAt(0) + (parts.length > 1 ? parts[1].charAt(0) : '')).toUpperCase();
+            }
+
+            function createCandidateItem(candidate, originalIndex) {
+                const item = document.createElement('div');
+                item.className = 'candidates-grid candidate-list-item';
+                
+                const initials = getInitials(candidate.name);
+                const colorClass = initialColors[originalIndex % initialColors.length];
+
+                const interviewStatusHtml = candidate.interviewSelected 
+                    ? `<span class="flex items-center gap-2 text-green-600"><i class="fas fa-check-circle"></i> Selected</span>`
+                    : `<span class="flex items-center gap-2 text-red-600"><i class="fas fa-times-circle"></i> Not Selected</span>`;
+                
+                const formattedDate = new Date(candidate.dateCreated).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+                // MODIFICATION: Create assignment badges
+                let assignmentHtml = 'Not Invited';
+                if (candidate.assessments && candidate.assessments.length > 0) {
+                    const firstAssessment = candidate.assessments[0];
+                    const remainingCount = candidate.assessments.length - 1;
+                    assignmentHtml = `
+                        <span class="bg-gray-200 text-gray-800 text-xs font-medium me-2 px-2.5 py-0.5 rounded">
+                            ${firstAssessment}
+                        </span>
+                    `;
+                    if (remainingCount > 0) {
+                        assignmentHtml += `
+                            <span class="bg-blue-100 text-blue-800 text-xs font-bold me-2 px-2.5 py-0.5 rounded-full" title="${candidate.assessments.slice(1).join(', ')}">
+                                +${remainingCount}
+                            </span>
+                        `;
+                    }
+                }
+
+                item.innerHTML = `
+                    <div><input type="checkbox" class="candidate-checkbox" data-id="${candidate.id}"></div>
+                    <div class="candidate-info">
+                        <div class="candidate-initials ${colorClass}">${initials}</div>
+                        <div class="candidate-details">
+                            <div class="name">${candidate.name}</div>
+                        </div>
+                    </div>
+                    <div class="grid-cell contact">${candidate.email}${candidate.phone ? `<br>${candidate.phone}` : ''}</div>
+                    <div class="grid-cell">${assignmentHtml}</div>
+                    <div class="grid-cell">
+  <a href="/assessment-report/${candidate.id}/" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs" target="_blank">Result</a>
+</div>
+                    <div class="grid-cell">${interviewStatusHtml}</div>
+                    <div class="grid-cell">${formattedDate}</div>
+                    <div class="grid-cell">
+                        <svg class="action-icon" data-id="${candidate.id}" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" style="cursor:pointer;">
+                             <path fill-rule="evenodd" clip-rule="evenodd" d="M16 8C16 9.10457 15.1046 10 14 10C12.8954 10 12 9.10457 12 8C12 6.89543 12.8954 6 14 6C15.1046 6 16 6.89543 16 8ZM14 12C11.3333 12 6 13.3333 6 16V18H22V16C22 13.3333 16.6667 12 14 12Z" fill="#3B82F6"/>
+                             <path d="M3 6H10V8H3V6Z" fill="#3B82F6"/>
+                             <path d="M3 10H10V12H3V10Z" fill="#3B82F6"/>
+                             <path d="M3 14H10V16H3V14Z" fill="#3B82F6"/>
+                        </svg>
+                    </div>`;
+                
+                // MODIFICATION: Only the icon triggers the panel
+                item.querySelector('.action-icon').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    showProfilePanel(candidate);
+                });
+
+                candidatesListContainer.appendChild(item);
+            }
+
+            function populateCandidatesList() {
+                candidatesListContainer.innerHTML = '';
+                
+                const startIndex = (currentPage - 1) * candidatesPerPage;
+                const endIndex = startIndex + candidatesPerPage;
+                const displaySubset = currentFilteredList.slice(startIndex, endIndex);
+                
+                displaySubset.forEach((candidate, index) => {
+                    createCandidateItem(candidate, startIndex + index);
+                });
+                
+                totalCandidatesSpan.textContent = currentFilteredList.length;
+                updatePaginationControls();
+            }
+            
+            function updatePaginationControls() {
+                paginationContainer.innerHTML = '';
+                const totalPages = Math.ceil(currentFilteredList.length / candidatesPerPage) || 1;
+
+                if (currentPage > totalPages) currentPage = totalPages;
+                
+                const backBtn = document.createElement('button');
+                backBtn.textContent = 'Back';
+                backBtn.className = 'page-btn';
+                backBtn.disabled = currentPage === 1;
+                backBtn.addEventListener('click', () => { if(currentPage > 1) { currentPage--; populateCandidatesList(); } });
+                paginationContainer.appendChild(backBtn);
+
+                const pageNumbers = getPageNumbers(totalPages, currentPage);
+                pageNumbers.forEach(page => {
+                    if (page === '...') {
+                        const ellipsis = document.createElement('span');
+                        ellipsis.textContent = '...';
+                        ellipsis.className = 'page-ellipsis';
+                        paginationContainer.appendChild(ellipsis);
+                    } else {
+                        const pageBtn = document.createElement('button');
+                        pageBtn.textContent = page;
+                        pageBtn.className = 'page-btn';
+                        if (page === currentPage) pageBtn.classList.add('active-page');
+                        pageBtn.addEventListener('click', () => { currentPage = page; populateCandidatesList(); });
+                        paginationContainer.appendChild(pageBtn);
+                    }
+                });
+
+                const nextBtn = document.createElement('button');
+                nextBtn.textContent = 'Next';
+                nextBtn.className = 'page-btn';
+                nextBtn.disabled = currentPage >= totalPages;
+                nextBtn.addEventListener('click', () => { if(currentPage < totalPages) { currentPage++; populateCandidatesList(); } });
+                paginationContainer.appendChild(nextBtn);
+            }
+            
+            function getPageNumbers(totalPages, currentPage) {
+                const pageNumbers = [];
+                const maxPagesToShow = 5;
+                const halfPages = Math.floor(maxPagesToShow / 2);
+
+                if (totalPages <= maxPagesToShow) {
+                    for (let i = 1; i <= totalPages; i++) pageNumbers.push(i);
+                } else {
+                    pageNumbers.push(1);
+                    let startPage = Math.max(2, currentPage - halfPages + 1);
+                    let endPage = Math.min(totalPages - 1, currentPage + halfPages - 1);
+                    if (currentPage - 1 <= halfPages) endPage = maxPagesToShow - 2;
+                    if (totalPages - currentPage <= halfPages) startPage = totalPages - maxPagesToShow + 3;
+                    if (startPage > 2) pageNumbers.push('...');
+                    for (let i = startPage; i <= endPage; i++) pageNumbers.push(i);
+                    if (endPage < totalPages - 1) pageNumbers.push('...');
+                    pageNumbers.push(totalPages);
+                }
+                return pageNumbers;
+            }
+
+            function filterAndPopulateList() {
+                const searchTerm = searchInput.value.toLowerCase().trim();
+                
+                let filtered = processedCandidates;
+
+                if (searchTerm) {
+                    filtered = filtered.filter(candidate => {
+                        const name = candidate.name || '';
+                        const email = candidate.email || '';
+                        const phone = candidate.phone || '';
+                        return name.toLowerCase().includes(searchTerm) ||
+                               email.toLowerCase().includes(searchTerm) ||
+                               phone.includes(searchTerm);
+                    });
+                }
+
+                if (selectedStartDate && selectedEndDate) {
+                    filtered = filtered.filter(candidate => {
+                        const candidateDate = new Date(candidate.dateCreated);
+                        candidateDate.setHours(0, 0, 0, 0);
+                        return candidateDate >= selectedStartDate && candidateDate <= selectedEndDate;
+                    });
+                }
+                
+                currentFilteredList = filtered;
+                currentPage = 1; 
+                populateCandidatesList();
+            }
+
+            // --- UI Panel/Modal Functions ---
+            function showProfilePanel(candidate) {
+                currentCandidate = { ...candidate };
+                const originalIndex = processedCandidates.findIndex(c => c.id === candidate.id);
+                const initials = getInitials(candidate.name);
+                const colorClass = initialColors[originalIndex % initialColors.length];
+                
+                profilePanelInitials.textContent = initials;
+                profilePanelInitials.className = `w-16 h-16 rounded-full text-white flex-shrink-0 flex items-center justify-center text-3xl font-bold ${colorClass}`;
+                profilePanelName.textContent = candidate.name;
+                profilePanelEmail.textContent = candidate.email;
+                profilePanelPhone.textContent = candidate.phone || 'N/A';
+                profilePanel.classList.add('active');
+                document.body.classList.add('modal-open');
+            }
+
+            function hideProfilePanel() {
+                if (isEditing) toggleEditMode(); // Revert any unsaved changes
+                profilePanel.classList.remove('active');
+                document.body.classList.remove('modal-open');
+                currentCandidate = null;
+            }
+
+            function showCustomModal(message) {
+                customModalMessage.textContent = message;
+                customModal.style.display = 'flex';
+            }
+
+            function hideCustomModal() {
+                customModal.style.display = 'none';
+            }
+            
+            function toggleEditMode() {
+                const icon = editProfileBtn.querySelector('i');
+                isEditing = !isEditing;
+
+                profilePanelName.contentEditable = isEditing;
+                profilePanelEmail.contentEditable = isEditing;
+                profilePanelPhone.contentEditable = isEditing;
+                
+                if (isEditing) {
+                    icon.classList.remove('fa-pencil-alt');
+                    icon.classList.add('fa-save');
+                    profilePanelName.focus();
+                } else {
+                    icon.classList.remove('fa-save');
+                    icon.classList.add('fa-pencil-alt');
+
+                    const newName = profilePanelName.textContent.trim();
+                    const newEmail = profilePanelEmail.textContent.trim();
+                    const newPhone = profilePanelPhone.textContent.trim();
+
+                    const candidateIndex = processedCandidates.findIndex(c => c.id === currentCandidate.id);
+                    if (candidateIndex > -1) {
+                        processedCandidates[candidateIndex].name = newName;
+                        processedCandidates[candidateIndex].email = newEmail;
+                        processedCandidates[candidateIndex].phone = newPhone;
+                        filterAndPopulateList();
+                        currentCandidate.name = newName;
+                        currentCandidate.email = newEmail;
+                        currentCandidate.phone = newPhone;
+                        profilePanelInitials.textContent = getInitials(newName);
+                        showCustomModal("Profile saved successfully.");
+                    }
+                }
+            }
+            
+            function showFullProfilePage(candidate) {
+                viewingCandidateId = candidate.id; 
+                const originalIndex = processedCandidates.findIndex(c => c.id === candidate.id);
+                document.getElementById('profile-page-initials').textContent = getInitials(candidate.name);
+                const colorClass = initialColors[originalIndex % initialColors.length];
+                document.getElementById('profile-page-initials').className = `w-24 h-24 rounded-full text-white flex items-center justify-center text-4xl font-bold mr-6 flex-shrink-0 ${colorClass}`;
+                document.getElementById('profile-page-name').textContent = candidate.name;
+                document.getElementById('profile-page-email').textContent = candidate.email;
+                document.getElementById('profile-page-phone').textContent = candidate.phone || 'N/A';
+
+                const assessmentsList = document.getElementById('profile-page-assessments');
+                assessmentsList.innerHTML = '';
+                // MODIFICATION: Use the `assessments` array from the processed candidate object
+                if (candidate.assessments && candidate.assessments.length > 0) {
+                    candidate.assessments.forEach(a => {
+                        const li = document.createElement('li');
+                        li.textContent = a;
+                        assessmentsList.appendChild(li);
+                    });
+                } else {
+                    assessmentsList.innerHTML = '<li>No assessments taken.</li>';
+                }
+
+                appHeader.classList.add('hidden'); 
+                mainContainer.classList.add('hidden');
+                profilePage.classList.remove('hidden');
+            }
+
+            function hideFullProfilePage() {
+                appHeader.classList.remove('hidden'); 
+                mainContainer.classList.remove('hidden');
+                profilePage.classList.add('hidden');
+                viewingCandidateId = null; 
+            }
+
+            // --- Calendar Functions ---
+            function renderCalendar() {
+                if (!calendarDays) return;
+                calendarDays.innerHTML = '';
+                const year = calendarDate.getFullYear();
+                const month = calendarDate.getMonth();
+                currentMonthYear.textContent = `${new Date(year, month).toLocaleString('default', { month: 'long' })} ${year}`;
+                const firstDayOfMonth = new Date(year, month, 1);
+                const lastDayOfMonth = new Date(year, month + 1, 0);
+                const daysInMonth = lastDayOfMonth.getDate();
+                const firstDayOfWeek = firstDayOfMonth.getDay();
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                for (let i = 0; i < firstDayOfWeek; i++) calendarDays.insertAdjacentHTML('beforeend', '<div class="calendar-day"></div>');
+                
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayElement = document.createElement('div');
+                    dayElement.classList.add('calendar-day');
+                    dayElement.textContent = day;
+                    const currentDayDate = new Date(year, month, day);
+                    currentDayDate.setHours(0, 0, 0, 0); 
+                    dayElement.dataset.date = currentDayDate.toISOString();
+
+                    if (currentDayDate > today || (!isSelectingStartDate && selectedStartDate && currentDayDate < selectedStartDate)) {
+                        dayElement.classList.add('disabled');
+                    }
+                    if (selectedStartDate && currentDayDate.getTime() === selectedStartDate.getTime()) {
+                        dayElement.classList.add('selected', 'range-start');
+                    }
+                    if (selectedEndDate && currentDayDate.getTime() === selectedEndDate.getTime()) {
+                        dayElement.classList.add('selected', 'range-end');
+                    }
+                    if (selectedStartDate && selectedEndDate && currentDayDate > selectedStartDate && currentDayDate < selectedEndDate) {
+                        dayElement.classList.add('range-selected');
+                    }
+                    if (selectedStartDate && selectedEndDate && selectedStartDate.getTime() === selectedEndDate.getTime()){
+                        if (dayElement.classList.contains('range-start')) dayElement.classList.add('range-end');
+                    }
+                    dayElement.addEventListener('click', (event) => {
+                        event.stopPropagation(); 
+                        if (!dayElement.classList.contains('disabled')) handleDateClick(currentDayDate);
+                    });
+                    calendarDays.appendChild(dayElement);
+                }
+            }
+
+            function handleDateClick(clickedDate) {
+                clickedDate.setHours(0, 0, 0, 0);
+                if (isSelectingStartDate) {
+                    selectedStartDate = clickedDate;
+                    selectedEndDate = null; 
+                    isSelectingStartDate = false; 
+                } else { 
+                    selectedEndDate = clickedDate;
+                    if (selectedStartDate && selectedStartDate > selectedEndDate) {
+                        [selectedStartDate, selectedEndDate] = [selectedEndDate, selectedStartDate];
+                    }
+                    const diffTime = Math.abs(selectedEndDate - selectedStartDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    if (diffDays > 90) {
+                        showCustomModal("Date range cannot exceed 3 months.");
+                        selectedStartDate = null; 
+                        selectedEndDate = null;
+                    } else {
+                        if(durationOptionsDropdown) durationOptionsDropdown.classList.remove('show-dropdown-content');
+                    }
+                    isSelectingStartDate = true;
+                }
+                updateDurationDisplay();
+                renderCalendar(); 
+                filterAndPopulateList();
+            }
+
+            function updateDurationDisplay(presetText = null) {
+                if(!durationDisplayBtn) return;
+                const displaySpan = durationDisplayBtn.querySelector('span');
+                let displayDateText = presetText || 'Select duration';
+                if (!presetText && selectedStartDate && selectedEndDate) {
+                    const options = { month: 'short', day: 'numeric', year: 'numeric' };
+                    displayDateText = `${selectedStartDate.toLocaleDateString('en-US', options)} - ${selectedEndDate.toLocaleDateString('en-US', options)}`;
+                } else if (!presetText && selectedStartDate) {
+                     const options = { month: 'short', day: 'numeric', year: 'numeric' };
+                     displayDateText = `${selectedStartDate.toLocaleDateString('en-US', options)} - ...`;
+                }
+                displaySpan.textContent = displayDateText;
+            }
+
+           
+
+            // --- Event Listeners ---
+            profilePanelCloseBtn?.addEventListener('click', hideProfilePanel);
+            searchInput.addEventListener('input', filterAndPopulateList);
+            showEntriesSelect.addEventListener('change', (e) => {
+                candidatesPerPage = parseInt(e.target.value, 10);
+                filterAndPopulateList();
+            });
+            selectAllCheckbox.addEventListener('change', (e) => {
+                const checkboxes = candidatesListContainer.querySelectorAll('.candidate-checkbox');
+                checkboxes.forEach(checkbox => checkbox.checked = e.target.checked);
+            });
+
+            if (profileMenuContainer && profileDropdown && helpIcon) {
+                profileMenuContainer.addEventListener('click', function(event) {
+                    if (event.target === helpIcon || helpIcon.contains(event.target)) {
+                        event.stopPropagation();
+                        // Optional: add help icon action here
+                    } else {
+                        event.stopPropagation();
+                        profileDropdown.classList.toggle('show');
+                    }
+                });
+            }
+
+            customModalClose?.addEventListener('click', hideCustomModal);
+            helpModalCloseX?.addEventListener('click', () => helpModal.style.display = 'none');
+            helpModalOk?.addEventListener('click', () => helpModal.style.display = 'none');
+            
+            backToListBtn?.addEventListener('click', hideFullProfilePage);
+            
+            viewProfileBtn?.addEventListener('click', () => {
+                const candidateToShow = currentCandidate;
+                if (candidateToShow) {
+                    hideProfilePanel();
+                    setTimeout(() => showFullProfilePage(candidateToShow), 300);
+                }
+            });
+            editProfileBtn?.addEventListener('click', toggleEditMode);
+            resumeBtn?.addEventListener('click', () => {
+                if (currentCandidate) panelResumeUpload.click();
+            });
+            panelResumeUpload?.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (file && currentCandidate) {
+                    const candidateIndex = processedCandidates.findIndex(c => c.id === currentCandidate.id);
+                    if (candidateIndex > -1) {
+                        processedCandidates[candidateIndex].resume = file.name;
+                        currentCandidate.resume = file.name;
+                        filterAndPopulateList();
+                        showCustomModal(`Uploaded '${file.name}' for ${currentCandidate.name}.`);
+                    }
+                }
+            });
+            copyBtn?.addEventListener('click', () => {
+                if (currentCandidate) {
+                    const textToCopy = `Name: ${currentCandidate.name}\nEmail: ${currentCandidate.email}\nPhone: ${currentCandidate.phone || 'N/A'}`;
+                    navigator.clipboard.writeText(textToCopy).then(() => {
+                        copyToast.classList.remove('opacity-0');
+                        copyToast.classList.add('opacity-100');
+                        setTimeout(() => {
+                            copyToast.classList.remove('opacity-100');
+                            copyToast.classList.add('opacity-0');
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Copy failed', err);
+                        showCustomModal('Failed to copy details.');
+                    });
+                }
+            });
+
+            // Calendar Event Listeners
+            prevMonthBtn?.addEventListener('click', () => { calendarDate.setMonth(calendarDate.getMonth() - 1); renderCalendar(); });
+            nextMonthBtn?.addEventListener('click', () => { calendarDate.setMonth(calendarDate.getMonth() + 1); renderCalendar(); });
+            durationOptionItems.forEach(item => {
+                item.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const selectedDurationText = item.getAttribute('data-duration');
+                    if (item.id === 'dateRangeOption') {
+                        if(durationOptionsDropdown) durationOptionsDropdown.classList.add('calendar-open');
+                        selectedStartDate = null;
+                        selectedEndDate = null;
+                        isSelectingStartDate = true;
+                        updateDurationDisplay();
+                        renderCalendar();
+                    } else {
+                        if(durationOptionsDropdown) durationOptionsDropdown.classList.remove('calendar-open'); 
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        selectedEndDate = today;
+                        selectedStartDate = new Date(today);
+                        if (selectedDurationText === 'Last 30 days') selectedStartDate.setDate(today.getDate() - 29);
+                        if (selectedDurationText === 'Last 60 days') selectedStartDate.setDate(today.getDate() - 59);
+                        if (selectedDurationText === 'Last 90 days') selectedStartDate.setDate(today.getDate() - 89);
+                        
+                        if(durationOptionsDropdown) durationOptionsDropdown.classList.remove('show-dropdown-content');
+                        updateDurationDisplay(selectedDurationText);
+                        filterAndPopulateList();
+                    }
+                });
+            });
+            durationDisplayBtn?.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const wasOpen = durationOptionsDropdown.classList.contains('show-dropdown-content');
+                profileDropdown.classList.remove('show');
+                if (!wasOpen) {
+                    durationOptionsDropdown.classList.remove('calendar-open');
+                    durationOptionsDropdown.classList.add('show-dropdown-content');
+                } else {
+                    durationOptionsDropdown.classList.remove('show-dropdown-content');
+                }
+            });
+
+            document.addEventListener('click', function(event) {
+                if (!profileMenuContainer.contains(event.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (durationOptionsDropdown && !durationDisplayBtn.parentElement.contains(event.target)) {
+                    durationOptionsDropdown.classList.remove('show-dropdown-content');
+                }
+                if (profilePanel.classList.contains('active') && !profilePanel.contains(event.target) && !event.target.closest('.action-icon')) {
+                    hideProfilePanel();
+                }
+                if (event.target === customModal) hideCustomModal(); 
+                if (event.target === helpModal) helpModal.style.display = 'none';
+            });
+
+            
+
+            // --- Initial Load ---
+            setupInitialData();
+            filterAndPopulateList();
+        });
+    </script>
+</body>
+</html>

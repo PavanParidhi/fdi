@@ -1,0 +1,3345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDI Live Interview</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23101827'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3EFDI%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #cbd5e1;
+            height: 100vh;
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Custom pulse animation for recording dot */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .recording-dot {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        #chatPanel {
+            transition: transform 0.3s ease-in-out;
+        }
+        #chatPanel.hidden {
+            transform: translateX(100%);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-height: 800px) {
+            .text-lg { font-size: 1rem; }
+            .text-xl { font-size: 1.125rem; }
+            .p-6 { padding: 1rem; }
+            .py-3 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        }
+        
+        @media (max-height: 700px) {
+            .text-lg { font-size: 0.875rem; }
+            .text-xl { font-size: 1rem; }
+            .p-4 { padding: 0.75rem; }
+            .py-2 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        }
+        
+        /* Header styles */
+        .header {
+            background-color: #1f2187;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 1.5rem;
+            border-bottom: 1px solid #334155;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 20;
+        }
+        
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .timer {
+            font-size: 1.125rem;
+            font-family: monospace;
+            background-color: #1e293b;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+        }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-red {
+            background-color: #dc2626;
+            color: white;
+        }
+        
+        .btn-red:hover {
+            background-color: #b91c1c;
+        }
+        
+        .btn-blue {
+            background-color: #2563eb;
+            color: white;
+        }
+        
+        .btn-blue:hover {
+            background-color: #1d4ed8;
+        }
+        
+        .btn-gray {
+            background-color: #475569;
+            color: white;
+        }
+        
+        .btn-gray:hover {
+            background-color: #334155;
+        }
+        
+        /* Main content area */
+        .main-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .video-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: black;
+        }
+        
+        .main-video-area {
+            flex: 1;
+            position: relative;
+            background-color: black;
+            height: calc(100vh - 100px);
+            overflow: hidden;
+        }
+        
+        .remote-video {
+            position: absolute;
+            inset: 0;
+            height: 100%;
+            width: 100%;
+            object-fit: contain;
+            background-color: black;
+        }
+        
+        .self-video-container {
+            position: absolute;
+            bottom: 3rem;
+            right: 1.5rem;
+            width: 12rem;
+            height: 9rem;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            border: 2px solid #475569;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            z-index: 10;
+            cursor: move;
+            user-select: none;
+        }
+        
+        .self-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-label {
+            position: absolute;
+            bottom: 0.5rem;
+            left: 0.75rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 0.875rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+        }
+        
+        .connection-overlay {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+        
+        .connection-overlay.disconnected {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .connection-overlay.connected {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .candidate-label {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            font-size: 0.875rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+        }
+        
+        .screen-share-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+        }
+        
+        .screen-share-overlay.hidden {
+            display: none;
+        }
+        
+        .screen-share-image {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 0.5rem;
+        }
+        
+        /* Footer controls */
+        footer {
+            background-color: #101827;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.25rem 1rem;
+            border-top: 1px solid #334155;
+            flex-shrink: 0;
+            min-height: 40px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+        }
+        
+        .footer-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .control-btn {
+            width: 2.5rem;
+            height: 2.5rem;
+            background-color: #475569;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .control-btn:hover {
+            background-color: #334155;
+        }
+        
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .session-info {
+            text-align: right;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        main {
+            padding-bottom: 40px !important;
+        }
+        
+        /* Chat bar */
+        #chatBar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 20rem;
+            display: flex;
+            flex-direction: column;
+            padding-top: 4rem;
+            padding-right: 1rem;
+            padding-left: 0.5rem;
+            z-index: 40;
+            transition: all 0.3s;
+            height: calc(100vh - 40px);
+            bottom: 40px;
+        }
+        
+        #chatBar.hidden {
+            display: none;
+        }
+        
+        .chat-container {
+            width: 100%;
+            height: 100%;
+            background-color: rgba(31, 41, 55, 0.9);
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #374151;
+            padding: 0.75rem;
+            border-top-left-radius: 0.5rem;
+            border-top-right-radius: 0.5rem;
+        }
+        
+        .chat-header h3 {
+            color: white;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .chat-close-btn {
+            color: #9ca3af;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .chat-close-btn:hover {
+            color: white;
+        }
+        
+        .chat-messages {
+            flex-grow: 1;
+            padding: 0.75rem;
+            overflow-y: auto;
+        }
+        
+        .chat-input-container {
+            padding: 0.75rem;
+            border-top: 1px solid #374151;
+            display: flex;
+            align-items: center;
+        }
+        
+        .chat-input {
+            flex-grow: 1;
+            background-color: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+            font-size: 0.875rem;
+            color: white;
+        }
+        
+        .chat-input::placeholder {
+            color: #9ca3af;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 1px #3b82f6;
+        }
+        
+        .chat-send-btn {
+            margin-left: 0.5rem;
+            background-color: #2563eb;
+            color: white;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .chat-send-btn:hover {
+            background-color: #1d4ed8;
+        }
+        
+        /* Chat message styles */
+        .chat-message-container {
+            margin-bottom: 0.5rem;
+        }
+        
+        .chat-message-container.text-right {
+            text-align: right;
+        }
+        
+        .chat-message-container.text-left {
+            text-align: left;
+        }
+        
+        .chat-message-bubble {
+            display: inline-block;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            max-width: 30ch;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            white-space: normal;
+        }
+        
+        .chat-message-bubble.own-message {
+            background-color: #2563eb;
+            color: white;
+        }
+        
+        .chat-message-bubble.other-message {
+            background-color: #4b5563;
+            color: white;
+        }
+        
+        .chat-message-content {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-message-header {
+            margin-bottom: 0.25rem;
+            text-align: left;
+            font-size: 0.75rem;
+        }
+        
+        .chat-message-sender {
+            font-weight: bold;
+        }
+        
+        .chat-message-time {
+            opacity: 0.75;
+        }
+        
+        .chat-message-text {
+            font-size: 0.875rem;
+            word-break: break-word;
+        }
+        
+        
+        /* Notification container */
+        .notification-container {
+            position: fixed;
+            top: 5rem;
+            right: 1.5rem;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        /* Proxy notification container */
+        .proxy-notification-container {
+            position: fixed;
+            top: 5rem;
+            right: 1.5rem;
+            z-index: 50;
+            max-width: 350px;
+        }
+        
+        /* Modal styles */
+        .modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.hidden {
+            display: none;
+        }
+        
+        .modal-content {
+            background-color: #1e293b;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+        }
+        
+        .modal-message {
+            font-size: 1.125rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+        
+        /* Connection failed modal */
+        .connection-failed-modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .connection-failed-modal.hidden {
+            display: none;
+        }
+        
+        .connection-failed-content {
+            background-color: #1e293b;
+            border-radius: 0.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            border: 1px solid #ef4444;
+            max-width: 32rem;
+        }
+        
+        .connection-failed-content i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            color: #ef4444;
+        }
+        
+        .connection-failed-content h2 {
+            font-size: 1.875rem;
+            font-weight: 600;
+            color: #f87171;
+        }
+        
+        .connection-failed-content p {
+            margin-top: 1rem;
+            color: #cbd5e1;
+        }
+        
+        .troubleshooting {
+            margin-top: 1.5rem;
+            text-align: left;
+            font-size: 0.875rem;
+            color: #94a3b8;
+            background-color: #0f172a;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            border: 1px solid #334155;
+        }
+        
+        .troubleshooting h3 {
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+        
+        .troubleshooting ul {
+            list-style: disc;
+            list-style-position: inside;
+        }
+        
+        .troubleshooting li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .troubleshooting code {
+            color: #fbbf24;
+            font-family: monospace;
+            background-color: #1e293b;
+            padding: 0 0.25rem;
+            border-radius: 0.125rem;
+        }
+        
+        /* Reload button styling to match the second image */
+        .reload-page-btn {
+            background-color: #4263eb;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            padding: 2px 2px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            max-width: 600px;
+            margin: 2rem auto 0;
+            min-height: 3.2rem;
+            padding-top: 20px;
+        }
+        
+        .reload-page-btn:hover {
+            background-color: #3b5bdb;
+        }
+        
+        .reload-page-btn i {
+            font-size: 1.25rem;
+            color: white;
+        }
+        
+        /* End interview modal */
+        .end-interview-modal {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(17, 24, 39, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+        
+        .end-interview-modal.hidden {
+            display: none;
+        }
+        
+        .end-interview-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 42rem;
+            margin: 0 auto;
+            position: relative;
+            color: #1f2937;
+        }
+        
+        .end-interview-content h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .end-interview-options {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            .end-interview-options {
+                flex-direction: row;
+            }
+        }
+        
+        .end-interview-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .end-interview-option p {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .end-interview-option button {
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.375rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: auto;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .close-modal-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            color: #6b7280;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .close-modal-btn:hover {
+            color: #374151;
+        }
+        
+        .dismiss-btn {
+            background-color: #f3f4f6;
+            color: #374151;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.375rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: all 0.2s;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .dismiss-btn:hover {
+            background-color: #e5e7eb;
+        }
+        
+        /* Interview report page */
+        .interview-report-page {
+            position: fixed;
+            inset: 0;
+            background-color: #f3f4f6;
+            z-index: 1000;
+        }
+        
+        .interview-report-page.hidden {
+            display: none;
+        }
+        
+        .report-container {
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+        }
+        
+        .report-header {
+            background-color: white;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .report-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 1.5rem;
+        }
+        
+        .report-info-item {
+            display: flex;
+            align-items: center;
+        }
+        
+        .report-info-item span {
+            color: #4b5563;
+            margin-right: 0.5rem;
+        }
+        
+        .report-info-item .name {
+            color: #1f2937;
+            font-weight: 500;
+        }
+        
+        .report-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #1e3a8a;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.375rem;
+        }
+        
+        .report-summary-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+        
+        .report-time {
+            text-align: center;
+        }
+        
+        .report-time p:first-child {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .report-time p:last-child {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .report-status {
+            text-align: center;
+        }
+        
+        .report-status p:first-child {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .report-status-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.25rem;
+        }
+        
+        .report-status-display span {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        /* Tab navigation */
+        .tab-navigation {
+            background-color: white;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-buttons {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 1.5rem;
+        }
+        
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: #6b7280;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab-btn.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .tab-content-wrapper {
+            padding: 1.5rem;
+        }
+        
+        .feedback-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        
+        @media (min-width: 768px) {
+            .feedback-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .feedback-card {
+            padding: 1.5rem;
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .feedback-card h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        
+        .feedback-content {
+            display: flex;
+        }
+        
+        .feedback-left {
+            flex: 1;
+            padding-right: 1.5rem;
+            border-right: 1px solid #d1d5db;
+        }
+        
+        .feedback-right {
+            flex: 1;
+            padding-left: 1.5rem;
+        }
+        
+        .rating-item {
+            margin-bottom: 0.75rem;
+        }
+        
+        .rating-item label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+        
+        .star-container {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .star-container i {
+            font-size: 1.25rem;
+            color: #9ca3af;
+            cursor: pointer;
+        }
+        
+        .star-container i.fas.text-yellow-400 {
+            color: #fbbf24;
+        }
+        
+        .star-container i.far.text-gray-400 {
+            color: #9ca3af;
+        }
+        
+        .radio-group {
+            margin-top: 0.5rem;
+        }
+        
+        .radio-group label {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .radio-group label span {
+            margin-left: 0.5rem;
+            color: #374151;
+        }
+        
+        .submit-feedback-btn {
+            margin-top: 1.5rem;
+            background-color: #2563eb;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.375rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border: none;
+            cursor: pointer;
+        }
+        
+        .submit-feedback-btn:hover {
+            background-color: #1d4ed8;
+        }
+        
+        /* Skills section */
+        .skills-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: #1f2937;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .skills-header-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .edit-skills-btn {
+            color: #2563eb;
+            background: none;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .edit-skills-btn:hover {
+            color: #1d4ed8;
+        }
+        
+        .skills-view {
+            display: block;
+        }
+        
+        .skills-view.hidden {
+            display: none;
+        }
+        
+        .skill-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+        
+        .skills-edit {
+            display: none;
+        }
+        
+        .skills-edit.active {
+            display: block;
+        }
+        
+        .skill-edit-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .skill-edit-row label {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        
+        .skill-edit-row input {
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+            color: #1f2937;
+            font-weight: 500;
+        }
+        
+        .skill-edit-row span {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        
+        .skill-edit-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 0.75rem;
+        }
+        
+        .add-skill-btn {
+            font-size: 0.875rem;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .add-skill-btn:hover {
+            background-color: #e5e7eb;
+        }
+        
+        .skill-edit-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .cancel-skills-btn {
+            font-size: 0.875rem;
+            background-color: #f3f4f6;
+            color: #1f2937;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .cancel-skills-btn:hover {
+            background-color: #e5e7eb;
+        }
+        
+        .save-skills-btn {
+            font-size: 0.875rem;
+            background-color: #2563eb;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .save-skills-btn:hover {
+            background-color: #1d4ed8;
+        }
+        
+        /* Feedback success popup */
+        .feedback-success-popup {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+        }
+        
+        .feedback-success-popup.hidden {
+            display: none;
+        }
+        
+        .feedback-success-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            padding: 2rem;
+            text-align: center;
+            max-width: 28rem;
+            margin: 0 1rem;
+        }
+        
+        .feedback-success-content .success-icon {
+            color: #10b981;
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feedback-success-content h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        
+        .feedback-success-content p {
+            color: #4b5563;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Utility classes */
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-red-500 {
+            color: #ef4444;
+        }
+        
+        .text-green-400 {
+            color: #4ade80;
+        }
+        
+        .text-red-400 {
+            color: #f87171;
+        }
+        
+        .text-sm {
+            font-size: 0.875rem;
+        }
+        
+        .font-medium {
+            font-weight: 500;
+        }
+        
+        /* Hide scrollbar for chat */
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .hide-scrollbar::-webkit-scrollbar { 
+            display: none;
+        }
+        
+        /* Proxy Violation Notification Styles */
+        .proxy-violation-notification {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+            animation: slideInRight 0.3s ease-out;
+            border-left: 4px solid #fca5a5;
+        }
+        
+        .proxy-violation-notification .violation-header {
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        
+        .proxy-violation-notification .violation-details {
+            font-size: 12px;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+        
+        .proxy-violation-notification .violation-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+        
+        .proxy-violation-notification.fade-out {
+            animation: fadeOut 0.3s ease-in forwards;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <h1>FDI Live Interview</h1>
+        <div class="header-controls">
+            <span id="timer" class="timer">00:00:00</span>
+            <button id="endInterviewBtn" class="btn btn-red">
+                <i class="fa-solid fa-phone-slash"></i>
+                <span>End Interview</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+
+        <!-- Video and Controls Area - Full Width -->
+        <div class="video-container">
+
+            <!-- Main Video Feed -->
+            <main id="mainVideoArea" class="main-video-area">
+                <!-- Primary remote video feed - ALWAYS VISIBLE -->
+                <video id="remoteVideo" class="remote-video" autoplay playsinline muted></video>
+                
+                <!-- Fallback video element if primary fails -->
+                <video id="remoteVideoBackup" class="remote-video" autoplay playsinline muted style="display: none;"></video>
+                
+                <!-- Self video -->
+                <div id="selfVideoContainer" class="self-video-container">
+                    <video id="self-video" class="self-video" autoplay muted playsinline></video>
+                    <div class="video-label">{{ interviewer_name }}</div>
+                </div>
+
+                <!-- Connection status overlay -->
+                <div id="connectionStatusOverlay" class="connection-overlay">
+                    <span id="connectionStatusText">Connecting...</span>
+                </div>
+                
+                <!-- Candidate name label on main video -->
+                <div class="candidate-label">
+                    {{ candidate_name }}
+                </div>
+
+                <!-- Screen share overlay -->
+                <div id="screenShareOverlay" class="screen-share-overlay hidden">
+                    <img id="screenShareImage" src="" alt="Screen Share" class="screen-share-image">
+                </div>
+            </main>
+
+            <!-- Bottom Controls -->
+            <footer>
+                <div>
+                    <button id="candidateScreenBtn" class="btn btn-gray">Candidate Screen</button>
+                </div>
+                <div class="footer-controls">
+                    <button id="muteBtn" class="control-btn">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button id="cameraBtn" class="control-btn">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    <button id="screenShareBtn" class="control-btn">
+                        <i class="fas fa-desktop"></i>
+                    </button>
+                    <!-- Chat Button -->
+                    <button id="chatToggleBtn" class="control-btn" title="Open Chat">
+                        <i class="fas fa-comment-dots"></i>
+                    </button>
+                </div>
+                <div class="session-info">
+                     <span>Session: <span id="sessionDisplay"></span></span>
+                </div>
+            </footer>
+        </div>
+        
+        <!-- Chat Bar (styled like LiveInterviewPage, hidden by default) -->
+        <div id="chatBar" class="hidden">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h3>CHAT</h3>
+                    <button id="closeChatBtn" class="chat-close-btn">&times;</button>
+            </div>
+                <div id="chatMessages" class="chat-messages hide-scrollbar"></div>
+                <div class="chat-input-container">
+                    <input
+                        id="chatInput"
+                        type="text"
+                        placeholder="Type a message..."
+                        class="chat-input"
+                        autocomplete="off"
+                    />
+                    <button
+                        id="chatSendBtn"
+                        class="chat-send-btn"
+                    >
+                        <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+            </div>
+        </div>
+    </div>
+    
+    
+    <!-- Proxy Violation Notifications -->
+    <div id="proxyNotificationContainer" class="proxy-notification-container"></div>
+    
+    <!-- Popups/Notifications -->
+    <div id="notification-container" class="notification-container"></div>
+
+    <!-- Modal for confirmation -->
+    <div id="confirmModal" class="modal hidden">
+        <div class="modal-content">
+            <p id="confirmMessage" class="modal-message">Are you sure?</p>
+            <div class="modal-buttons">
+                <button id="confirmYes" class="btn btn-red">Yes</button>
+                <button id="confirmNo" class="btn btn-gray">No</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Connection Failure Modal -->
+    <div id="connectionFailedModal" class="connection-failed-modal hidden">
+        <div class="connection-failed-content">
+            <i class="fa-solid fa-tower-broadcast"></i>
+            <h2>Connection Failed</h2>
+            <p>The application could not connect to the required server.</p>
+            
+            <div class="troubleshooting">
+                <h3>Troubleshooting Steps:</h3>
+                <ul>
+                    <li>Ensure your local WebSocket server is running.</li>
+                    <li>Check that it is accessible at the address: <code>ws://www.facedinterview.com</code>.</li>
+                    <li>Look for any errors in your server's console output.</li>
+                    <li>Make sure no other service is blocking the connection.</li>
+                </ul>
+            </div>
+
+            <button onclick="location.reload()" class="reload-page-btn">
+                <i class="fa-solid fa-rotate-right"></i>
+                Reload Page
+            </button>
+        </div>
+    </div>
+
+
+    <!-- End Interview Confirmation Modal -->
+    <div id="endInterviewConfirmModal" class="end-interview-modal hidden">
+        <div class="end-interview-content">
+            <button id="dismissEndInterviewBtn" class="close-modal-btn">&times;</button>
+            <h2>Do you want to join later or end it?</h2>
+            <div class="end-interview-options">
+                <div class="end-interview-option">
+                    <p>This will end the interview for you</p>
+                    <button id="joinLaterBtn" class="btn-blue">Join Later</button>
+                </div>
+                <div class="end-interview-option">
+                    <p>This will end the interview for all and mark it as completed.</p>
+                    <button id="endInterviewWithFeedbackBtn" class="btn-red">End Interview with Feedback</button>
+                </div>
+            </div>
+            <div class="text-center">
+                <button id="dismissEndInterviewBtn2" class="dismiss-btn">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interview Report Page (Hidden by default) -->
+    <div id="interviewReportPage" class="interview-report-page hidden">
+        <div class="report-container">
+            <!-- Header Section -->
+            <div class="report-header">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+        
+                    </div>
+                </div>
+                <div class="report-info">
+                    <div class="report-info-item">
+                        <span>Candidate:</span>
+                        <span class="name">({<span id="intervieweeNameDisplay">Candidate Name</span>})</span>
+                    </div>
+                    <div class="report-info-item">
+                        <span>Interviewers:</span>
+                        <span class="name">({<span id="interviewerNameDisplay">Interviewer Name</span>})</span>
+                    </div>
+                </div>
+                <div class="report-summary">
+                    <div class="report-summary-left">
+                        <div class="report-time">
+                            <p>TOTAL TIME</p>
+                            <p id="reportTotalTime">00:00:00</p>
+                        </div>
+                    </div>
+                    <div class="report-status">
+                        <p>CANDIDATE STATUS</p>
+                        <div class="report-status-display">
+                            <span id="candidateStatusDisplay">
+                                    <!-- Status will be dynamically set here -->
+                                </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tab-navigation">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" data-tab="feedback">RATING & FEEDBACK</button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="tab-content-wrapper">
+                    <!-- Feedback Tab -->
+                    <div id="feedbackTab" class="tab-content active">
+                        <div class="feedback-grid">
+                            <!-- My Feedback Section -->
+                            <div class="feedback-card">
+                                <h3>My Feedback <span class='text-red-500'>*</span></h3>
+                                <div class="feedback-content">
+                                    <div class="feedback-left">
+                                        <div class="rating-item">
+                                            <label>Solution approach</label>
+                                            <div class="star-container" data-category="solutionApproach">
+                                                <i class="far fa-star cursor-pointer" data-rating="1"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="2"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="3"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="4"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="rating-item">
+                                            <label>Coding language</label>
+                                            <div class="star-container" data-category="codingLanguage">
+                                                <i class="far fa-star cursor-pointer" data-rating="1"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="2"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="3"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="4"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="rating-item">
+                                            <label>Code completeness</label>
+                                            <div class="star-container" data-category="codeCompleteness">
+                                                <i class="far fa-star cursor-pointer" data-rating="1"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="2"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="3"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="4"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="rating-item">
+                                            <label>Use case coverage</label>
+                                            <div class="star-container" data-category="useCaseCoverage">
+                                                <i class="far fa-star cursor-pointer" data-rating="1"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="2"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="3"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="4"></i>
+                                                <i class="far fa-star cursor-pointer" data-rating="5"></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="feedback-right">
+                                        <div class="rating-item">
+                                            <label>
+                                                Overall rating <span class="text-red-500">*</span>
+                                            </label>
+                                            <div class="star-container" data-category="overallRating">
+                                                <i class="fas fa-star cursor-pointer" data-rating="1"></i>
+                                                <i class="fas fa-star cursor-pointer" data-rating="2"></i>
+                                                <i class="fas fa-star cursor-pointer" data-rating="3"></i>
+                                                <i class="fas fa-star cursor-pointer" data-rating="4"></i>
+                                                <i class="fas fa-star cursor-pointer" data-rating="5"></i>
+                                            </div>
+                                        </div>
+                                        <div class="rating-item">
+                                            <label>Recommend to hire? <span class="text-red-500">*</span></label>
+                                            <div class="radio-group">
+                                                <label>
+                                                    <input type="radio" name="hire" value="Qualified" class="form-radio" checked>
+                                                    <span>Qualified</span>
+                                                </label>
+                                                <label>
+                                                    <input type="radio" name="hire" value="Disqualified" class="form-radio">
+                                                    <span>Disqualified</span>
+                                                </label>
+                                                <label>
+                                                    <input type="radio" name="hire" value="On Hold" class="form-radio">
+                                                    <span>On Hold</span>
+                                                </label>
+                                                <label>
+                                                    <input type="radio" name="hire" value="To be Rescheduled" class="form-radio">
+                                                    <span>To be Rescheduled</span>
+                                                </label>
+                                                <label>
+                                                    <input type="radio" name="hire" value="No Show" class="form-radio">
+                                                    <span>No Show</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button id="submitFeedbackReportBtn" class="submit-feedback-btn">
+                                    Submit Feedback
+                                </button>
+                            </div>
+
+                            <!-- Skill Report Section -->
+                            <div class="feedback-card">
+                                <h3>Skill Report</h3>
+                                <p style="font-size: 0.875rem; color: #4b5563; margin-bottom: 1rem;">Skill rating is calculated with a weighted average of question difficulty</p>
+                                <div id="skillsList">
+                                    <div class="skills-header">
+                                        <span>Skills</span>
+                                        <div class="skills-header-right">
+                                            <span>Score</span>
+                                            <button id="editSkillsBtn" class="edit-skills-btn">Edit</button>
+                                        </div>
+                                    </div>
+                                    <!-- View mode list -->
+                                    <div id="skillsView">
+                                    <div class="skill-row">
+                                        <span class="skill-name">Problem Solving</span>
+                                        <span class="skill-score">0/5</span>
+                                    </div>
+                                    <div class="skill-row">
+                                        <span class="skill-name">Data Structures</span>
+                                        <span class="skill-score">0/5</span>
+                                    </div>
+                                    <div class="skill-row">
+                                        <span class="skill-name">Algorithms</span>
+                                        <span class="skill-score">0/5</span>
+                                    </div>
+                                    <div class="skill-row">
+                                        <span class="skill-name">Communication</span>
+                                        <span class="skill-score">0/5</span>
+                                    </div>
+                                </div>
+                                    <!-- Edit mode list (hidden by default) -->
+                                    <div id="skillsEdit" class="skills-edit">
+                                        <div class="skill-edit-row">
+                                            <label>Problem Solving</label>
+                                            <input type="number" min="0" max="5" value="0" />
+                                            <span>/5</span>
+                            </div>
+                                        <div class="skill-edit-row">
+                                            <label>Data Structures</label>
+                                            <input type="number" min="0" max="5" value="0" />
+                                            <span>/5</span>
+                                        </div>
+                                        <div class="skill-edit-row">
+                                            <label>Algorithms</label>
+                                            <input type="number" min="0" max="5" value="0" />
+                                            <span>/5</span>
+                                        </div>
+                                        <div class="skill-edit-row">
+                                            <label>Communication</label>
+                                            <input type="number" min="0" max="5" value="0" />
+                                            <span>/5</span>
+                                        </div>
+                                        <div class="skill-edit-actions">
+                                            <button id="addSkillRowBtn" class="add-skill-btn">+ Add New Skill</button>
+                                            <div class="skill-edit-btns">
+                                                <button id="cancelSkillsBtn" class="cancel-skills-btn">Cancel</button>
+                                                <button id="saveSkillsBtn" class="save-skills-btn">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monitoring Tab -->
+                    <div id="monitoringTab" class="tab-content hidden">
+                        <div class="text-center" style="padding: 2.5rem 0; color: #6b7280;">
+                            <i class="fas fa-exclamation-circle" style="font-size: 2.25rem; margin-bottom: 1rem;"></i>
+                            <p>No monitoring activity found</p>
+                        </div>
+                    </div>
+
+                    <!-- Interview Report Tab -->
+                    <div id="interviewReportTab" class="tab-content hidden">
+                        <div class="text-center" style="padding: 2.5rem 0; color: #6b7280;">
+                            <p>Interview report content would appear here.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Submission Success Popup -->
+    <div id="feedbackSuccessPopup" class="feedback-success-popup hidden">
+        <div class="feedback-success-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Feedback Submitted!</h3>
+            <p>Feedback was submitted successfully.</p>
+            <button id="closeFeedbackPopupBtn" class="btn btn-blue" style="padding: 0.75rem 1.5rem;">
+                Continue
+            </button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- SESSION ID SETUP ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const SESSION_ID = urlParams.get('token') || 'default-session';
+        document.getElementById('sessionDisplay').innerText = SESSION_ID;
+        window.SESSION_ID = SESSION_ID;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log("✅ Interviewer interface loaded");
+            const CURRENT_USER = "{{ interviewer_name }}";
+            
+            // --- STATE MANAGEMENT ---
+            let socket;
+            
+            // Session expiry tracking
+            let sessionExpired = false;
+            let bothPartiesConnected = false;
+            let connectionEstablished = false;
+            
+            // Check if session is already expired (from localStorage or server)
+            const sessionKey = `session_expired_${SESSION_ID}`;
+            if (localStorage.getItem(sessionKey) === 'true') {
+                sessionExpired = true;
+                showSessionExpiredMessage();
+                return; // Stop execution
+            }
+            
+            let localStream = null;
+            let peerConnection = null;
+            let remoteIceQueue = [];
+            let isMuted = false;
+            let isCameraOn = true;
+            let isScreenSharing = false;
+            let screenShareStream = null;
+            let screenShareLocked = false;
+            let screenShareHolder = null; // 'Interviewer' | 'Candidate' | null
+            let pendingScreenShareGrantResolver = null;
+            const MY_ROLE = 'Interviewer';
+            let reconnectAttempts = 0;
+            const MAX_RECONNECT_ATTEMPTS = 12; // allow longer recovery across flaky networks
+            let wasEverConnected = false;
+            let timerInterval = null;
+            let interviewEnded = false; // Flag to stop background tasks
+            let unreadChatCount = 0;
+            let candidateHasJoined = false; // Track actual candidate join status
+            let videoConnectedNotified = false; // Prevent duplicate "video connected" notifications
+
+            // --- DOM ELEMENT SELECTORS ---
+            const getElements = () => ({
+                timer: document.getElementById('timer'),
+                endInterviewBtn: document.getElementById('endInterviewBtn'),
+                remoteVideo: document.getElementById('remoteVideo'),
+                remoteVideoBackup: document.getElementById('remoteVideoBackup'),
+                connectionStatusOverlay: document.getElementById('connectionStatusOverlay'),
+                connectionStatusText: document.getElementById('connectionStatusText'),
+                selfVideo: document.getElementById('self-video'),
+                selfVideoContainer: document.getElementById('selfVideoContainer'),
+                screenShareOverlay: document.getElementById('screenShareOverlay'),
+                screenShareImage: document.getElementById('screenShareImage'),
+                candidateScreenBtn: document.getElementById('candidateScreenBtn'),
+                muteBtn: document.getElementById('muteBtn'),
+                cameraBtn: document.getElementById('cameraBtn'),
+                screenShareBtn: document.getElementById('screenShareBtn'),
+                chatToggleBtn: document.getElementById('chatToggleBtn'),
+                chatBar: document.getElementById('chatBar'),
+                closeChatBtn: document.getElementById('closeChatBtn'),
+                chatMessages: document.getElementById('chatMessages'),
+                chatInput: document.getElementById('chatInput'),
+                sendChatBtn: document.getElementById('chatSendBtn'),
+                notificationContainer: document.getElementById('notification-container'),
+                confirmModal: document.getElementById('confirmModal'),
+                confirmMessage: document.getElementById('confirmMessage'),
+                confirmYes: document.getElementById('confirmYes'),
+                confirmNo: document.getElementById('confirmNo'),
+                connectionFailedModal: document.getElementById('connectionFailedModal'),
+            });
+
+            // --- UTILITY FUNCTIONS ---
+            const showNotification = (message, type = 'info') => {
+                const container = getElements().notificationContainer;
+                if (!container) return; // Guard clause
+                const colors = {
+                    info: 'background-color: #3b82f6; color: white;',
+                    success: 'background-color: #10b981; color: white;',
+                    error: 'background-color: #ef4444; color: white;'
+                };
+                const notif = document.createElement('div');
+                notif.style.cssText = `
+                    ${colors[type]}
+                    font-size: 0.875rem;
+                    font-weight: 600;
+                    padding: 0.5rem 1rem;
+                    border-radius: 0.375rem;
+                    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+                    transition: all 0.3s;
+                    transform: translateX(100%);
+                    margin-bottom: 0.75rem;
+                `;
+                notif.textContent = message;
+                container.appendChild(notif);
+                
+                // Animate in
+                setTimeout(() => notif.style.transform = 'translateX(0)', 10);
+                
+                // Animate out
+                setTimeout(() => {
+                    notif.style.opacity = '0';
+                    notif.style.transform = 'translateX(100%)';
+                    setTimeout(() => notif.remove(), 300);
+                }, 3000);
+            };
+
+            // Removed showClickToPlayOverlay function - video will play automatically
+
+            const showProxyViolationNotification = (violationType, violationCount, violationLimit) => {
+                const container = document.getElementById('proxyNotificationContainer');
+                if (!container) return;
+
+                // Create notification element
+                const notification = document.createElement('div');
+                notification.className = 'proxy-violation-notification';
+
+                // Determine violation icon based on type
+                let icon = '⚠️';
+                if (violationType.includes('Multiple people')) icon = '👥';
+                else if (violationType.includes('device')) icon = '📱';
+                else if (violationType.includes('Tab switching')) icon = '🔄';
+                else if (violationType.includes('No participant')) icon = '👻';
+                else if (violationType.includes('keyboard') || violationType.includes('Right-click')) icon = '⌨️';
+
+                // Create notification content
+                notification.innerHTML = `
+                    <div class="violation-header">
+                        <span>${icon}</span>
+                        <span>Proxy Violation Detected</span>
+                        <span class="violation-count">${violationCount}/${violationLimit}</span>
+                    </div>
+                    <div class="violation-details">
+                        <strong>{{ candidate_name }}</strong>: ${violationType}
+                    </div>
+                `;
+
+                // Add to container
+                container.appendChild(notification);
+
+                // Auto-remove after 8 seconds
+                setTimeout(() => {
+                    notification.classList.add('fade-out');
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 8000);
+
+                // If this is the maximum violation, show a more prominent alert
+                if (violationCount >= violationLimit) {
+                    setTimeout(() => {
+                        showNotification(`🚨 {{ candidate_name }} exceeded violation limit - interview may be terminated`, 'error');
+                    }, 1000);
+                }
+            };
+
+            // Function to show session expired message
+            const showSessionExpiredMessage = () => {
+                const popup = document.createElement('div');
+                popup.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+                popup.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full mx-4 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-clock text-4xl text-gray-400 mb-2"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-4 text-gray-800">Session Completed</h3>
+                        <p class="text-gray-600 mb-6">This interview session has already been completed. You cannot rejoin the interview.</p>
+                        <button onclick="window.close()" class="w-full bg-gray-500 text-white py-2 px-4 rounded hover:bg-gray-600">
+                            Close
+                        </button>
+                    </div>
+                `;
+                document.body.appendChild(popup);
+                
+                // Hide the main interface
+                const mainInterface = document.querySelector('.min-h-screen');
+                if (mainInterface) mainInterface.style.display = 'none';
+            };
+
+            const ensureChatBadge = () => {
+                const { chatToggleBtn } = getElements();
+                if (!chatToggleBtn) return null;
+                chatToggleBtn.style.position = 'relative';
+                let badge = chatToggleBtn.querySelector('[data-chat-badge]');
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.setAttribute('data-chat-badge', '');
+                    chatToggleBtn.appendChild(badge);
+                }
+                // Always enforce compact styling (handles old badges created before this change). Use inline styles to avoid external CSS overrides.
+                badge.className = 'hidden';
+                badge.style.position = 'absolute';
+                badge.style.top = '-6px';
+                badge.style.right = '-6px';
+                badge.style.backgroundColor = '#dc2626'; // red-600
+                badge.style.color = '#fff';
+                badge.style.fontSize = '10px';
+                badge.style.lineHeight = '10px';
+                badge.style.width = '16px';
+                badge.style.height = '16px';
+                badge.style.borderRadius = '9999px';
+                badge.style.display = 'none';
+                badge.style.alignItems = 'center';
+                badge.style.justifyContent = 'center';
+                badge.style.padding = '2px';
+                badge.textContent = badge.textContent || '0';
+                return badge;
+            };
+
+            const updateUnreadBadge = () => {
+                const badge = ensureChatBadge();
+                if (!badge) return;
+                if (unreadChatCount > 0) {
+                    badge.textContent = unreadChatCount > 9 ? '9+' : String(unreadChatCount);
+                    badge.style.display = 'flex';
+                } else {
+                    badge.style.display = 'none';
+                }
+            };
+
+            const showConfirmation = (message) => {
+                return new Promise((resolve) => {
+                    const { confirmModal, confirmMessage, confirmYes, confirmNo } = getElements();
+                    if (!confirmModal) {
+                        resolve(true); 
+                        return;
+                    }
+                    confirmMessage.textContent = message;
+                    confirmModal.classList.remove('hidden');
+
+                    confirmYes.onclick = () => {
+                        confirmModal.classList.add('hidden');
+                        resolve(true);
+                    };
+                    confirmNo.onclick = () => {
+                        confirmModal.classList.add('hidden');
+                        resolve(false);
+                    };
+                });
+            };
+
+            // --- WEBSOCKET LOGIC ---
+            const buildWsCandidates = (sessionId) => {
+                const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                const host = window.location.host;               // e.g., facedinterview.com or www.facedinterview.com
+                const hostname = window.location.hostname;        // without port
+                const bare = hostname.replace(/^www\./, '');
+                const hosts = Array.from(new Set([
+                    host,
+                    hostname,
+                    `www.${bare}`,
+                    bare,
+                ]));
+                const paths = [
+                    `/ws/interview/${sessionId}/interviewer/`,
+                    `/ws/interview/${sessionId}/interviewer`,
+                ];
+                const urls = [];
+                for (const h of hosts) {
+                    for (const p of paths) {
+                        urls.push(`${protocol}//${h}${p}`);
+                    }
+                }
+                return urls;
+            };
+
+            const connectWebSocket = () => {
+                if (interviewEnded) return;
+                const candidates = buildWsCandidates(SESSION_ID);
+                console.log('🔎 WebSocket URL candidates:', candidates);
+                let attemptIndex = 0;
+
+                const tryNext = () => {
+                    if (attemptIndex >= candidates.length) {
+                        console.error('❌ All WebSocket URL candidates failed');
+                        showNotification('Unable to connect to server (WS). Please check network or try again.', 'error');
+                        return;
+                    }
+                    const url = candidates[attemptIndex++];
+                    console.log(`🔌 Attempting to connect to WebSocket at ${url}`);
+                    try {
+                        socket = new WebSocket(url);
+                        window.interviewerSocket = socket; // For debugging
+                        setupSocketListeners();
+                        // If we get an immediate error, move to next after short delay
+                        const fallbackTimer = setTimeout(() => {
+                            if (!socket || socket.readyState !== 1) { // not OPEN
+                                try { socket.close(); } catch {}
+                                tryNext();
+                            }
+                        }, 3000);
+                        socket.addEventListener('open', () => clearTimeout(fallbackTimer));
+                        socket.addEventListener('error', (e) => {
+                            console.warn('WS error on', url, e);
+                        });
+                        socket.addEventListener('close', (e) => {
+                            if (e && e.code === 404) {
+                                console.warn('WS close 404 on', url);
+                                tryNext();
+                            }
+                        });
+                    } catch (error) {
+                        console.error('❌ Failed to create WebSocket:', error);
+                        tryNext();
+                    }
+                };
+
+                tryNext();
+            };
+
+            const setupSocketListeners = () => {
+                socket.onopen = () => {
+                    wasEverConnected = true;
+                    console.log("✅ WebSocket connected!");
+                    
+                    // Check if session is already expired
+                    if (sessionExpired) {
+                        showSessionExpiredMessage();
+                        return;
+                    }
+                    
+                    document.title = "FDI Live Interview";
+                    reconnectAttempts = 0;
+                    // Update connection status overlay to show connected
+                    const { connectionStatusOverlay } = getElements();
+                    if (connectionStatusOverlay) {
+                        connectionStatusOverlay.style.display = 'block';
+                        connectionStatusOverlay.classList.remove('disconnected');
+                        connectionStatusOverlay.classList.add('connected');
+                        const statusText = connectionStatusOverlay.querySelector('#connectionStatusText');
+                        if (statusText) {
+                            statusText.textContent = 'Connected';
+                        }
+                    }
+                    showNotification("Connection established!", 'success');
+                    connectionEstablished = true;
+                    initializeWebRTC();
+                };
+
+                // Heartbeat to keep connection alive behind proxies
+                let __hb;
+                try {
+                    __hb = setInterval(() => {
+                        try { socket.send(JSON.stringify({ type: 'client_ping', ts: Date.now() })); } catch {}
+                    }, 20000);
+                } catch {}
+
+                socket.onclose = () => {
+                    if (interviewEnded) return;
+                    console.warn("🔌 WebSocket disconnected.");
+                    const { connectionFailedModal } = getElements();
+                    
+                    // Update connection overlay to show disconnected state
+                    const { connectionStatusOverlay } = getElements();
+                    if (connectionStatusOverlay) {
+                        connectionStatusOverlay.textContent = "Disconnected";
+                        connectionStatusOverlay.classList.add('disconnected');
+                        connectionStatusOverlay.style.display = 'block';
+                    }
+                    
+                    try { clearInterval(__hb); } catch {}
+
+                    if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                        const delay = Math.pow(2, reconnectAttempts) * 1000;
+                        reconnectAttempts++;
+                        const message = wasEverConnected 
+                            ? `Connection lost. Retrying in ${delay / 1000}s...`
+                            : `Could not connect to server. Retrying in ${delay / 1000}s...`;
+                        showNotification(message, 'error');
+                        console.log(`Attempting to reconnect in ${delay / 1000} seconds (attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
+                        setTimeout(connectWebSocket, delay);
+                    } else {
+                        console.error("Max reconnection attempts reached.");
+                        document.title = "Connection Failed | FDI Interview";
+                        if (connectionFailedModal) {
+                            connectionFailedModal.classList.remove('hidden');
+                        }
+                    }
+                };
+
+                socket.onerror = (error) => {
+                    console.error("❌ WebSocket error. This might mean the server is not running or is unreachable.", error);
+                    console.error("❌ Error details:", error && error.message, error && error.type);
+                    
+                    // Update connection overlay to show disconnected state
+                    const { connectionStatusOverlay } = getElements();
+                    if (connectionStatusOverlay) {
+                        connectionStatusOverlay.textContent = "Disconnected";
+                        connectionStatusOverlay.classList.add('disconnected');
+                        connectionStatusOverlay.style.display = 'block';
+                    }
+                    // Do not show blocking modal here; reconnect logic runs on onclose
+                };
+
+                socket.onmessage = (event) => handleSocketMessage(event.data);
+            };
+
+            const handleSocketMessage = async (rawMessage) => {
+                try {
+                    const data = JSON.parse(rawMessage);
+                    console.log("📩 Received message:", data);
+
+                    switch (data.type) {
+                        case 'connection_error':
+                            console.error("❌ Server reported connection error:", data.error);
+                            showNotification(`Connection error: ${data.error}`, 'error');
+                            break;
+                        case 'user_joined':
+                            // Show actual names in notifications
+                            const joinedUserName = data.user === "Candidate" ? "{{ candidate_name }}" : data.user;
+                            showNotification(`${joinedUserName} joined the session.`);
+                            if (data.user === "Candidate" && peerConnection) {
+                                console.log("🎯 Candidate joined, creating video offer...");
+                                candidateHasJoined = true; // Mark candidate as joined
+                                // Wait a moment for candidate to be ready, then create offer
+                                setTimeout(() => {
+                                createVideoOffer();
+                                }, 1000);
+                                
+                                // Mark that both parties are now connected
+                                bothPartiesConnected = true;
+                                console.log("✅ Both parties connected - session will expire after completion");
+                                
+                                // Mark session as expired immediately when both parties connect
+                                sessionExpired = true;
+                                localStorage.setItem(sessionKey, 'true');
+                                console.log("🔒 Session marked as expired - both parties have connected");
+                            }
+                            break;
+                        case 'chat':
+                            // Normalize sender to real names
+                            const normalizeSender = (s) => {
+                                if (s == null) return s;
+                                const lower = String(s).toLowerCase();
+                                if (lower === 'interviewer') return "{{ interviewer_name }}";
+                                if (lower === 'candidate') return "{{ candidate_name }}";
+                                return s;
+                            };
+                            const senderNormalized = normalizeSender(data.sender);
+                            
+                            // Treat both role labels and real name as self to avoid local echo
+                            const isSelf = (
+                                String(data.sender).toLowerCase() === 'interviewer' ||
+                                String(senderNormalized).toLowerCase() === String(CURRENT_USER).toLowerCase()
+                            );
+                            if (isSelf) break;
+                            
+                            // Short-lived de-duplication
+                            if (!window.__chatDedup) window.__chatDedup = new Map();
+                            const __now = Date.now();
+                            const __key = `${senderNormalized}|${data.message}`;
+                            const __last = window.__chatDedup.get(__key);
+                            if (__last && (__now - __last) < 2000) break;
+                            window.__chatDedup.set(__key, __now);
+                            if (window.__chatDedup.size > 100) {
+                                const firstKey = window.__chatDedup.keys().next().value;
+                                window.__chatDedup.delete(firstKey);
+                            }
+                            
+                            appendChatMessage(data.message, senderNormalized);
+                            const { chatBar } = getElements();
+                            if (chatBar && chatBar.classList.contains('hidden')) {
+                                unreadChatCount += 1;
+                                updateUnreadBadge();
+                            }
+                            break;
+                        case 'video_offer':
+                            if (peerConnection) await handleVideoOffer(data.offer);
+                            break;
+                        case 'video_answer':
+                            if (peerConnection) await handleVideoAnswer(data.answer);
+                            break;
+                        case 'media_state':
+                            // Only react to candidate events
+                            if (String(data.sender).toLowerCase() !== 'candidate') break;
+                            const who = '{{ candidate_name }}';
+                            const what = data.media === 'mic' ? (data.enabled ? 'unmuted mic' : 'muted mic') : (data.enabled ? 'turned on camera' : 'turned off camera');
+                            const variant = (data.media === 'camera' && !data.enabled) ? 'error' : 'info';
+                            showNotification(`${who} ${what}`, variant);
+                            break;
+                        case 'ice_candidate':
+                            if (peerConnection && data.candidate) {
+                                try {
+                                    if (!peerConnection.remoteDescription) {
+                                        remoteIceQueue.push(data.candidate);
+                                        console.log("📦 Queued remote ICE candidate");
+                                    } else {
+                                        await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate));
+                                        console.log("✅ Added remote ICE candidate");
+                                    }
+                                } catch (e) {
+                                    console.error("❌ Error adding remote ICE candidate:", e);
+                                }
+                            }
+                            break;
+                        case 'user_left':
+                            if (data.user === "Candidate") {
+                                console.log("👋 Candidate left the session");
+                                candidateHasJoined = false; // Mark candidate as left
+                                showNotification("Candidate left the session", 'warning');
+                            }
+                            break;
+                        case 'proxy_violation':
+                            // Handle proxy violation notifications from candidate
+                            if (String(data.sender).toLowerCase() === 'candidate') {
+                                showProxyViolationNotification(data.violation_type, data.violation_count, data.violation_limit);
+                                console.log(`🚨 Proxy violation detected: ${data.violation_type} (${data.violation_count}/${data.violation_limit})`);
+                            }
+                            break;
+                            
+                        case 'interview_terminated_violations':
+                            // Handle interview termination due to violations
+                            console.log('🚨 Interview terminated due to proxy violations');
+                            const reason = data.reason || 'Multiple people detected';
+                            showNotification(`Interview terminated: ${reason}`, 'error');
+
+                            // Redirect interviewer to termination details page
+                            setTimeout(() => {
+                                const params = new URLSearchParams({
+                                    session_id: SESSION_ID || '',
+                                    candidate_name: '{{ candidate_name }}',
+                                    interview_type: '{{ interview_type }}',
+                                    violation_count: String(data.violation_count || ''),
+                                    violation_limit: String(data.violation_limit || ''),
+                                    start_time: new Date().toISOString()
+                                });
+                                window.location.href = `/interview-terminated/?${params.toString()}`;
+                            }, 1200);
+                            break;
+                            
+                        case 'end_interview':
+                            handleEndInterview(false); // Don't send another end message
+                            break;
+                            
+                        case 'session_expired':
+                            console.log("Session expired - both parties have connected before");
+                            sessionExpired = true;
+                            try { localStorage.setItem(sessionKey, 'true'); } catch (e) { /* ignore */ }
+                            showSessionExpiredMessage();
+                            break;
+                        case 'screen_share_state':
+                            try {
+                                const { remoteVideo, remoteVideoBackup } = getElements();
+                                const isShare = !!data.active;
+                                const targetFit = isShare ? 'contain' : 'cover';
+                                if (remoteVideo) {
+                                    remoteVideo.style.objectFit = targetFit;
+                                    remoteVideo.style.objectPosition = 'center center';
+                                }
+                                if (remoteVideoBackup) {
+                                    remoteVideoBackup.style.objectFit = targetFit;
+                                    remoteVideoBackup.style.objectPosition = 'center center';
+                                }
+                            } catch (e) {}
+                            break;
+                        case 'screen_share_lock':
+                            screenShareLocked = !!data.active;
+                            screenShareHolder = data.active ? (data.holder || null) : null;
+                            console.log(`🔒 Screen share lock: ${screenShareLocked}, holder: ${screenShareHolder}`);
+                            
+                            // Only disable share button if someone else is actually sharing
+                            const { screenShareBtn } = getElements();
+                            const disable = screenShareLocked && screenShareHolder && screenShareHolder !== MY_ROLE;
+                            if (screenShareBtn) {
+                                screenShareBtn.disabled = disable;
+                                screenShareBtn.style.opacity = disable ? '0.5' : '';
+                                screenShareBtn.style.cursor = disable ? 'not-allowed' : '';
+                            }
+                            break;
+                        case 'screen_share_granted':
+                            if (pendingScreenShareGrantResolver) { const r = pendingScreenShareGrantResolver; pendingScreenShareGrantResolver = null; r(true); }
+                            break;
+                        case 'screen_share_denied':
+                            if (pendingScreenShareGrantResolver) { const r = pendingScreenShareGrantResolver; pendingScreenShareGrantResolver = null; r(false); }
+                            // Only show warning if someone is actually sharing
+                            if (screenShareLocked && screenShareHolder) {
+                                showNotification(`${screenShareHolder} is already sharing. Please wait.`, 'warning');
+                            }
+                            break;
+                        
+                        default:
+                            console.warn("Unknown message type:", data.type);
+                    }
+                } catch (error) {
+                    console.error("Error processing message:", error);
+                }
+            };
+            
+            // --- SIMPLIFIED WebRTC LOGIC ---
+            const initializeWebRTC = async () => {
+                try {
+                    console.log("🎬 Starting WebRTC initialization (Interviewer)...");
+                    
+                    // Get local media with better constraints
+                    localStream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { 
+                            width: { ideal: 1280, max: 1920 },
+                            height: { ideal: 720, max: 1080 },
+                            frameRate: { ideal: 30, max: 60 },
+                            facingMode: 'user'
+                        }, 
+                        audio: {
+                            echoCancellation: true,
+                            noiseSuppression: true,
+                            autoGainControl: true,
+                            sampleRate: 44100
+                        }
+                    });
+                    console.log("✅ Got local media stream with", localStream.getTracks().length, "tracks");
+                    
+                    const selfVideo = getElements().selfVideo;
+                    if (selfVideo) {
+                        selfVideo.srcObject = localStream;
+                        selfVideo.muted = true; // Prevent echo
+                        console.log("✅ Set local video source");
+                    }
+
+                    // Note: Proxy detection intentionally disabled on interviewer side.
+
+                    // Create peer connection with POWERFUL config
+                    const configuration = { 
+                        iceServers: [
+                            // Google STUN servers (primary)
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:stun1.l.google.com:19302' },
+                            { urls: 'stun:stun2.l.google.com:19302' },
+                            
+                            // Additional STUN servers for better connectivity
+                            { urls: 'stun:stun.stunprotocol.org:3478' },
+                            { urls: 'stun:stun.voiparound.com' },
+                            { urls: 'stun:stun.voipbuster.com' },
+                            
+                            // TURN servers for NAT traversal
+                            { 
+                                urls: 'turn:openrelay.metered.ca:80',
+                                username: 'openrelayproject',
+                                credential: 'openrelayproject'
+                            },
+                            { 
+                                urls: 'turn:openrelay.metered.ca:443',
+                                username: 'openrelayproject',
+                                credential: 'openrelayproject'
+                            }
+                        ],
+                        iceCandidatePoolSize: 10,
+                        iceTransportPolicy: 'all',
+                        bundlePolicy: 'max-bundle',
+                        rtcpMuxPolicy: 'require',
+                        sdpSemantics: 'unified-plan'
+                    };
+                    peerConnection = new RTCPeerConnection(configuration);
+                    console.log("✅ Created peer connection");
+                    // Enhanced error handling for video connection
+                    peerConnection.onconnectionstatechange = () => {
+                        console.log('🔗 Connection state:', peerConnection.connectionState);
+                        if (peerConnection.connectionState === 'connected') {
+                            console.log('✅ WebRTC connection established');
+                            showNotification('Video connection established!', 'success');
+                        } else if (peerConnection.connectionState === 'failed') {
+                            console.error('❌ WebRTC connection failed');
+                            showNotification('Video connection failed. Please check your network.', 'error');
+                        }
+                    };
+                    
+                    peerConnection.oniceconnectionstatechange = () => {
+                        console.log('🧊 ICE connection state:', peerConnection.iceConnectionState);
+                    };
+                    
+                    peerConnection.onicegatheringstatechange = () => {
+                        console.log('🧊 ICE gathering state:', peerConnection.iceGatheringState);
+                    };
+
+                    // Add all tracks immediately
+                    localStream.getTracks().forEach(track => {
+                        const sender = peerConnection.addTrack(track, localStream);
+                        console.log("✅ Added", track.kind, "track");
+                    });
+
+                    // Handle incoming video - FORCE DISPLAY
+                    peerConnection.ontrack = (event) => {
+                        console.log("🎥 INTERVIEWER: Received remote track!", event.track.kind);
+                        const remoteStream = event.streams[0];
+                        const { remoteVideo, remoteVideoBackup, connectionStatusText } = getElements();
+                        
+                        if (remoteStream) {
+                            console.log("📺 Setting remote video stream...");
+                            
+                            // Try primary video element first
+                        if (remoteVideo) {
+                                remoteVideo.srcObject = remoteStream;
+                                remoteVideo.style.display = 'block';
+                                remoteVideo.muted = false; // Enable audio
+                                
+                                // Force play with multiple attempts
+                                const playVideo = () => {
+                                    remoteVideo.play().then(() => {
+                                        console.log("✅ Remote video playing on primary element");
+                                        if (connectionStatusText) connectionStatusText.textContent = "Connected";
+                                        if (!videoConnectedNotified) {
+                                            showNotification("Video connection established!", 'success');
+                                            videoConnectedNotified = true;
+                                        }
+                                    }).catch(e => {
+                                        console.warn('Primary video play failed:', e);
+                                        // Try backup element
+                                        if (remoteVideoBackup) {
+                                            remoteVideoBackup.srcObject = remoteStream;
+                                            remoteVideoBackup.style.display = 'block';
+                                            remoteVideoBackup.muted = false;
+                                            remoteVideoBackup.play().then(() => {
+                                                console.log("✅ Remote video playing on backup element");
+                                                if (connectionStatusText) connectionStatusText.textContent = "Connected";
+                                                if (!videoConnectedNotified) {
+                                                    showNotification("Video connection established!", 'success');
+                                                    videoConnectedNotified = true;
+                                                }
+                                            }).catch(e2 => {
+                                                console.error('Backup video play failed:', e2);
+                                                if (connectionStatusText) connectionStatusText.textContent = "Video connection failed";
+                                            });
+                                        }
+                                    });
+                                };
+                                
+                                playVideo();
+                            }
+                        }
+                    };
+
+                    // Simple ICE handling
+                    peerConnection.onicecandidate = (event) => {
+                        if (event.candidate && socket?.readyState === WebSocket.OPEN) {
+                            console.log("📤 Sending ICE candidate");
+                            socket.send(JSON.stringify({ 
+                                type: 'ice_candidate', 
+                                candidate: event.candidate 
+                            }));
+                        } else if (!event.candidate) {
+                            console.log("🧊 ICE gathering complete");
+                        }
+                    };
+
+                    // Enhanced connection monitoring
+                    peerConnection.onconnectionstatechange = () => {
+                        console.log("🔗 Connection state:", peerConnection.connectionState);
+                        const { connectionStatusText, connectionStatusOverlay } = getElements();
+                        if (peerConnection.connectionState === 'connected') {
+                            console.log("✅ WebRTC connection established!");
+                            if (!videoConnectedNotified) {
+                                showNotification("Video connection established!", 'success');
+                                videoConnectedNotified = true;
+                            }
+                            if (connectionStatusOverlay) connectionStatusOverlay.style.display = 'none';
+                        } else if (peerConnection.connectionState === 'failed') {
+                            console.error("❌ WebRTC connection failed - will retry");
+                            showNotification("Connection failed. Retrying...", 'error');
+                            if (connectionStatusOverlay) connectionStatusOverlay.style.display = 'block';
+                            setTimeout(() => {
+                                if (peerConnection?.connectionState === 'failed') {
+                                    console.log("🔄 Retrying connection...");
+                                    createVideoOffer();
+                                }
+                            }, 2000);
+                        } else if (peerConnection.connectionState === 'connecting') {
+                            console.log("🔄 Connecting...");
+                            showNotification("Connecting to video...", 'info');
+                            if (connectionStatusOverlay) connectionStatusOverlay.style.display = 'block';
+                        }
+                    };
+
+                    peerConnection.oniceconnectionstatechange = () => {
+                        console.log("🧊 ICE connection state:", peerConnection.iceConnectionState);
+                        const { connectionStatusText, connectionStatusOverlay } = getElements();
+                        
+                        if (peerConnection.iceConnectionState === 'connected') {
+                            console.log("✅ ICE connection established!");
+                            if (connectionStatusText) connectionStatusText.textContent = "Connected";
+                            if (connectionStatusOverlay) connectionStatusOverlay.style.display = 'none';
+                        } else if (peerConnection.iceConnectionState === 'failed') {
+                            console.error("❌ ICE connection failed - attempting recovery");
+                            if (connectionStatusText) connectionStatusText.textContent = "Connection failed - retrying...";
+                            showNotification("Network connection failed. Retrying...", 'error');
+                            if (connectionStatusOverlay) connectionStatusOverlay.style.display = 'block';
+                            
+                            // Aggressive retry with ICE restart
+                            setTimeout(() => {
+                                if (peerConnection && peerConnection.iceConnectionState === 'failed') {
+                                    console.log("🔄 Attempting ICE restart...");
+                                    createVideoOffer({ iceRestart: true });
+                                }
+                            }, 1000);
+                        } else if (peerConnection.iceConnectionState === 'checking') {
+                            console.log("🔍 Checking network connectivity...");
+                            if (connectionStatusText) connectionStatusText.textContent = "Connecting...";
+                            if (connectionStatusOverlay) connectionStatusOverlay.style.display = 'block';
+                        } else if (peerConnection.iceConnectionState === 'disconnected') {
+                            console.log("⚠️ ICE connection disconnected - attempting reconnect");
+                            if (connectionStatusText) connectionStatusText.textContent = "Reconnecting...";
+                            if (connectionStatusOverlay) connectionStatusOverlay.style.display = 'block';
+                            setTimeout(() => {
+                                if (peerConnection && peerConnection.iceConnectionState === 'disconnected') {
+                                    console.log("🔄 Attempting reconnection...");
+                                    createVideoOffer();
+                                }
+                            }, 2000);
+                        }
+                    };
+
+                    peerConnection.onicegatheringstatechange = () => {
+                        console.log("🧊 ICE gathering state:", peerConnection.iceGatheringState);
+                    };
+
+                    console.log("✅ WebRTC initialized successfully");
+                    
+                    // Force connection attempt after 3 seconds
+                    setTimeout(() => {
+                        if (peerConnection && peerConnection.connectionState !== 'connected') {
+                            console.log("🔄 Auto-triggering video connection...");
+                            createVideoOffer();
+                        }
+                    }, 3000);
+                    
+                    // Connection timeout - force restart if not connected after 15 seconds
+                    setTimeout(() => {
+                        if (peerConnection && peerConnection.connectionState !== 'connected') {
+                            console.log("⏰ Connection timeout - forcing restart...");
+                            const { connectionStatusText } = getElements();
+                            if (connectionStatusText) connectionStatusText.textContent = "Timeout - restarting...";
+                            
+                            // Close and recreate connection
+                            peerConnection.close();
+                            initializeWebRTC();
+                        }
+                    }, 15000);
+                    
+                } catch (error) {
+                    console.error("❌ Error initializing WebRTC:", error);
+                    
+                    // Better error handling with specific messages
+                    let errorMessage = "Could not access camera/mic. ";
+                    if (error.name === "NotAllowedError") {
+                        errorMessage += "Please allow camera and microphone permissions and refresh the page.";
+                    } else if (error.name === "NotFoundError") {
+                        errorMessage += "No camera or microphone found. Please connect your devices.";
+                    } else if (error.name === "NotReadableError") {
+                        errorMessage += "Camera/microphone is in use by another application.";
+                    } else {
+                        errorMessage += "Please check your device connections and browser permissions.";
+                    }
+                    
+                    showNotification(errorMessage, 'error');
+                    
+                    // Show retry button
+                    const retryButton = document.createElement('button');
+                    retryButton.textContent = 'Retry Connection';
+                    retryButton.className = 'bg-blue-500 text-white px-4 py-2 rounded mt-2';
+                    retryButton.onclick = () => {
+                        retryButton.remove();
+                        initializeWebRTC();
+                    };
+                    document.body.appendChild(retryButton);
+                }
+            };
+            
+            const createVideoOffer = async () => {
+                if (!peerConnection || !socket || socket.readyState !== WebSocket.OPEN) {
+                    console.error("❌ Cannot create offer: peer connection or socket not ready");
+                    return;
+                }
+                
+                try {
+                    console.log("🎬 INTERVIEWER: Creating video offer...");
+                    
+                    const offer = await peerConnection.createOffer({
+                        offerToReceiveAudio: true,
+                        offerToReceiveVideo: true
+                    });
+                    
+                    await peerConnection.setLocalDescription(offer);
+                    console.log("✅ Set local description");
+                    
+                    socket.send(JSON.stringify({ 
+                        type: 'video_offer', 
+                        offer: offer 
+                    }));
+                    console.log("✅ Video offer sent to candidate");
+                    
+                } catch (error) {
+                    console.error("❌ Error creating video offer:", error);
+                    showNotification("Failed to create video offer", 'error');
+                }
+            };
+
+            const handleVideoAnswer = async (answer) => {
+                if (!peerConnection) {
+                    console.error("❌ No peer connection for video answer");
+                    return;
+                }
+                
+                try {
+                    console.log("📥 INTERVIEWER: Received video answer");
+                    await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+                    console.log("✅ Remote description set successfully");
+                    
+                    // Process any queued ICE candidates
+                    if (remoteIceQueue.length > 0) {
+                        console.log("📤 Processing", remoteIceQueue.length, "queued ICE candidates");
+                        for (const candidate of remoteIceQueue) {
+                            try {
+                                await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+                                console.log("✅ Added queued ICE candidate");
+                            } catch(e) {
+                                console.warn("⚠️ Failed to add ICE candidate:", e);
+                            }
+                        }
+                        remoteIceQueue = [];
+                    }
+                } catch (error) {
+                    console.error("❌ Error handling video answer:", error);
+                }
+            };
+
+
+            // --- UI & CONTROLS LOGIC ---
+            const appendChatMessage = (msg, sender = 'You') => {
+                const chatMessages = document.getElementById('chatMessages');
+                if (!chatMessages) return;
+
+                // Get current time
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-US', { 
+                    hour: '2-digit', 
+                    minute: '2-digit',
+                    hour12: true 
+                });
+
+                // Determine if this is my message (sent by current user)
+                const isMyMessage = sender === '{{ interviewer_name }}';
+                
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `chat-message-container ${isMyMessage ? 'text-right' : 'text-left'}`;
+                
+                msgDiv.innerHTML = `
+                    <div class="chat-message-bubble ${isMyMessage ? 'own-message' : 'other-message'}">
+                        <div class="chat-message-content">
+                            <div class="chat-message-header">
+                                <span class="chat-message-sender">${sender}</span>&nbsp;&nbsp;<span class="chat-message-time">${timeString}</span>
+                            </div>
+                            <div class="chat-message-text">${msg}</div>
+                        </div>
+                    </div>
+                `;
+                chatMessages.appendChild(msgDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            };
+
+            const handleMuteToggle = () => {
+                if (!localStream) return;
+                isMuted = !isMuted;
+                localStream.getAudioTracks().forEach(track => track.enabled = !isMuted);
+                const { muteBtn } = getElements();
+                if (!muteBtn) return;
+                muteBtn.innerHTML = isMuted ? '<i class="fas fa-microphone-slash"></i>' : '<i class="fas fa-microphone"></i>';
+                muteBtn.classList.toggle('bg-red-600', isMuted);
+                muteBtn.classList.toggle('bg-slate-700', !isMuted);
+                showNotification(isMuted ? "Microphone muted" : "Microphone unmuted");
+
+                // Notify candidate of mic state
+                try {
+                    if (socket?.readyState === WebSocket.OPEN) {
+                        socket.send(JSON.stringify({
+                            type: 'media_state',
+                            media: 'mic',
+                            enabled: !isMuted
+                        }));
+                    }
+                } catch (e) { console.warn('media_state mic send failed', e); }
+            };
+
+            // Helper: ensure we have a live local video track
+            const getOrCreateLocalVideoTrack = async () => {
+                try {
+                    let track = localStream?.getVideoTracks()?.[0] || null;
+                    if (track && track.readyState === 'live') {
+                        return track;
+                    }
+                    // Re-acquire camera
+                    const newStream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            width: { ideal: 1280, max: 1920 },
+                            height: { ideal: 720, max: 1080 },
+                            frameRate: { ideal: 30, max: 60 }
+                        },
+                        audio: false
+                    });
+                    const newTrack = newStream.getVideoTracks()[0];
+                    if (!localStream) {
+                        localStream = new MediaStream();
+                    }
+                    // Remove old/ended tracks
+                    localStream.getVideoTracks().forEach(t => localStream.removeTrack(t));
+                    if (newTrack) localStream.addTrack(newTrack);
+                    // Update self preview
+                    const selfVideo = getElements().selfVideo;
+                    if (selfVideo) {
+                        selfVideo.srcObject = localStream;
+                        try { selfVideo.play(); } catch {}
+                    }
+                    return newTrack || null;
+                } catch (e) {
+                    console.warn('Failed to (re)acquire camera', e);
+                    return null;
+                }
+            };
+
+            const handleCameraToggle = async () => {
+                if (!localStream) return;
+                isCameraOn = !isCameraOn;
+
+                // Update preview visibility and track enablement
+                const { cameraBtn, selfVideoContainer, selfVideo } = getElements();
+                if (!isCameraOn) {
+                    localStream.getVideoTracks().forEach(track => track.enabled = false);
+                    if (selfVideoContainer) selfVideoContainer.style.display = 'none';
+                    try {
+                        if (peerConnection) {
+                            const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                            if (sender) await sender.replaceTrack(null);
+                        }
+                    } catch (e) { console.warn('replaceTrack(null) failed', e); }
+                } else {
+                    // Ensure we have a live track
+                    const videoTrack = await getOrCreateLocalVideoTrack();
+                    if (videoTrack) {
+                        videoTrack.enabled = true;
+                        if (selfVideoContainer) selfVideoContainer.style.display = '';
+                        if (selfVideo) { try { selfVideo.play(); } catch {} }
+                        try {
+                            if (peerConnection) {
+                                const sender = peerConnection.getSenders().find(s => !s.track || s.track.kind === 'video');
+                                if (sender) {
+                                    await sender.replaceTrack(videoTrack);
+                                }
+                            }
+                        } catch (e) { console.warn('replaceTrack(videoTrack) failed', e); }
+                    }
+                }
+
+                if (cameraBtn) {
+                    cameraBtn.innerHTML = isCameraOn ? '<i class=\"fas fa-video\"></i>' : '<i class=\"fas fa-video-slash\"></i>';
+                    cameraBtn.classList.toggle('bg-red-600', !isCameraOn);
+                    cameraBtn.classList.toggle('bg-slate-700', isCameraOn);
+                }
+                showNotification(isCameraOn ? "Camera on" : "Camera off");
+
+                // Notify candidate of camera state
+                try {
+                    if (socket?.readyState === WebSocket.OPEN) {
+                        socket.send(JSON.stringify({
+                            type: 'media_state',
+                            media: 'camera',
+                            enabled: isCameraOn
+                        }));
+                    }
+                } catch (e) { console.warn('media_state camera send failed', e); }
+            };
+            
+            const handleScreenShareToggle = async () => {
+                 if (!isScreenSharing) {
+                     try {
+                         // Check server-side lock first - only if someone is actually sharing
+                         if (screenShareLocked && screenShareHolder && screenShareHolder !== MY_ROLE) {
+                            showNotification(`${screenShareHolder} is already sharing their screen.`, 'warning');
+                            return;
+                         }
+                         const granted = await new Promise((resolve) => {
+                            pendingScreenShareGrantResolver = resolve;
+                            try { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'screen_share_request' })); } catch (e) { resolve(false); }
+                            setTimeout(() => { if (pendingScreenShareGrantResolver) { const r = pendingScreenShareGrantResolver; pendingScreenShareGrantResolver = null; r(false); } }, 4000);
+                         });
+                         if (!granted) {
+                            // Only show warning if someone is actually sharing
+                            if (screenShareLocked && screenShareHolder) {
+                                showNotification(`${screenShareHolder} is already sharing. Please wait.`, 'warning');
+                            }
+                            return;
+                         }
+
+                         screenShareStream = await navigator.mediaDevices.getDisplayMedia({ 
+                             video: { 
+                                 displaySurface: 'monitor',
+                                 cursor: 'always'
+                             },
+                             audio: false 
+                         });
+                         isScreenSharing = true;
+                         const { screenShareBtn } = getElements();
+                         if(screenShareBtn) {
+                            screenShareBtn.innerHTML = '<i class="fas fa-stop-circle"></i>';
+                            screenShareBtn.classList.add('bg-blue-600');
+                         }
+                         showNotification("Screen sharing started", 'success');
+                         
+                         // Replace the video track in the peer connection
+                         if (peerConnection) {
+                         const videoTrack = screenShareStream.getVideoTracks()[0];
+                             const sender = peerConnection.getSenders().find(s => 
+                                 s.track && s.track.kind === 'video'
+                             );
+                             if (sender) {
+                                 await sender.replaceTrack(videoTrack);
+                                 console.log("✅ Screen share track replaced in peer connection");
+                             }
+                         }
+                         // Notify candidate to adjust fit for screenshare
+                         try { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'screen_share_state', active: true })); } catch (e) {}
+                         
+                         // Handle when user stops sharing via browser UI
+                         const videoTrack = screenShareStream.getVideoTracks()[0];
+                         if (videoTrack) {
+                             videoTrack.onended = () => {
+                                 console.log("Screen share ended by user");
+                                 stopScreenSharing();
+                             };
+                         }
+                         
+                     } catch (error) {
+                         console.error("Error starting screen share:", error);
+                         showNotification("Failed to start screen share", 'error');
+                         try { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'screen_share_release' })); } catch (e) {}
+                     }
+                 } else {
+                     stopScreenSharing();
+                 }
+            };
+            
+            const restoreCameraAfterShare = async () => {
+                try {
+                    let needReacquire = false;
+                    let camTrack = null;
+                    if (!localStream) {
+                        needReacquire = true;
+                    } else {
+                        const tracks = localStream.getVideoTracks();
+                        if (!tracks || tracks.length === 0) {
+                            needReacquire = true;
+                        } else if (tracks[0].readyState !== 'live') {
+                            needReacquire = true;
+                        } else {
+                            camTrack = tracks[0];
+                        }
+                    }
+
+                    if (needReacquire) {
+                        const camStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                        camTrack = camStream.getVideoTracks()[0];
+                        if (localStream) {
+                            localStream.getVideoTracks().forEach(t => localStream.removeTrack(t));
+                            localStream.addTrack(camTrack);
+                        } else {
+                            localStream = new MediaStream([camTrack]);
+                        }
+                    }
+
+                    if (camTrack) camTrack.enabled = true;
+
+                    // Update local preview element if present
+                    try { const els = getElements(); if (els?.localVideo) { els.localVideo.srcObject = localStream; } } catch (e) {}
+
+                    if (peerConnection && camTrack) {
+                        const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
+                        if (sender) {
+                            await sender.replaceTrack(camTrack);
+                            console.log('✅ Camera track restored after screen share');
+                        } else {
+                            try { peerConnection.addTrack(camTrack, localStream); } catch (e) { console.warn('addTrack fallback failed', e); }
+                        }
+                    }
+                } catch (err) {
+                    console.error('Failed to restore camera after screen share:', err);
+                }
+            };
+
+            const stopScreenSharing = () => {
+                if (screenShareStream) {
+                    screenShareStream.getTracks().forEach(track => track.stop());
+                    screenShareStream = null;
+                }
+                isScreenSharing = false;
+                const { screenShareBtn } = getElements();
+                if(screenShareBtn){
+                    screenShareBtn.innerHTML = '<i class="fas fa-desktop"></i>';
+                    screenShareBtn.classList.remove('bg-blue-600');
+                }
+                showNotification("Screen sharing stopped");
+
+                // Notify candidate to reset fit
+                try { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'screen_share_state', active: false })); } catch (e) {}
+                try { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: 'screen_share_release' })); } catch (e) {}
+
+                // Robustly restore camera for local and peer
+                restoreCameraAfterShare();
+            };
+
+
+
+            const handleEndInterview = async (shouldSend = true) => {
+                if (interviewEnded) return;
+                if (shouldSend) {
+                    const confirmed = await showConfirmation('Are you sure you want to end the interview for everyone?');
+                    if (!confirmed) return;
+                }
+                
+                // Mark session as expired when interview ends
+                if (bothPartiesConnected) {
+                    sessionExpired = true;
+                    localStorage.setItem(sessionKey, 'true');
+                    console.log("✅ Session marked as expired - both parties connected once");
+                }
+                
+                interviewEnded = true; 
+                if (timerInterval) clearInterval(timerInterval); 
+
+                showNotification("Interview ended. Redirecting...", 'info');
+                try {
+                    if (shouldSend && socket?.readyState === WebSocket.OPEN) {
+                        // Ensure screen share is stopped and released
+                        try { socket.send(JSON.stringify({ type: 'screen_share_state', active: false })); } catch (e) {}
+                        try { socket.send(JSON.stringify({ type: 'screen_share_release' })); } catch (e) {}
+                        socket.send(JSON.stringify({ type: 'end_interview' }));
+                    }
+                } catch (e) { console.warn('end_interview send failed', e); }
+                if(socket) socket.close();
+                localStream?.getTracks().forEach(track => track.stop());
+                screenShareStream?.getTracks().forEach(track => track.stop());
+                try { if (peerConnection) { peerConnection.close(); peerConnection = null; } } catch (e) {}
+                
+                // Persist actual interview duration immediately (even if feedback isn't submitted)
+                try {
+                    const timerEl = getElements().timer;
+                    const totalTime = timerEl && timerEl.textContent ? timerEl.textContent.trim() : '00:00:00';
+                    const payload = {
+                        token: SESSION_ID,
+                        isInterviewer: true,
+                        totalTime: totalTime,
+                        sessionId: SESSION_ID,
+                        isDraft: true
+                    };
+                    fetch('/submit-interview-feedback/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'same-origin',
+                        body: JSON.stringify(payload)
+                    }).catch(() => {});
+                } catch (e) { console.warn('Failed to persist total time on end:', e); }
+
+                // Redirect interviewer to feedback page after cleanup
+                setTimeout(() => {
+                    const candidateNameFromPage = '{{ candidate_name }}';
+                    const interviewerNameFromPage = '{{ interviewer_name }}';
+                    const timerEl = getElements().timer;
+                    const totalTime = timerEl && timerEl.textContent ? timerEl.textContent.trim() : '00:00:00';
+                    const feedbackParams = new URLSearchParams({
+                        candidate: candidateNameFromPage,
+                        interviewer: interviewerNameFromPage,
+                        time: totalTime,
+                        status: 'ended',
+                        session: SESSION_ID
+                    });
+                    const feedbackPageUrl = `/feedback-page/?${feedbackParams.toString()}`;
+                    window.location.href = feedbackPageUrl;
+                }, 800);
+            };
+            
+             // Timer
+            const startTime = Date.now();
+            timerInterval = setInterval(() => {
+                if (interviewEnded) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                const timerElement = getElements().timer;
+                if (!timerElement) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+                const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+                const s = String(elapsed % 60).padStart(2, '0');
+                timerElement.textContent = `${h}:${m}:${s}`;
+            }, 1000);
+
+
+
+            const showEndInterviewConfirmModal = () => {
+                const modal = document.getElementById('endInterviewConfirmModal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                }
+            };
+
+            const hideEndInterviewConfirmModal = () => {
+                const modal = document.getElementById('endInterviewConfirmModal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
+            };
+
+
+            // Interactive Star Rating System
+            const setupInteractiveStarRatings = () => {
+                const starContainers = document.querySelectorAll('[data-category]');
+                
+                starContainers.forEach(container => {
+                    const stars = container.querySelectorAll('.fa-star, .far.fa-star');
+                    const category = container.dataset.category;
+                    
+                    stars.forEach((star, index) => {
+                        const rating = index + 1;
+                        
+                        // Add click event
+                        star.addEventListener('click', () => {
+                            setStarRating(category, rating, container);
+                        });
+                        
+                        // Add hover effects
+                        star.addEventListener('mouseenter', () => {
+                            highlightStars(container, rating);
+                        });
+                        
+                        star.addEventListener('mouseleave', () => {
+                            resetStarDisplay(container, category);
+                        });
+                    });
+                });
+            };
+
+            const setStarRating = (category, rating, container) => {
+                const stars = container.querySelectorAll('.fa-star, .far.fa-star');
+                
+                stars.forEach((star, index) => {
+                    const starRating = index + 1;
+                    
+                    if (starRating <= rating) {
+                        star.classList.remove('far', 'text-gray-300');
+                        star.classList.add('fas', 'text-yellow-400');
+                    } else {
+                        star.classList.remove('fas', 'text-yellow-400');
+                        star.classList.add('far', 'text-gray-300');
+                    }
+                });
+                
+                // Store the rating
+                container.dataset.currentRating = rating;
+                
+            };
+
+            const highlightStars = (container, rating) => {
+                const stars = container.querySelectorAll('.fa-star, .far.fa-star');
+                stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.classList.add('text-yellow-400');
+                    }
+                });
+            };
+
+            const resetStarDisplay = (container) => {
+                const stars = container.querySelectorAll('.fa-star, .far.fa-star');
+                stars.forEach(star => {
+                    if (star.classList.contains('fas') && star.classList.contains('text-yellow-400')) {
+                        // Keep the selected rating
+                        return;
+                    }
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-400');
+                });
+            };
+
+
+
+
+
+            // Function to check if candidate is actually present
+            const checkCandidatePresence = () => {
+                // Check if we have a remote video stream (indicates candidate is connected)
+                const remoteVideo = document.getElementById('remote-video');
+                const hasVideoStream = remoteVideo && remoteVideo.srcObject && remoteVideo.srcObject.getTracks().length > 0;
+                
+                // Check if we have an active peer connection
+                const hasActiveConnection = peerConnection && peerConnection.iceConnectionState === 'connected';
+                
+                // Check if we've received any messages from candidate
+                const chatMessages = document.getElementById('chatMessages');
+                const hasCandidateMessages = chatMessages && chatMessages.querySelectorAll('.text-left').length > 0;
+                
+                // If any of these indicators are true, candidate is likely present
+                return hasVideoStream || hasActiveConnection || hasCandidateMessages || candidateHasJoined;
+            };
+
+            // Function to set candidate status based on actual join status
+            const setCandidateStatus = (hasJoined) => {
+                const candidateStatusDisplay = document.getElementById('candidateStatusDisplay');
+                
+                if (candidateStatusDisplay) {
+                    // Use the more comprehensive check
+                    const isActuallyJoined = checkCandidatePresence();
+                    
+                    if (isActuallyJoined) {
+                        // Candidate joined - display "Candidate Joined" in green
+                        candidateStatusDisplay.textContent = 'Candidate Joined';
+                        candidateStatusDisplay.className = 'text-green-400 text-sm font-medium';
+                    } else {
+                        // Candidate did not join - display "Candidate Did Not Join" in red
+                        candidateStatusDisplay.textContent = 'Candidate Did Not Join';
+                        candidateStatusDisplay.className = 'text-red-400 text-sm font-medium';
+                    }
+                }
+            };
+
+
+
+            // --- DRAGGABLE CAMERA FUNCTIONALITY ---
+            const makeCameraDraggable = () => {
+                const selfVideoContainer = document.getElementById('selfVideoContainer');
+                if (!selfVideoContainer) return;
+
+                let isDragging = false;
+                let startX, startY, initialX, initialY;
+
+                const startDrag = (e) => {
+                    isDragging = true;
+                    startX = e.clientX || e.touches[0].clientX;
+                    startY = e.clientY || e.touches[0].clientY;
+                    
+                    // Get position relative to parent container (like candidate page)
+                    const parent = selfVideoContainer.parentElement;
+                    const parentRect = parent.getBoundingClientRect();
+                    const selfRect = selfVideoContainer.getBoundingClientRect();
+                    
+                    initialX = selfRect.left - parentRect.left;
+                    initialY = selfRect.top - parentRect.top;
+                    
+                    selfVideoContainer.style.transition = 'none';
+                    document.addEventListener('mousemove', drag);
+                    document.addEventListener('mouseup', stopDrag);
+                    document.addEventListener('touchmove', drag);
+                    document.addEventListener('touchend', stopDrag);
+                };
+
+                const drag = (e) => {
+                    if (!isDragging) return;
+                    e.preventDefault();
+                    
+                    const currentX = e.clientX || e.touches[0].clientX;
+                    const currentY = e.clientY || e.touches[0].clientY;
+                    
+                    const deltaX = currentX - startX;
+                    const deltaY = currentY - startY;
+                    
+                    let newX = initialX + deltaX;
+                    let newY = initialY + deltaY;
+                    
+                    // Get parent container (main content area) - same as candidate page
+                    const parent = selfVideoContainer.parentElement;
+                    const parentRect = parent.getBoundingClientRect();
+                    
+                    // Get the actual footer element and calculate available height
+                    const footer = document.querySelector('footer');
+                    let availableHeight = parentRect.height;
+                    
+                    if (footer) {
+                        const footerRect = footer.getBoundingClientRect();
+                        // Calculate how much space the footer takes from the parent
+                        const footerTopInParent = footerRect.top - parentRect.top;
+                        availableHeight = Math.max(0, footerTopInParent - 10); // 10px buffer
+                    } else {
+                        // Fallback: use 50px footer height
+                        availableHeight = parentRect.height - 60; // 50px + 10px buffer
+                    }
+                    
+                    // Apply constraints within parent bounds (same logic as candidate page)
+                    if (newX < 0) newX = 0;
+                    if (newY < 0) newY = 0;
+                    if (newX + selfVideoContainer.offsetWidth > parentRect.width) {
+                        newX = parentRect.width - selfVideoContainer.offsetWidth;
+                    }
+                    if (newY + selfVideoContainer.offsetHeight > availableHeight) {
+                        newY = availableHeight - selfVideoContainer.offsetHeight;
+                    }
+                    
+                    selfVideoContainer.style.left = newX + 'px';
+                    selfVideoContainer.style.top = newY + 'px';
+                    selfVideoContainer.style.right = 'auto';
+                    selfVideoContainer.style.bottom = 'auto';
+                };
+
+                const stopDrag = () => {
+                    isDragging = false;
+                    selfVideoContainer.style.transition = '';
+                    document.removeEventListener('mousemove', drag);
+                    document.removeEventListener('mouseup', stopDrag);
+                    document.removeEventListener('touchmove', drag);
+                    document.removeEventListener('touchend', stopDrag);
+                };
+
+                selfVideoContainer.addEventListener('mousedown', startDrag);
+                selfVideoContainer.addEventListener('touchstart', startDrag);
+            };
+
+            // --- EVENT LISTENERS ---
+            const setupEventListeners = () => {
+                const elements = getElements();
+                elements.muteBtn?.addEventListener('click', handleMuteToggle);
+                elements.cameraBtn?.addEventListener('click', handleCameraToggle);
+                elements.screenShareBtn?.addEventListener('click', handleScreenShareToggle);
+                elements.endInterviewBtn?.addEventListener('click', () => showEndInterviewConfirmModal());
+                
+                // Chat functionality  
+                const chatToggleBtn = document.getElementById('chatToggleBtn');
+                const chatBar = document.getElementById('chatBar');
+                const closeChatBtn = document.getElementById('closeChatBtn');
+                const chatForm = document.getElementById('chatForm');
+                const chatInput = document.getElementById('chatInput');
+                const chatMessages = document.getElementById('chatMessages');
+                const chatSendBtn = document.getElementById('chatSendBtn');
+
+                const openChatPanel = () => {
+                    if (!chatBar) return;
+                    chatBar.style.display = 'block';
+                    chatBar.classList.remove('hidden');
+                    unreadChatCount = 0;
+                    updateUnreadBadge();
+                    setTimeout(() => chatInput && chatInput.focus(), 200);
+                };
+                const closeChatPanel = () => {
+                    if (!chatBar) return;
+                    chatBar.classList.add('hidden');
+                    chatBar.style.display = 'none';
+                };
+
+                if (chatToggleBtn && chatBar) {
+                    chatToggleBtn.addEventListener('click', () => {
+                        if (chatBar.classList.contains('hidden') || chatBar.style.display === 'none') {
+                            openChatPanel();
+                        } else {
+                            closeChatPanel();
+                        }
+                    });
+                }
+                if (closeChatBtn && chatBar) {
+                    closeChatBtn.addEventListener('click', closeChatPanel);
+                }
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') closeChatPanel();
+                });
+                function sendChat() {
+                    const msg = chatInput.value.trim();
+                    if (!msg) return;
+                    
+                    // Send message via WebSocket
+                    if (socket?.readyState === WebSocket.OPEN) {
+                        socket.send(JSON.stringify({
+                            type: 'chat',
+                            sender: CURRENT_USER,
+                            message: msg
+                        }));
+                    }
+                    
+                    appendChatMessage(msg, '{{ interviewer_name }}');
+                    chatInput.value = "";
+                }
+                if (chatSendBtn && chatInput) {
+                    chatSendBtn.addEventListener('click', sendChat);
+                    chatInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') sendChat();
+                    });
+                }
+
+                elements.candidateScreenBtn?.addEventListener('click', () => console.log('Candidate Screen button clicked'));
+
+
+                
+
+                // End Interview Confirmation Modal Event Listeners
+                const dismissEndInterviewBtn = document.getElementById('dismissEndInterviewBtn');
+                const dismissEndInterviewBtn2 = document.getElementById('dismissEndInterviewBtn2');
+                const joinLaterBtn = document.getElementById('joinLaterBtn');
+                const endInterviewWithFeedbackBtn = document.getElementById('endInterviewWithFeedbackBtn');
+
+                if (dismissEndInterviewBtn) {
+                    dismissEndInterviewBtn.addEventListener('click', hideEndInterviewConfirmModal);
+                }
+                if (dismissEndInterviewBtn2) {
+                    dismissEndInterviewBtn2.addEventListener('click', hideEndInterviewConfirmModal);
+                }
+                if (joinLaterBtn) {
+                    joinLaterBtn.addEventListener('click', () => {
+                        hideEndInterviewConfirmModal();
+                        showNotification("Functionality to join later would be implemented here.", 'info');
+                    });
+                }
+                if (endInterviewWithFeedbackBtn) {
+                    endInterviewWithFeedbackBtn.addEventListener('click', () => {
+                        hideEndInterviewConfirmModal();
+                        
+                        // Send end_interview message to candidate via WebSocket
+                        try {
+                            if (socket && socket.readyState === WebSocket.OPEN) {
+                                socket.send(JSON.stringify({ type: 'end_interview' }));
+                                console.log('Sent end_interview message to candidate');
+                            }
+                        } catch (error) {
+                            console.error('Error sending end_interview message:', error);
+                        }
+                        
+                        // Collect interview data from the page
+                        const candidateNameFromPage = '{{ candidate_name }}';
+                        const interviewerNameFromPage = '{{ interviewer_name }}';
+                        const currentTime = document.getElementById('timer')?.textContent || '00:00:00';
+                        const sessionToken = SESSION_ID || '{{ token }}';
+                        
+                        // Determine candidate status based on connection
+                        let candidateStatusValue = 'not_joined';
+                        if (candidateHasJoined || connectionEstablished) {
+                            candidateStatusValue = 'joined';
+                        }
+                        
+                        // Build URL with parameters
+                        const feedbackParams = new URLSearchParams({
+                            candidate: candidateNameFromPage,
+                            interviewer: interviewerNameFromPage,
+                            time: currentTime,
+                            status: candidateStatusValue,
+                            session: sessionToken
+                        });
+                        
+                        const feedbackPageUrl = `/feedback-page/?${feedbackParams.toString()}`;
+                        
+                        console.log('Redirecting to feedback page:', feedbackPageUrl);
+                        
+                        // Redirect to feedback page
+                        window.location.href = feedbackPageUrl;
+                    });
+                }
+            };
+
+            // --- INITIALIZATION ---
+            connectWebSocket();
+            setupEventListeners();
+            makeCameraDraggable();
+            updateUnreadBadge();
+        });
+    </script>
+</body>
+</html>
+

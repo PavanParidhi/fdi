@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Custom styles for the background gradient and snow overlay */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(0deg, rgba(7,37,48,1) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            padding: 10px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        #snowverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Styling for the form containers */
+        
+        .otp-container { /* Renamed from .form-container to keep original class name */
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem; /* 24px */
+            padding: 2rem; /* 32px */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-sizing: border-box;
+            height: auto;
+            min-height: fit-content;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            z-index: 1; /* Ensure form is above snow overlay */
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #ffffff; /* Ensure heading text is visible */
+        }
+
+        /* Input Field Styles */
+        .input-field {
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.75rem 1rem; /* 12px 16px */
+            border-radius: 0.75rem; /* 12px */
+            width: 100%;
+            outline: none;
+            transition: all 0.3s ease;
+            color: #ffffff; /* Ensure text is visible */
+            box-sizing: border-box;
+            margin-top: 20px; /* Original margin from verify.html */
+            margin-bottom: 1rem; /* Added margin for spacing */
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-field:focus {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-color: #6366f1; /* Indigo-500 */
+        }
+
+        /* Primary Button Styles */
+        .btn-primary {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6); /* Indigo to Violet gradient */
+            color: white;
+            padding: 0.75rem 1.5rem; /* 12px 24px */
+            border-radius: 0.75rem; /* 12px */
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            width: 100%;
+            border: none; /* Remove default button border */
+            cursor: pointer;
+            margin-top: 1rem; /* Added margin for spacing */
+            display: inline-block; /* Ensure it behaves like a block for full width */
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        /* Secondary Button Styles (for "Resend OTP") */
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1.5rem; /* 12px 24px */
+            border-radius: 0.75rem; /* 12px */
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            display: inline-block; /* Make it behave like a button */
+            text-decoration: none; /* Remove underline from link */
+            margin-top: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:disabled {
+            background-color: rgba(255, 255, 255, 0.05); /* Lighter background for disabled */
+            color: rgba(255, 255, 255, 0.4); /* Faded text for disabled */
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Message styles */
+        .messages {
+            list-style-type: none;
+            padding: 0;
+            margin-bottom: 15px;
+        }
+        .messages li {
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .messages li.error {
+            color: #f87171; /* Red for errors */
+            background-color: rgba(248, 113, 113, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.5);
+        }
+        .messages li.success, .messages li.info {
+            color: #34d399; /* Green for success/info */
+            background-color: rgba(52, 211, 153, 0.2);
+            border: 1px solid rgba(52, 211, 153, 0.5);
+        }
+
+        .timer-display {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #d1d5db; /* Light gray for timer */
+        }
+
+        p {
+            color: #d1d5db; /* Light gray for general text */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .otp-container {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Snow Overlay Canvas -->
+    <canvas id="snowverlay"></canvas>
+
+    <div class="otp-container">
+        <h2>Verify Your Account</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>An OTP has been sent to your email. Please enter it below.</p>
+        {% endif %}
+
+        <form id="otp-form" action="{% if 'reset_email' in request.session %}{% url 'verify_reset_otp' %}{% else %}{% url 'verify_login_otp' %}{% endif %}" method="post">
+            {% csrf_token %}
+            <input
+                type="text"
+                name="otp"
+                placeholder="Enter 6-digit OTP"
+                required
+                id="otp-field"
+                inputmode="numeric"
+                maxlength="6"
+                pattern="^\d{6}$"
+                title="OTP must be exactly 6 digits"
+                class="input-field"
+                />
+
+            <button type="submit" class="btn-primary" id="verify-btn">Verify</button> <!-- Changed class to btn-primary -->
+        </form>
+
+        <div class="timer-display" id="timer-display"></div>
+
+        <form action="{% if 'reset_email' in request.session %}{% url 'resend_reset_otp' %}{% else %}{% url 'resend_login_otp' %}{% endif %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn-secondary" id="resend-btn">Resend OTP</button> <!-- Changed class to btn-secondary -->
+        </form>
+    </div>
+
+    <script>
+        // JavaScript for the snow overlay effect
+        window.onload = function() {
+            const CANVAS_SELECTOR = "#snowverlay";
+            const SNOWFLAKE_AMOUNT = 50;
+            const SNOWFLAKE_SIZE = { min: 1, max: 2 };
+            const SNOWFLAKE_SPEED = { min: 0.5, max: 1.2 };
+
+            let canvas, ctx;
+            let snowflakes = [];
+            let animationFrameId;
+
+            function setupCanvas() {
+                canvas = document.querySelector(CANVAS_SELECTOR);
+                ctx = canvas.getContext("2d");
+                if (!ctx) {
+                    console.error("Could not get 2D context for canvas.");
+                    return null;
+                }
+                setCanvasSize();
+                window.addEventListener("resize", setCanvasSize);
+                return { canvas, ctx };
+            }
+
+            function setCanvasSize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                initSnowflakes();
+            }
+
+            class Snowflake {
+                constructor(x, y, size, speed) {
+                    this.x = x;
+                    this.y = y;
+                    this.size = size;
+                    this.speed = speed;
+                    this.opacity = Math.random() * 0.7 + 0.3;
+                    this.drift = Math.random() * 0.5 - 0.25;
+                }
+
+                update() {
+                    this.y += this.speed;
+                    this.x += this.drift;
+                    if (this.y > canvas.height + this.size) {
+                        this.y = -this.size;
+                        this.x = Math.random() * canvas.width;
+                        this.size = Math.random() * (SNOWFLAKE_SIZE.max - SNOWFLAKE_SIZE.min) + SNOWFLAKE_SIZE.min;
+                        this.speed = Math.random() * (SNOWFLAKE_SPEED.max - SNOWFLAKE_SPEED.min) + SNOWFLAKE_SPEED.min;
+                        this.opacity = Math.random() * 0.7 + 0.3;
+                        this.drift = Math.random() * 0.5 - 0.25;
+                    }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(173, 216, 230, ${this.opacity})`; /* Light blue color */
+                    ctx.fill();
+                }
+            }
+
+            function initSnowflakes() {
+                snowflakes = [];
+                for (let i = 0; i < SNOWFLAKE_AMOUNT; i++) {
+                    const x = Math.random() * canvas.width;
+                    const y = Math.random() * canvas.height;
+                    const size = Math.random() * (SNOWFLAKE_SIZE.max - SNOWFLAKE_SIZE.min) + SNOWFLAKE_SIZE.min;
+                    const speed = Math.random() * (SNOWFLAKE_SPEED.max - SNOWFLAKE_SPEED.min) + SNOWFLAKE_SPEED.min;
+                    snowflakes.push(new Snowflake(x, y, size, speed));
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                snowflakes.forEach(snowflake => {
+                    snowflake.update();
+                    snowflake.draw();
+                });
+                animationFrameId = requestAnimationFrame(animate);
+            }
+
+            const canvasReady = setupCanvas();
+            if (canvasReady) {
+                initSnowflakes();
+                animate();
+            }
+
+            // Original verify.html specific JavaScript
+            const otpExpiryTimestamp = "{{ otp_expiry_timestamp }}";
+            const resendBtn = document.getElementById('resend-btn');
+            const timerDisplay = document.getElementById('timer-display');
+            const otpField = document.getElementById('otp-field');
+            let timerInterval;
+
+            function startTimer() {
+                resendBtn.disabled = true;
+                timerInterval = setInterval(function() {
+                    const now = new Date();
+                    const expiry = new Date(otpExpiryTimestamp);
+                    const secondsLeft = Math.round((expiry - now) / 1000);
+
+                    if (secondsLeft > 0) {
+                        timerDisplay.textContent = `Time remaining: ${secondsLeft}s`;
+                    } else {
+                        timerDisplay.textContent = "OTP expired.";
+                        resendBtn.disabled = false;
+                        clearInterval(timerInterval);
+                    }
+                }, 1000);
+            }
+
+            if (otpExpiryTimestamp) {
+                startTimer();
+            } else {
+                resendBtn.disabled = false;
+            }
+
+            // Disable all buttons if account is blocked
+            var otpBlocked = "{{ otp_blocked|yesno:'true,false'|lower }}" === "true";
+            if (otpBlocked) {
+                otpField.disabled = true;
+                document.getElementById('verify-btn').disabled = true;
+                resendBtn.disabled = true;
+            }
+
+            // Restrict OTP input to only 6 numeric digits
+            otpField.addEventListener('input', function() {
+                // Remove non-digits and limit to 6 characters
+                this.value = this.value.replace(/\D/g, '').slice(0, 6);
+            });
+
+            // Handle successful login - open home page in new tab
+            {% if login_successful %}
+            function openHomeInNewTab() {
+                try {
+                    // Open home page in new tab
+                    const newTab = window.open('/home/', '_blank');
+                    
+                    if (newTab) {
+                        console.log('✅ Home page opened in new tab successfully');
+                        // Show success message
+                        showSuccessMessage();
+                        window.close();
+                    } else {
+                        console.log('⚠️ Popup blocked - showing manual link');
+                        showManualLink();
+                    }
+                } catch (error) {
+                    console.error('Error opening new tab:', error);
+                    showManualLink();
+                }
+            }
+
+            function showSuccessMessage() {
+                // Create success message
+                const successDiv = document.createElement('div');
+                successDiv.innerHTML = `
+                    <div style="
+                        background: rgba(34, 197, 94, 0.9);
+                        color: white;
+                        padding: 1rem;
+                        border-radius: 0.75rem;
+                        margin-top: 1rem;
+                        text-align: center;
+                        border: 2px solid rgba(34, 197, 94, 0.3);
+                    ">
+                        <i class="fas fa-check-circle" style="margin-right: 0.5rem;"></i>
+                        <strong>Login Successful!</strong><br>
+                        Home page opened in new tab. You can close this page or keep it open.
+                    </div>
+                `;
+                
+                // Insert after the form
+                const form = document.querySelector('.otp-container');
+                form.appendChild(successDiv);
+            }
+
+            function showManualLink() {
+                // Create manual link
+                const linkDiv = document.createElement('div');
+                linkDiv.innerHTML = `
+                    <div style="
+                        background: rgba(59, 130, 246, 0.9);
+                        color: white;
+                        padding: 1rem;
+                        border-radius: 0.75rem;
+                        margin-top: 1rem;
+                        text-align: center;
+                        border: 2px solid rgba(59, 130, 246, 0.3);
+                    ">
+                        <i class="fas fa-external-link-alt" style="margin-right: 0.5rem;"></i>
+                        <strong>Login Successful!</strong><br>
+                        <a href="/home/" target="_blank" style="color: white; text-decoration: underline; font-weight: bold;">
+                            Click here to open your dashboard
+                        </a>
+                    </div>
+                `;
+                
+                // Insert after the form
+                const form = document.querySelector('.otp-container');
+                form.appendChild(linkDiv);
+            }
+
+            // Execute when page loads
+            document.addEventListener('DOMContentLoaded', function() {
+                // Small delay to show the success message
+                setTimeout(openHomeInNewTab, 500);
+            });
+
+            // Also try to execute immediately
+            openHomeInNewTab();
+            {% endif %}
+        };
+    </script>
+</body>
+</html>

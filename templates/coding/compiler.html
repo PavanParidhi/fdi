@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDI Assessment Platform</title>
+    {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts: Inter & Fira Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400&display=swap" rel="stylesheet">
+
+    <!-- jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Compiler Service Configuration for VM -->
+    <script>
+        // Set the compiler backend URL for VM deployment
+        // Detect if we're running on HTTPS and use appropriate protocol
+        const isHttps = window.location.protocol === 'https:';
+        const vmIp = 'localhost';
+        const compilerPort = '3001';
+        
+        if (isHttps) {
+            // For HTTPS sites, use Django proxy to avoid mixed content issues
+            window.COMPILER_BACKEND_URL = '/assessment/compiler-proxy';
+            console.log('🔒 HTTPS detected - using Django proxy:', window.COMPILER_BACKEND_URL);
+        } else {
+            // For HTTP sites, use the VM IP directly
+            window.COMPILER_BACKEND_URL = `http://${vmIp}:${compilerPort}`;
+            console.log('🔓 HTTP detected - using VM backend URL:', window.COMPILER_BACKEND_URL);
+        }
+        
+        console.log('🔧 VM Compiler Configuration Loaded:', window.COMPILER_BACKEND_URL);
+    </script>
+
+    <style>
+        /* CSS Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Essential Classes for Dynamic JavaScript Manipulation */
+        
+        /* Hidden utility - used by modals */
+        .hidden { 
+            display: none !important; 
+        }
+
+        /* Cursor styles - used dynamically */
+        .cursor-not-allowed { 
+            cursor: not-allowed !important; 
+        }
+
+        /* Space Between - used for dynamically generated content */
+        .space-y-3 > * + * { 
+            margin-top: 0.75rem; 
+        }
+        .space-y-4 > * + * { 
+            margin-top: 1rem; 
+        }
+
+        /* Custom scrollbar for the question panel */
+        .panel-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .panel-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 10px;
+        }
+        .panel-scrollbar::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+        .panel-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        /* Custom scrollbar for editor and console areas */
+        .editor-console-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .editor-console-scrollbar::-webkit-scrollbar-track {
+            background: #2b3647;
+            border-radius: 10px;
+        }
+        .editor-console-scrollbar::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            border-radius: 10px;
+        }
+        .editor-console-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+        }
+
+        /* Styling for active tabs - modified by JavaScript */
+        .tab.active {
+            border-bottom: 2px solid #3b82f6 !important;
+            color: #3b82f6 !important;
+            font-weight: 600 !important;
+        }
+        .question-tab.active {
+            background-color: #eef2ff !important;
+            color: #3b82f6 !important;
+            font-weight: 600 !important;
+        }
+        
+        /* Core Editor Styles */
+        .editor-wrapper {
+            display: flex;
+            overflow: hidden; 
+            position: relative;
+            background-color: #1f2937;
+            height: 100%;
+            border-radius: 0.5rem;
+        }
+
+        #line-numbers-container {
+            font-family: 'Fira Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5; 
+            text-align: right;
+            padding: 1rem 0.5rem; 
+            color: #6b7280;
+            background-color: #1f2937;
+            user-select: none;
+            border-right: 1px solid #374151;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        #line-numbers-container .line-number-highlight {
+            color: #d1d5db;
+        }
+
+        #code-editor {
+            font-family: 'Fira Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5; 
+            padding: 1rem; 
+            color: #d1d5db;
+            background-color: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            width: 100%;
+            height: 100%;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow: auto;
+            z-index: 2;
+            position: relative;
+        }
+
+        #current-line-highlight {
+            position: absolute;
+            background-color: #2a313c;
+            pointer-events: none;
+            z-index: 0;
+            transition: top 0.05s ease-out;
+        }
+
+        /* Tab content display settings - controlled by JavaScript */
+        .tab-content { 
+            display: none; 
+        }
+        .tab-content.active { 
+            display: flex !important; 
+            flex-direction: column; 
+            height: 100%; 
+        }
+
+    </style>
+</head>
+<body style="height: 100vh; display: flex; flex-direction: column; overflow: hidden; margin: 0; padding: 0; font-family: 'Inter', sans-serif; background-color: #f0f2f5;">
+
+    <!-- Header Section -->
+    <header style="background-color: #ffffff; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); display: flex; flex-direction: column; gap: 0.25rem; flex-shrink: 0;">
+            <div class="brand-title" style="background-color: #1d2686; font-size: 20px; padding: 10px 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center;">
+                <h1 style="font-size: 1.25rem; line-height: 1.75rem; font-weight: 700; color: #ffffff; margin-left: 0.5rem; margin: 0;">FDI</h1>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div id="timerDisplay" style="display: flex; align-items: center; gap: 0.5rem; color: #ffffff; font-weight: 600; font-size: 1.125rem; line-height: 1.75rem;">
+                        <i class="fa-regular fa-clock"></i>
+                        <span>00:00:00</span>
+                    </div>
+                    <button id="submitCodeBtn" style="background-color: #16a34a; color: #ffffff; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; padding: 0.375rem 0.75rem; border-radius: 0.375rem; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); border: none; cursor: pointer;" onmouseover="this.style.backgroundColor='#15803d'" onmouseout="this.style.backgroundColor='#16a34a'">Submit</button>
+                </div>
+            </div>
+        </header>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e5e7eb; padding-top: 0.25rem; padding-left: 0.25rem; padding-right: 0.25rem;">
+            <!-- Content Tabs moved to header -->
+            <div style="display: flex; align-items: center; gap: 1.5rem;">
+                 <button class="tab active" data-tab="questionBank" style="font-size: 0.875rem; line-height: 1.25rem; padding-bottom: 0.25rem; border: none; background: transparent; cursor: pointer;">Question</button>
+                 <button class="tab" data-tab="schema" style="font-size: 0.875rem; line-height: 1.25rem; color: #6b7280; padding-bottom: 0.25rem; border: none; background: transparent; cursor: pointer;" onmouseover="this.style.color='#1f2937'" onmouseout="if(!this.classList.contains('active')) this.style.color='#6b7280'">Schema</button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="position: relative;">
+                    <select id="languageSelect" style="appearance: none; background-color: #f3f4f6; border: 1px solid #d1d5db; border-radius: 0.375rem; padding-top: 0.25rem; padding-bottom: 0.25rem; padding-left: 0.75rem; padding-right: 2rem; font-size: 0.875rem; line-height: 1.25rem; color: #374151; transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);" onfocus="this.style.outline='2px solid transparent'; this.style.outlineOffset='2px'; this.style.boxShadow='0 0 0 3px rgba(59, 130, 246, 0.5)'; this.style.borderColor='transparent';" onblur="this.style.boxShadow='none'; this.style.borderColor='#d1d5db';">
+                        <!-- Options will be populated by JS -->
+                    </select>
+                    <i style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%); color: #6b7280; font-size: 0.75rem; line-height: 1rem; pointer-events: none;" class="fa-solid fa-chevron-down"></i>
+                </div>
+                <button id="runAllTestsBtn" style="background-color: #e5e7eb; color: #374151; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 0.375rem; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); cursor: not-allowed; border: none;" disabled title="This feature is not yet enabled." onmouseover="if(!this.disabled) this.style.backgroundColor='#d1d5db'" onmouseout="if(!this.disabled) this.style.backgroundColor='#e5e7eb'">Run All Tests (Auto)</button>
+                <button id="runCodeBtn" style="background-color: #2563eb; color: #ffffff; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 0.375rem; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); border: none; cursor: pointer;" onmouseover="this.style.backgroundColor='#1d4ed8'" onmouseout="this.style.backgroundColor='#2563eb'">Run Code</button>
+            </div>
+        </div>
+
+    <!-- Main Content -->
+    <main id="main-content" style="flex-grow: 1; display: flex; gap: 0.5rem; overflow: hidden; padding: 0.5rem; position: relative;">
+        <!-- Left Panel: Questions/Schema -->
+        <div id="left-panel" style="background-color: #ffffff; border-radius: 0.5rem; box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); padding: 1rem; display: flex; flex-direction: column; overflow: hidden; width: 35%;">
+            <!-- Question Tabs -->
+            <div id="question-tabs-container" style="flex-shrink: 0; border-bottom: 1px solid #e5e7eb; display: flex;">
+                <!-- Dynamically generated question tabs will appear here -->
+            </div>
+            
+            <div style="flex-grow: 1; overflow: hidden; position: relative; padding-top: 0.5rem;">
+                <div id="questionBank" class="tab-content active panel-scrollbar" style="overflow-y: auto; position: absolute; top: 0; right: 0; bottom: 0; left: 0;">
+                    <h2 id="question-title" style="font-size: 1.125rem; line-height: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; color: #1f2937;"></h2>
+                    <div id="question-description" style="color: #4b5563; font-size: 0.875rem; line-height: 1.625; white-space: pre-wrap;"></div>
+                    
+                    <!-- Hint Container -->
+                    <div id="hint-container" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #e5e7eb; display: none;">
+                        <!-- Hint will be rendered here by JS -->
+                    </div>
+
+                    <!-- Test Cases for the current question -->
+                    <div id="question-test-cases" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+                        <h3 style="font-size: 1rem; line-height: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; color: #374151; margin: 0 0 0.5rem 0;">Test Cases</h3>
+                        <div id="testCaseContainer" class="space-y-3">
+                            <!-- Test cases will be rendered here by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="schema" class="tab-content panel-scrollbar" style="overflow-y: auto; position: absolute; top: 0; right: 0; bottom: 0; left: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <h3 style="font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; margin: 0;">Database Schema</h3>
+                        <button id="refreshSchemaBtn" style="color: #3b82f6; background: none; border: none; cursor: pointer; font-size: 0.875rem;" onmouseover="this.style.color='#60a5fa'" onmouseout="this.style.color='#3b82f6'"><i class="fas fa-sync-alt"></i> Refresh</button>
+                    </div>
+                    <div id="schemaContainer" class="space-y-4"><p style="color: #6b7280; margin: 0;">Schema will appear here for SQL.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Code Editor and Console -->
+        <div id="right-panel" style="display: flex; flex-direction: column; overflow: hidden; width: 65%;">
+            <!-- Code Editor Section -->
+            <div id="editor-container" style="display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0; height: 65%;">
+                <div class="editor-wrapper" style="flex-grow: 1; position: relative;">
+                    <div id="current-line-highlight"></div>
+                    <div id="line-numbers-container"></div>
+                    <textarea id="code-editor" class="editor-console-scrollbar" spellcheck="false"></textarea>
+                </div>
+            </div>
+            
+            <!-- Draggable Resizer -->
+            <div id="horizontal-resizer" style="height: 0.5rem; background-color: transparent; cursor: row-resize; flex-shrink: 0;"></div>
+
+            <!-- Console/Output Section -->
+            <div id="console-container" style="display: flex; flex-direction: column; flex-grow: 1; background-color: #111827; border-radius: 0.5rem; padding: 0.75rem; min-height: 0;">
+                <label style="display: block; font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: #9ca3af; margin-bottom: 0.5rem; flex-shrink: 0;">Console</label>
+                <div id="console-output" class="editor-console-scrollbar" style="width: 100%; color: #ffffff; font-family: 'Fira Mono', monospace; font-size: 0.875rem; line-height: 1.25rem; overflow-y: auto; overflow-x: auto; flex-grow: 1; white-space: pre; word-break: normal;"></div>
+                <!-- Interactive Input -->
+                <div id="interactive-input-container" style="margin-top: 0.5rem; flex-shrink: 0; display: none;">
+                    <input id="interactive-input" type="text" style="width: 100%; border-radius: 0.25rem; background-color: #1f2937; color: #e5e7eb; padding: 0.5rem; font-family: 'Fira Mono', monospace; font-size: 0.875rem; line-height: 1.25rem; border: 1px solid #4b5563;" autocomplete="off" placeholder="Enter input here..." onfocus="this.style.outline='2px solid transparent'; this.style.outlineOffset='2px'; this.style.boxShadow='0 0 0 3px rgba(59, 130, 246, 0.5)';" onblur="this.style.boxShadow='none';">
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Hidden Camera Video for Recording (not visible to user) -->
+    <video id="cameraVideo" autoplay muted style="display: none;"></video>
+
+    <!-- Popup Modal -->
+    <div id="popupModal" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; background-color: rgba(0, 0, 0, 0.6); display: none; align-items: center; justify-content: center; z-index: 50;">
+        <div style="background-color: #ffffff; border-radius: 0.5rem; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); text-align: center; max-width: 24rem;">
+            <span id="popupMessage" style="font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; color: #1f2937;"></span>
+            <button id="popupOkBtn" style="background-color: #2563eb; color: #ffffff; padding: 0.5rem 1.5rem; border-radius: 0.375rem; margin-top: 1.5rem; margin-left: auto; margin-right: auto; display: block; font-weight: 600; border: none; cursor: pointer;" onmouseover="this.style.backgroundColor='#1d4ed8'" onmouseout="this.style.backgroundColor='#2563eb'">OK</button>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; background-color: rgba(0, 0, 0, 0.6); display: none; align-items: center; justify-content: center; z-index: 50;">
+        <div style="background-color: #ffffff; border-radius: 0.5rem; padding: 2rem; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); text-align: center; max-width: 28rem;">
+            <span id="confirmMessage" style="font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; color: #1f2937;"></span>
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem; justify-content: center;">
+                <button id="confirmOkBtn" style="background-color: #16a34a; color: #ffffff; padding: 0.5rem 1.5rem; border-radius: 0.375rem; font-weight: 600; border: none; cursor: pointer;" onmouseover="this.style.backgroundColor='#15803d'" onmouseout="this.style.backgroundColor='#16a34a'">OK</button>
+                <button id="confirmCancelBtn" style="background-color: #6b7280; color: #ffffff; padding: 0.5rem 1.5rem; border-radius: 0.375rem; font-weight: 600; border: none; cursor: pointer;" onmouseover="this.style.backgroundColor='#4b5563'" onmouseout="this.style.backgroundColor='#6b7280'">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        let cumulativeConsoleOutput = "";
+
+        // --- CAMERA AND RECORDING FUNCTIONALITY ---
+        let mediaStream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+        let isCameraEnabled = false;
+
+        // Camera and recording elements (hidden from UI)
+        const cameraVideo = document.getElementById('cameraVideo');
+
+        async function initializeCamera() {
+            try {
+                // Request camera and microphone access
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 640 },
+                        height: { ideal: 480 },
+                        facingMode: 'user'
+                    },
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        sampleRate: 44100
+                    }
+                });
+
+                // Set video source (hidden from user)
+                cameraVideo.srcObject = mediaStream;
+                isCameraEnabled = true;
+
+                // Start recording silently
+                startRecording();
+
+                console.log('Camera and microphone initialized successfully (background recording)');
+            } catch (error) {
+                console.error('Error accessing camera/microphone:', error);
+                showCameraError(error);
+            }
+        }
+
+        function startRecording() {
+            if (!mediaStream) return;
+
+            try {
+                // Create MediaRecorder
+                mediaRecorder = new MediaRecorder(mediaStream, {
+                    mimeType: 'video/webm;codecs=vp9,opus'
+                });
+
+                // Handle data available
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                // Handle recording stop
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    saveRecording(blob);
+                    recordedChunks = [];
+                };
+
+                // Start recording
+                mediaRecorder.start(1000); // Collect data every second
+                isRecording = true;
+
+                console.log('Background recording started');
+            } catch (error) {
+                console.error('Error starting recording:', error);
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                isRecording = false;
+                console.log('Background recording stopped');
+            }
+        }
+
+        async function saveRecording(blob) {
+            try {
+                // Get assessment ID from URL or global variable
+                const assessmentId = window.assessmentId || getAssessmentIdFromUrl();
+                
+                if (!assessmentId) {
+                    console.error('Assessment ID not found, cannot save recording');
+                    return;
+                }
+
+                // Convert blob to base64 for transmission
+                const reader = new FileReader();
+                reader.onload = async function() {
+                    const base64Data = reader.result.split(',')[1]; // Remove data:video/webm;base64, prefix
+                    
+                    try {
+                        // Send recording to server (optional - don't fail if this doesn't work)
+                        const response = await fetch('/assessment/api/save-recording/', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                assessment_id: parseInt(assessmentId),
+                                recording_data: base64Data,
+                                recording_format: 'webm',
+                                candidate_name: 'Candidate', // You can modify this to get from user input
+                                candidate_email: '', // You can modify this to get from user input
+                                timestamp: new Date().toISOString()
+                            })
+                        });
+
+                        if (response.ok) {
+                            const result = await response.json();
+                            console.log('Recording saved to database successfully:', result);
+                        } else {
+                            console.warn('Recording save failed (non-critical):', response.status, response.statusText);
+                        }
+                    } catch (error) {
+                        console.warn('Recording save failed (non-critical):', error.message);
+                    }
+                };
+                
+                reader.readAsDataURL(blob);
+                console.log('Recording saved to database');
+            } catch (error) {
+                console.error('Error processing recording:', error);
+            }
+        }
+
+        function showCameraError(error) {
+            let errorMessage = 'Camera access denied or not available.';
+            
+            if (error.name === 'NotAllowedError') {
+                errorMessage = 'Camera access denied. Please allow camera and microphone access to continue with the assessment.';
+            } else if (error.name === 'NotFoundError') {
+                errorMessage = 'No camera found. Please connect a camera to continue with the assessment.';
+            } else if (error.name === 'NotSupportedError') {
+                errorMessage = 'Camera not supported in this browser.';
+            }
+
+            // Show error popup
+            showPopup(errorMessage);
+        }
+
+        function cleanupCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            
+            if (mediaRecorder && isRecording) {
+                stopRecording();
+            }
+            
+            isCameraEnabled = false;
+            console.log('Camera cleanup completed');
+        }
+
+        // --- LANGUAGE DEFINITIONS ---
+        const languages = {
+            "c": { name: "C (GCC 9.2.0)", demoCode: `// Available libraries: stdio.h, stdlib.h, string.h, math.h, time.h, ctype.h, limits.h\n// Write your C code here\n\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>` },
+            "cpp": { name: "C++ (GCC 9.2.0)", demoCode: `// Available libraries: iostream, vector, string, algorithm, map, set, queue, stack, list, deque\n// Also available: unordered_map, unordered_set, numeric, cmath, cstring, utility\n// Write your C++ code here\n\n#include <iostream>\n#include <vector>\n#include <string>\n#include <algorithm>\n#include <map>\n#include <set>` },
+            "java11": { name: "Java (JDK 11.0.4)", demoCode: `// Available packages: java.util.*, java.io.*, java.math.*, java.time.*, java.text.*\n// Also available: java.nio.*, java.net.*, java.lang.*, java.util.stream.*\n// Write your Java code here\n\nimport java.util.*;\nimport java.io.*;\nimport java.math.*;\nimport java.time.*;` },
+            "python3": { name: "Python (3.8.1)", demoCode: `# Available modules: os, sys, math, datetime, collections, itertools, re, json\n# Also available: random, statistics, functools, operator, heapq, bisect, copy\n# Write your Python code here\n\nimport os\nimport sys\nimport math\nfrom collections import *\nfrom itertools import *` },
+            "sql": { name: "SQL (SQLite 3.27.2)", demoCode: `-- Available SQL commands: SELECT, INSERT, UPDATE, DELETE, JOIN, WHERE, GROUP BY, HAVING, ORDER BY\n-- Available functions: COUNT, SUM, AVG, MIN, MAX, CONCAT, SUBSTR, LENGTH, UPPER, LOWER\n-- Schema available in the Schema tab\n-- Write your SQL query here` },
+            "javascript": { name: "JavaScript (Node.js 12.14.0)", demoCode: `// Available modules: fs, path, os, http, https, util, readline, events, stream\n// Also available: crypto, url, querystring, child_process, buffer\n// Write your JavaScript code here\n\nconst os = require('os');\nconst fs = require('fs');\nconst path = require('path');\nconst util = require('util');` },
+            "php": { name: "PHP (7.4.1)", demoCode: `<?php\n// Available functions: array functions, string functions, file functions, date/time functions\n// Also available: math functions, JSON functions, regex functions, filter functions\n// Write your PHP code here\n\n?>` },
+            "typescript": { name: "TypeScript (3.7.4)", demoCode: `// Available modules: fs, path, os, http, https, util, readline, events, stream\n// Also available: crypto, url, querystring, child_process, buffer\n// Write your TypeScript code here\n\nimport * as os from 'os';\nimport * as fs from 'fs';\nimport * as path from 'path';\nimport * as util from 'util';` }
+        };
+ 
+        const allLanguages = {
+            ...languages,
+            "java8": { name: "Java 8 (OpenJDK 1.8.0)", demoCode: `// Available packages: java.util.*, java.io.*, java.math.*, java.time.*, java.text.*\n// Also available: java.nio.*, java.net.*, java.lang.*, java.util.stream.*\n// Write your Java code here\n\nimport java.util.*;\nimport java.io.*;\nimport java.math.*;\nimport java.text.*;` },
+            "python27": { name: "Python (2.7.17)", demoCode: `# Available modules: os, sys, math, datetime, collections, itertools, re, json\n# Also available: random, functools, operator, heapq, bisect, copy\n# Write your Python code here\n\nimport os\nimport sys\nimport math` }
+        };
+
+        // Questions will be loaded from Django assessment API
+        let questionsData = {};
+
+        // --- DOM ELEMENTS ---
+        const languageSelect = document.getElementById('languageSelect');
+        const codeEditor = document.getElementById('code-editor');
+        const lineNumbersContainer = document.getElementById('line-numbers-container');
+        const highlightElement = document.getElementById('current-line-highlight');
+        const runCodeBtn = document.getElementById('runCodeBtn');
+        const schemaContainer = document.getElementById('schemaContainer');
+        const refreshSchemaBtn = document.getElementById('refreshSchemaBtn');
+        const questionTabsContainer = document.getElementById('question-tabs-container');
+        const questionTitleEl = document.getElementById('question-title');
+        const questionDescriptionEl = document.getElementById('question-description');
+        const testCaseContainerEl = document.getElementById('testCaseContainer');
+        const hintContainerEl = document.getElementById('hint-container');
+        
+        const consoleOutput = document.getElementById('console-output');
+        const interactiveInputContainer = document.getElementById('interactive-input-container');
+        const interactiveInput = document.getElementById('interactive-input');
+        const consoleContainer = document.getElementById('console-container');
+
+        // --- STATE ---
+        let currentLanguageKey = null;
+        let timerInterval = null;
+        let currentSessionId = null;
+        let pollInterval = null;
+        let isAwaitingInput = false;
+        let lastOutputTime = null;
+        let assessmentSessionId = null;
+        let isSessionValid = false;
+
+
+        // Use Node compiler_service backend for execution
+        // Make backend URL configurable for different deployment environments
+        let backendUrl = window.COMPILER_BACKEND_URL || 
+                          '{{ compiler_backend_url|default:"http://localhost:3001" }}' ||
+                          'http://localhost:3001';
+        // Normalize to ensure exactly one trailing slash
+        backendUrl = backendUrl.replace(/\/$/, '');
+        
+        // Debug logging for backend URL
+        console.log('🔧 Compiler Backend Configuration:');
+        console.log('   Backend URL:', backendUrl);
+        console.log('   Window COMPILER_BACKEND_URL:', window.COMPILER_BACKEND_URL);
+        console.log('   Template compiler_backend_url:', '{{ compiler_backend_url|default:"not set" }}');
+
+
+        // --- UTILITY & PREPARATION FUNCTIONS ---
+        function escapeHtml(text) {
+            if (typeof text !== 'string') return text;
+            const div = document.createElement('div');
+            div.innerText = text;
+            return div.innerHTML;
+        }
+
+        function adjustSelectWidth(selectElement) {
+            const tempSpan = document.createElement('span');
+            document.body.appendChild(tempSpan);
+            const selectedOptionText = selectElement.options[selectElement.selectedIndex].text;
+            const selectStyle = window.getComputedStyle(selectElement);
+            tempSpan.style.font = selectStyle.font;
+            tempSpan.style.fontSize = selectStyle.fontSize;
+            tempSpan.style.fontWeight = selectStyle.fontWeight;
+            tempSpan.style.fontFamily = selectStyle.fontFamily;
+            tempSpan.style.letterSpacing = selectStyle.letterSpacing;
+            tempSpan.textContent = selectedOptionText;
+            tempSpan.style.visibility = 'hidden';
+            tempSpan.style.position = 'absolute';
+            tempSpan.style.whiteSpace = 'nowrap';
+            const padding = 32; // ~2rem for pl-3, pr-8 and buffer
+            const width = Math.ceil(tempSpan.getBoundingClientRect().width) + padding;
+            selectElement.style.width = `${width}px`;
+            document.body.removeChild(tempSpan);
+        }
+
+        function updateLineNumbers() {
+            const lineCount = codeEditor.value.split('\n').length;
+            lineNumbersContainer.innerHTML = Array.from({ length: lineCount }, (_, i) => `<div>${i + 1}</div>`).join('');
+            updateHighlight();
+        }
+
+        function updateHighlight() {
+            const styles = window.getComputedStyle(codeEditor);
+            const lineHeight = parseFloat(styles.lineHeight);
+            const paddingTop = parseFloat(styles.paddingTop);
+            const textUpToCursor = codeEditor.value.substring(0, codeEditor.selectionStart);
+            const currentLineIndex = textUpToCursor.split('\n').length - 1;
+            const topPosition = (currentLineIndex * lineHeight) + paddingTop - codeEditor.scrollTop;
+            const leftPosition = lineNumbersContainer.offsetWidth;
+            highlightElement.style.top = `${topPosition}px`;
+            highlightElement.style.left = `${leftPosition}px`;
+            highlightElement.style.height = `${lineHeight}px`;
+            highlightElement.style.width = `calc(100% - ${leftPosition}px)`;
+            const allLineNumbers = lineNumbersContainer.querySelectorAll('div');
+            allLineNumbers.forEach(num => num.classList.remove('line-number-highlight'));
+            if (allLineNumbers[currentLineIndex]) {
+                allLineNumbers[currentLineIndex].classList.add('line-number-highlight');
+            }
+        }
+        
+        function updateSchemaTabVisibility() {
+            const schemaTabBtn = document.querySelector('.tab[data-tab="schema"]');
+            schemaTabBtn.style.display = currentLanguageKey === 'sql' ? 'flex' : 'none';
+            if (currentLanguageKey !== 'sql' && schemaTabBtn.classList.contains('active')) {
+                document.querySelector('.tab[data-tab="questionBank"]').click();
+            }
+        }
+
+        function handleLanguageChange() {
+            currentLanguageKey = languageSelect.value;
+            const isLanguageSelected = !!currentLanguageKey;
+            const runAllBtn = document.getElementById('runAllTestsBtn');
+
+            codeEditor.disabled = !isLanguageSelected;
+            runCodeBtn.disabled = !isLanguageSelected;
+            runAllBtn.disabled = !isLanguageSelected;
+
+            if (isLanguageSelected) {
+                codeEditor.value = allLanguages[currentLanguageKey].demoCode;
+                if(currentLanguageKey === 'sql') {
+                    loadSchema();
+                }
+            } else {
+                codeEditor.value = ""; // Clear editor if no language is selected
+            }
+            
+            updateLineNumbers();
+            updateSchemaTabVisibility();
+            adjustSelectWidth(languageSelect); // Adjust width on change
+        }
+
+        function populateLanguageDropdown() {
+            let optionsHtml = '<option value="" disabled selected>- Select Language -</option>';
+            
+            // Check if current question has specific allowed languages
+            const currentQuestionLanguages = window.currentQuestionAllowedLanguages;
+            const globalAllowedLanguages = window.allowedLanguages || [];
+            
+            let languagesToShow = [];
+            
+            if (currentQuestionLanguages && currentQuestionLanguages.length > 0) {
+                // Use current question's allowed languages
+                languagesToShow = currentQuestionLanguages;
+            } else if (globalAllowedLanguages.length > 0) {
+                // Use global allowed languages
+                languagesToShow = globalAllowedLanguages;
+            } else {
+                // If no allowed languages are specified, show all languages
+                languagesToShow = Object.keys(allLanguages);
+            }
+            
+            // Populate dropdown with filtered languages
+            languagesToShow.forEach(langKey => {
+                if (allLanguages[langKey]) {
+                    optionsHtml += `<option value="${langKey}">${allLanguages[langKey].name}</option>`;
+                }
+            });
+            
+            console.log('DEBUG: Languages to show in dropdown:', languagesToShow);
+            languageSelect.innerHTML = optionsHtml;
+        }
+        
+        // --- ASSESSMENT COMPLETION CHECK ---
+        function checkAssessmentCompletion() {
+            // Check if assessment was already completed
+            if (sessionStorage.getItem('assessmentCompleted') === 'true') {
+                showPopup("Assessment already completed! You cannot return to this page.");
+                setTimeout(() => {
+                    window.location.replace('/assessment/thank-you/');
+                }, 2000);
+                return false;
+            }
+            return true;
+        }
+
+        // --- QUESTION LOADING & TIMER ---
+        function generateQuestionTabs() {
+            let tabsHtml = '';
+            const totalQuestions = Object.keys(questionsData).length;
+            const showNumbering = totalQuestions > 1;
+            
+            Object.keys(questionsData).forEach(id => {
+                const questionData = questionsData[id];
+                const actualTitle = questionData.title || 'Untitled Question';
+                const tabText = showNumbering ? `Question ${id}` : actualTitle;
+                tabsHtml += `<button class="question-tab" data-question-id="${id}" title="${actualTitle}" style="flex: 1; text-align: center; font-size: 0.875rem; line-height: 1.25rem; padding: 0.5rem; color: #6b7280; border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem; border: none; background: transparent; cursor: pointer;">${tabText}</button>`;
+            });
+            questionTabsContainer.innerHTML = tabsHtml;
+            
+            const questionTabs = document.querySelectorAll('.question-tab');
+            questionTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    questionTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    loadQuestion(tab.dataset.questionId);
+                });
+            });
+
+            if(questionTabs.length > 0) {
+                questionTabs[0].classList.add('active');
+            }
+        }
+
+        function loadQuestion(questionId) {
+            console.log(`DEBUG: Loading question ${questionId}`);
+            console.log(`DEBUG: Available questions:`, Object.keys(questionsData));
+            const data = questionsData[questionId];
+            if (!data) {
+                console.log(`DEBUG: No data found for question ${questionId}`);
+                return;
+            }
+
+            console.log(`DEBUG: Question data:`, data);
+            
+            // Update question title with actual title from data
+            const actualTitle = data.title || 'Untitled Question';
+            const totalQuestions = Object.keys(questionsData).length;
+            const showNumbering = totalQuestions > 1;
+            const questionTitle = actualTitle;
+            console.log(`DEBUG: Total questions: ${totalQuestions}, Show numbering: ${showNumbering}, Actual title: ${actualTitle}, Display title: ${questionTitle}`);
+            questionTitleEl.textContent = questionTitle;
+            
+            questionDescriptionEl.innerHTML = data.description.replace(/`([^`]+)`/g, '<code style="background-color: #e5e7eb; color: #1f2937; padding-left: 0.25rem; padding-right: 0.25rem; padding-top: 0.125rem; padding-bottom: 0.125rem; border-radius: 0.25rem; font-size: 0.875rem; line-height: 1.25rem;">$1</code>');
+            renderHint(data.hint);
+            renderTestCases(data.testCases);
+
+            // Update allowed languages for this specific question
+            if (data.allowed_languages && data.allowed_languages.length > 0) {
+                window.currentQuestionAllowedLanguages = data.allowed_languages;
+                console.log('DEBUG: Current question allowed languages:', data.allowed_languages);
+                populateLanguageDropdown();
+                adjustSelectWidth(languageSelect);
+            } else {
+                // Clear current question languages if none specified
+                window.currentQuestionAllowedLanguages = null;
+                console.log('DEBUG: No specific languages for this question, using global allowed languages');
+                populateLanguageDropdown();
+                adjustSelectWidth(languageSelect);
+            }
+
+            // Show/hide Run All Test Cases button
+            const runAllBtn = document.getElementById('runAllTestsBtn');
+            console.log("DEBUG: Test cases for current question:", data.testCases);
+            console.log("DEBUG: Test cases length:", data.testCases ? data.testCases.length : 0);
+            if (data.testCases && data.testCases.length > 0) {
+                console.log("DEBUG: Showing Run All Test Cases button");
+                runAllBtn.style.display = '';
+                runAllBtn.disabled = false;
+                runAllBtn.classList.remove('cursor-not-allowed');
+                runAllBtn.title = "Run all test cases for this question";
+            } else {
+                console.log("DEBUG: Hiding Run All Test Cases button - no test cases");
+                runAllBtn.style.display = 'none';
+            }
+        }
+
+        function renderHint(hintText) {
+            hintContainerEl.innerHTML = ""; // Clear previous hint
+            if (!hintText) {
+                hintContainerEl.style.display = 'none';
+                return;
+            }
+
+            hintContainerEl.style.display = 'block';
+            hintContainerEl.innerHTML = `
+                <button id="showHintBtn" style="background-color: #fef3c7; color: #854d0e; font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; padding: 0.375rem 0.75rem; border-radius: 0.375rem; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); border: none; cursor: pointer;" onmouseover="this.style.backgroundColor='#fef08a'" onmouseout="this.style.backgroundColor='#fef3c7'">
+                    <i class="fa-regular fa-lightbulb" style="margin-right: 0.5rem;"></i>Show Hint
+                </button>
+                <div id="hint-content" class="hidden" style="margin-top: 0.5rem; padding: 0.75rem; background-color: #f9fafb; border: 1px solid #e5e7eb; border-radius: 0.375rem; font-size: 0.875rem; line-height: 1.25rem; color: #4b5563;">
+                    ${escapeHtml(hintText)}
+                </div>
+            `;
+
+            document.getElementById('showHintBtn').addEventListener('click', () => {
+                const hintContent = document.getElementById('hint-content');
+                hintContent.classList.toggle('hidden');
+                if (hintContent.classList.contains('hidden')) {
+                    hintContent.style.display = 'none';
+                } else {
+                    hintContent.style.display = 'block';
+                }
+            });
+        }
+
+        function renderTestCases(testCases) {
+            const testCasesSection = document.getElementById('question-test-cases');
+            const visibleTestCases = (testCases || []).slice(0, 2);
+            
+            if (!visibleTestCases || visibleTestCases.length === 0) {
+                // Hide the entire test cases section if no visible test cases
+                console.log('DEBUG: No visible test cases, hiding test cases section');
+                testCasesSection.style.display = 'none';
+                return;
+            }
+            
+            // Show only the first two test cases (public)
+            testCasesSection.style.display = 'block';
+            console.log(`DEBUG: Showing ${visibleTestCases.length} public test case(s)`);
+            
+            let html = "";
+            const totalQuestions = Object.keys(questionsData).length;
+            const showNumbering = totalQuestions > 1;
+            console.log(`DEBUG: Test cases numbering - Total questions: ${totalQuestions}, Show numbering: ${showNumbering}`);
+            
+            visibleTestCases.forEach((tc, idx) => {
+                const testCaseNumber = showNumbering ? `Test Case ${idx + 1}` : `Test Case`;
+                html += `
+                <div style="background-color: #f9fafb; padding: 0.75rem; border-radius: 0.375rem; border: 1px solid #e5e7eb; width: 100%;"> 
+                    <div style="font-weight: 700; margin-bottom: 0.5rem; color: #374151;">${testCaseNumber}</div>
+                    <div style="margin-bottom: 0.5rem;">
+                        <span style="display: block; font-size: 0.75rem; line-height: 1rem; color: #6b7280; font-weight: 600;">Input:</span>
+                        <pre style="width: 100%; background-color: #e5e7eb; color: #1f2937; border-radius: 0.25rem; padding: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; margin-top: 0.25rem; margin: 0.25rem 0 0 0;">${escapeHtml(tc.input)}</pre>
+                    </div>
+                    <div>
+                        <span style="display: block; font-size: 0.75rem; line-height: 1rem; color: #6b7280; font-weight: 600;">Expected Output:</span>
+                        <pre style="width: 100%; background-color: #e5e7eb; color: #1f2937; border-radius: 0.25rem; padding: 0.5rem; font-size: 0.875rem; line-height: 1.25rem; margin-top: 0.25rem; margin: 0.25rem 0 0 0;">${escapeHtml(tc.expected_output)}</pre>
+                    </div>
+                </div>`;
+            });
+            testCaseContainerEl.innerHTML = html;
+        }
+
+        function formatTime(sec) {
+            const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function parseTimeToSeconds(timeStr) {
+            // Accepts "00:10:00" or "10:00" or "600"
+            if (!timeStr) return 0;
+            if (/^\d+$/.test(timeStr)) return parseInt(timeStr, 10); // seconds
+            const parts = timeStr.split(':').map(Number);
+            if (parts.length === 3) {
+                return parts[0] * 3600 + parts[1] * 60 + parts[2];
+            } else if (parts.length === 2) {
+                return parts[0] * 60 + parts[1];
+            }
+            return 0;
+        }
+
+        function startCountdownTimer() {
+            // Don't start timer if assessment is already completed
+            if (sessionStorage.getItem('assessmentCompleted') === 'true') {
+                console.log('Assessment already completed, not starting timer');
+                return;
+            }
+            
+            if (timerInterval) clearInterval(timerInterval);
+            const timerDisplay = document.querySelector('#timerDisplay span');
+
+            // Calculate total time from all questions
+            let totalSeconds = 0;
+            Object.values(questionsData).forEach(q => {
+                totalSeconds += parseTimeToSeconds(q?.time_limit || q?.time_to_answer || "00:10:00");
+            });
+            if (!totalSeconds) totalSeconds = 600; // fallback 10 min
+
+            // Check if timer was already started (for page refresh persistence)
+            const timerStartTime = sessionStorage.getItem('timerStartTime');
+            const timerTotalTime = sessionStorage.getItem('timerTotalTime');
+            
+            if (timerStartTime && timerTotalTime) {
+                // Timer was already started, calculate remaining time
+                const startTime = parseInt(timerStartTime);
+                const totalTime = parseInt(timerTotalTime);
+                const elapsedTime = Math.floor((Date.now() - startTime) / 1000);
+                totalSeconds = Math.max(0, totalTime - elapsedTime);
+                
+                console.log(`Timer restored: ${totalTime}s total, ${elapsedTime}s elapsed, ${totalSeconds}s remaining`);
+            } else {
+                // First time starting timer, save the start time and total time
+                sessionStorage.setItem('timerStartTime', Date.now().toString());
+                sessionStorage.setItem('timerTotalTime', totalSeconds.toString());
+                console.log(`Timer started: ${totalSeconds}s total`);
+            }
+
+            timerDisplay.textContent = formatTime(totalSeconds);
+
+            timerInterval = setInterval(() => {
+                totalSeconds--;
+                timerDisplay.textContent = formatTime(totalSeconds);
+                
+                // Update session storage with current remaining time
+                sessionStorage.setItem('timerRemainingTime', totalSeconds.toString());
+                
+                if (totalSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "00:00:00";
+                    console.log('Timer ended');
+                    
+                    // Clear timer data from session storage
+                    sessionStorage.removeItem('timerStartTime');
+                    sessionStorage.removeItem('timerTotalTime');
+                    sessionStorage.removeItem('timerRemainingTime');
+                    
+                    // Stop recording before redirecting
+                    stopRecording();
+                    // Clear session data since assessment is ending
+                    clearAssessmentSession();
+                    // Check if assessment was terminated due to violations
+                    if (isAssessmentTerminated()) {
+                        redirectToTerminationPage();
+                    } else {
+                        // Redirect to final thank you page
+                        window.location.href = '/assessment/thank-you/';
+                    }
+                }
+            }, 1000);
+        }
+        
+        function showPopup(message) {
+            const popupModal = document.getElementById('popupModal');
+            const popupMessage = document.getElementById('popupMessage');
+            const popupOkBtn = document.getElementById('popupOkBtn');
+            popupMessage.textContent = message;
+            popupModal.classList.remove('hidden');
+            popupModal.style.display = 'flex';
+            popupOkBtn.onclick = () => {
+                popupModal.classList.add('hidden');
+                popupModal.style.display = 'none';
+            };
+        }
+
+        function showConfirmModal(message) {
+            return new Promise((resolve) => {
+                const confirmModal = document.getElementById('confirmModal');
+                const confirmMessage = document.getElementById('confirmMessage');
+                const confirmOkBtn = document.getElementById('confirmOkBtn');
+                const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+                
+                confirmMessage.textContent = message;
+                confirmModal.classList.remove('hidden');
+                confirmModal.style.display = 'flex';
+                
+                confirmOkBtn.onclick = () => {
+                    confirmModal.classList.add('hidden');
+                    confirmModal.style.display = 'none';
+                    resolve(true);
+                };
+                
+                confirmCancelBtn.onclick = () => {
+                    confirmModal.classList.add('hidden');
+                    confirmModal.style.display = 'none';
+                    resolve(false);
+                };
+            });
+        }
+
+        function showAssessmentSubmittedPopup(customMessage = null) {
+            const popupModal = document.getElementById('popupModal');
+            const popupMessage = document.getElementById('popupMessage');
+            const popupOkBtn = document.getElementById('popupOkBtn');
+            
+            // Disable all interactive elements
+            disableAssessmentInterface();
+            
+            // Update the popup message
+            const message = customMessage || "Assessment submitted successfully! Thank you for completing the assessment.";
+            popupMessage.textContent = message;
+            
+            // Show the popup
+            popupModal.classList.remove('hidden');
+            popupModal.style.display = 'flex';
+            
+            // Update the OK button behavior to redirect to final thank you page
+            popupOkBtn.onclick = () => {
+                popupModal.classList.add('hidden');
+                popupModal.style.display = 'none';
+                // Redirect to the final thank you page after a short delay
+                setTimeout(() => {
+                    // Check if assessment was terminated due to violations
+                    if (isAssessmentTerminated()) {
+                        redirectToTerminationPage();
+                    } else {
+                        // Redirect to the final thank you page
+                        window.location.href = '/assessment/thank-you/';
+                    }
+                }, 500);
+            };
+            
+            // Auto-redirect after 5 seconds if user doesn't click OK
+            setTimeout(() => {
+                if (popupModal.style.display !== 'none' && !popupModal.classList.contains('hidden')) {
+                    popupModal.classList.add('hidden');
+                    popupModal.style.display = 'none';
+                    // Check if assessment was terminated due to violations
+                    if (isAssessmentTerminated()) {
+                        redirectToTerminationPage();
+                    } else {
+                        // Redirect to the final thank you page
+                        window.location.href = '/assessment/thank-you/';
+                    }
+                }
+            }, 5000);
+        }
+
+        function showSessionErrorPopup() {
+            const popupModal = document.getElementById('popupModal');
+            const popupMessage = document.getElementById('popupMessage');
+            const popupOkBtn = document.getElementById('popupOkBtn');
+            
+            // Disable all interactive elements
+            disableAssessmentInterface();
+            
+            // Update the popup message
+            popupMessage.textContent = "Session Error: This assessment session has expired or been refreshed. You cannot continue with this assessment.";
+            
+            // Show the popup
+            popupModal.classList.remove('hidden');
+            popupModal.style.display = 'flex';
+            
+            // Update the OK button behavior to redirect to final thank you page
+            popupOkBtn.onclick = () => {
+                popupModal.classList.add('hidden');
+                popupModal.style.display = 'none';
+                // Redirect to the final thank you page after a short delay
+                setTimeout(() => {
+                    // Check if assessment was terminated due to violations
+                    if (isAssessmentTerminated()) {
+                        redirectToTerminationPage();
+                    } else {
+                        // Redirect to the final thank you page
+                        window.location.href = '/assessment/thank-you/';
+                    }
+                }, 500);
+            };
+            
+            // Auto-redirect after 5 seconds if user doesn't click OK
+            setTimeout(() => {
+                if (popupModal.style.display !== 'none' && !popupModal.classList.contains('hidden')) {
+                    popupModal.classList.add('hidden');
+                    popupModal.style.display = 'none';
+                    // Check if assessment was terminated due to violations
+                    if (isAssessmentTerminated()) {
+                        redirectToTerminationPage();
+                    } else {
+                        // Redirect to the final thank you page
+                        window.location.href = '/assessment/thank-you/';
+                    }
+                }
+            }, 5000);
+        }
+
+        function validateAssessmentSession() {
+            // Check if this is a page refresh by looking for existing session data
+            const existingSessionId = sessionStorage.getItem('assessmentSessionId');
+            const existingStartTime = sessionStorage.getItem('assessmentStartTime');
+            
+            if (existingSessionId && existingStartTime) {
+                // This is a page refresh - show session error
+                console.log('Page refresh detected - showing session error');
+                // showSessionErrorPopup(); // Commented out - session expired functionality disabled
+                // return false; // Commented out - allow refresh to continue
+            }
+            
+            // This is a new session - create session data
+            assessmentSessionId = 'assessment_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            sessionStorage.setItem('assessmentSessionId', assessmentSessionId);
+            sessionStorage.setItem('assessmentStartTime', Date.now().toString());
+            isSessionValid = true;
+            console.log('New assessment session created:', assessmentSessionId);
+            return true;
+        }
+
+        function clearAssessmentSession() {
+            // Clear session data when assessment is completed
+            sessionStorage.removeItem('assessmentSessionId');
+            sessionStorage.removeItem('assessmentStartTime');
+            sessionStorage.removeItem('timerStartTime');
+            sessionStorage.removeItem('timerTotalTime');
+            sessionStorage.removeItem('timerRemainingTime');
+            assessmentSessionId = null;
+            isSessionValid = false;
+            console.log('Assessment session cleared');
+        }
+
+        function isAssessmentTerminated() {
+            // Check if assessment was terminated due to violations
+            // This can be detected through:
+            // 1. Session storage flag set by violation detection
+            // 2. URL parameters indicating termination
+            // 3. Server response indicating termination
+            
+            // Check session storage for termination flag
+            const isTerminated = sessionStorage.getItem('assessmentTerminated') === 'true';
+            
+            // Check URL parameters for termination indicators
+            const urlParams = new URLSearchParams(window.location.search);
+            const terminatedByUrl = urlParams.get('terminated') === 'true' || 
+                                  urlParams.get('violation') === 'true' ||
+                                  urlParams.get('violations') === 'true';
+            
+            console.log('Termination check:', {
+                sessionStorage: isTerminated,
+                urlParams: terminatedByUrl
+            });
+            
+            // Only check session storage and URL params for now to avoid false positives
+            return isTerminated || terminatedByUrl;
+        }
+
+        function redirectToTerminationPage() {
+            // Get assessment details for the termination page
+            const assessmentId = window.assessmentId || getAssessmentIdFromUrl();
+            const candidateName = 'Candidate'; // You can modify this to get from user input
+            const sessionId = assessmentSessionId || 'N/A';
+            const interviewType = 'Assessment';
+            
+            // Build termination page URL with parameters
+            const terminationUrl = `/interview-terminated/?` +
+                `session_id=${encodeURIComponent(sessionId)}&` +
+                `candidate_name=${encodeURIComponent(candidateName)}&` +
+                `interview_type=${encodeURIComponent(interviewType)}&` +
+                `violation_count=4&` +
+                `violation_limit=4&` +
+                `start_time=${encodeURIComponent(new Date().toISOString())}&` +
+                `termination_time=${encodeURIComponent(new Date().toISOString())}`;
+            
+            console.log('Redirecting to termination page:', terminationUrl);
+            window.location.href = terminationUrl;
+        }
+
+        function disableAssessmentInterface() {
+            // Disable code editor
+            const codeEditor = document.getElementById('code-editor');
+            codeEditor.disabled = true;
+            codeEditor.style.opacity = '0.5';
+            
+            // Disable language selector
+            const languageSelect = document.getElementById('languageSelect');
+            languageSelect.disabled = true;
+            languageSelect.style.opacity = '0.5';
+            
+            // Disable run buttons
+            const runCodeBtn = document.getElementById('runCodeBtn');
+            const runAllTestsBtn = document.getElementById('runAllTestsBtn');
+            const submitCodeBtn = document.getElementById('submitCodeBtn');
+            
+            runCodeBtn.disabled = true;
+            runCodeBtn.style.opacity = '0.5';
+            runAllTestsBtn.disabled = true;
+            runAllTestsBtn.style.opacity = '0.5';
+            submitCodeBtn.disabled = true;
+            submitCodeBtn.style.opacity = '0.5';
+            
+            // Disable question tabs
+            const questionTabs = document.querySelectorAll('.question-tab');
+            questionTabs.forEach(tab => {
+                tab.disabled = true;
+                tab.style.opacity = '0.5';
+                tab.style.pointerEvents = 'none';
+            });
+            
+            // Clear any running timers
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            
+            // Clear timer data from session storage
+            sessionStorage.removeItem('timerStartTime');
+            sessionStorage.removeItem('timerTotalTime');
+            sessionStorage.removeItem('timerRemainingTime');
+            
+            // Cleanup camera and recording
+            cleanupCamera();
+            
+            console.log('Assessment interface disabled - timer ended or submitted');
+        }
+
+        async function submitAssessmentToServer() {
+            try {
+                console.log('Starting submission process...');
+                
+                // Get current question data
+                const activeTab = document.querySelector('.question-tab.active');
+                console.log('Active tab:', activeTab);
+                const currentQuestion = activeTab ? questionsData[activeTab.dataset.questionId] : null;
+                console.log('Current question:', currentQuestion);
+                
+                if (!currentQuestion) {
+                    console.error('No active question found');
+                    return false;
+                }
+                
+                // Get assessment ID from URL or global variable
+                const assessmentId = window.assessmentId || getAssessmentIdFromUrl();
+                console.log('Assessment ID:', assessmentId);
+                if (!assessmentId) {
+                    console.error('Assessment ID not found');
+                    return false;
+                }
+                
+                // Get code and output
+                const codeContent = codeEditor.value || 'No code written';
+                const consoleContent = consoleOutput.textContent || 'No output generated';
+                const selectedLanguage = languageSelect.value || 'Unknown';
+                
+                // Calculate time taken (if timer is available)
+                const timeTaken = calculateTimeTaken();
+                
+                // Prepare submission data
+                const submissionData = {
+                    assessment_id: parseInt(assessmentId),
+                    candidate_email: 'candidate@example.com', // You can modify this to get from user input
+                    submission_data: {
+                        question_id: parseInt(currentQuestion.id),
+                        candidate_name: 'Candidate', // You can modify this to get from user input
+                        language_used: selectedLanguage,
+                        code_submitted: codeContent,
+                        output_generated: consoleContent,
+                        time_taken: timeTaken
+                    }
+                };
+                
+                console.log('Submitting assessment data:', submissionData);
+                
+                // Send to server
+                console.log('Sending request to /assessment/api/submit/');
+                const response = await fetch('/assessment/api/submit/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(submissionData)
+                });
+                
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+                
+                const result = await response.json();
+                console.log('Response data:', result);
+                
+                if (response.ok && result.success) {
+                    console.log('Assessment submitted successfully:', result);
+                    return true;
+                } else {
+                    console.error('Failed to submit assessment:', result.error);
+                    return false;
+                }
+                
+            } catch (error) {
+                console.error('Error submitting assessment:', error);
+                return false;
+            }
+        }
+        
+        function getAssessmentIdFromUrl() {
+            const pathParts = window.location.pathname.split('/');
+            console.log('URL path parts:', pathParts);
+            const assessmentIndex = pathParts.indexOf('start');
+            console.log('Assessment index:', assessmentIndex);
+            if (assessmentIndex !== -1 && assessmentIndex + 1 < pathParts.length) {
+                const assessmentId = pathParts[assessmentIndex + 1];
+                console.log('Found assessment ID in URL:', assessmentId);
+                return assessmentId;
+            }
+            console.log('No assessment ID found in URL');
+            return null;
+        }
+        
+        function calculateTimeTaken() {
+            // Calculate time taken based on timer
+            // This is a simple implementation - you can enhance it based on your timer logic
+            const timerDisplay = document.getElementById('timerDisplay');
+            if (timerDisplay) {
+                const timerText = timerDisplay.textContent.trim();
+                // Parse timer format (HH:MM:SS) and convert to seconds
+                const parts = timerText.split(':');
+                if (parts.length === 3) {
+                    const hours = parseInt(parts[0]) || 0;
+                    const minutes = parseInt(parts[1]) || 0;
+                    const seconds = parseInt(parts[2]) || 0;
+                    return hours * 3600 + minutes * 60 + seconds;
+                }
+            }
+            return 0;
+        }
+
+        // --- CORE EXECUTION LOGIC ---
+
+        function setRunningState(isRunning) {
+            const runAllBtn = document.getElementById('runAllTestsBtn');
+            
+            if (isRunning) {
+                runCodeBtn.disabled = true;
+                runCodeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+                runAllBtn.disabled = true;
+                runAllBtn.style.opacity = '0.5';
+                consoleOutput.textContent = ''; // Clear console on new run
+                cumulativeConsoleOutput = "";   // <-- Reset here
+                hideInteractiveInput();
+                isAwaitingInput = false;
+                lastOutputTime = Date.now();
+            } else {
+                runCodeBtn.disabled = false;
+                runCodeBtn.innerHTML = 'Run Code';
+                runAllBtn.disabled = false;
+                runAllBtn.style.opacity = '1';
+                if (pollInterval) clearInterval(pollInterval);
+                pollInterval = null;
+                currentSessionId = null;
+            }
+        }
+
+        function setTestRunningState(isRunning, originalText = 'Run All Tests (Auto)') {
+            const runAllBtn = document.getElementById('runAllTestsBtn');
+            
+            if (isRunning) {
+                runCodeBtn.disabled = true;
+                runCodeBtn.style.opacity = '0.5';
+                runAllBtn.disabled = true;
+                runAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+                consoleOutput.textContent = ''; // Clear console on new run
+                cumulativeConsoleOutput = "";   // <-- Reset here
+                hideInteractiveInput();
+                isAwaitingInput = false;
+                lastOutputTime = Date.now();
+            } else {
+                runCodeBtn.disabled = false;
+                runCodeBtn.style.opacity = '1';
+                runAllBtn.disabled = false;
+                runAllBtn.innerHTML = originalText;
+            }
+        }
+
+        function appendToConsole(text, className = '') {
+            if (typeof text !== 'string') text = String(text);
+            const span = document.createElement('span');
+            
+            // Convert class names to inline styles
+            if (className) {
+                const classToStyleMap = {
+                    'text-red-400': 'color: #f87171;',
+                    'text-green-400': 'color: #4ade80;',
+                    'text-blue-400': 'color: #60a5fa;',
+                    'text-yellow-400': 'color: #facc15;',
+                    'text-cyan-400': 'color: #22d3ee;',
+                    'text-gray-400': 'color: #9ca3af;',
+                    'text-gray-500': 'color: #6b7280;',
+                    'font-bold': 'font-weight: 700;',
+                    'text-lg': 'font-size: 1.125rem; line-height: 1.75rem;'
+                };
+                
+                let styleString = '';
+                const classes = className.split(' ');
+                classes.forEach(cls => {
+                    if (classToStyleMap[cls]) {
+                        styleString += classToStyleMap[cls] + ' ';
+                    }
+                });
+                
+                if (styleString) {
+                    span.style.cssText = styleString.trim();
+                }
+            }
+            
+            span.textContent = text;
+            consoleOutput.appendChild(span);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+            cumulativeConsoleOutput += text; // Track all output for prompt detection
+        }
+
+        function showInteractiveInput() {
+            if (interactiveInputContainer.style.display === 'none') {
+                interactiveInputContainer.style.display = 'block';
+                interactiveInput.value = '';
+                interactiveInput.focus();
+                consoleContainer.scrollTop = consoleContainer.scrollHeight;
+            }
+        }
+
+        function hideInteractiveInput() {
+            interactiveInputContainer.style.display = 'none';
+        }
+
+        async function startExecution() {
+            setRunningState(true);
+            const code = codeEditor.value;
+            const language = languageSelect.value;
+
+            try {
+                const response = await fetch(`${backendUrl}/execute/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ language, code })
+                });
+                const raw = await response.text();
+                let result;
+                try { result = raw ? JSON.parse(raw) : {}; } catch(e) {
+                    throw new Error(`Unexpected response from server (${response.status}).` +
+                                    (raw && raw.startsWith('<') ? ' Received HTML error page.' : ` ${raw}`));
+                }
+
+                if (!response.ok) {
+                     // Handle server-side validation errors (like forbidden SQL keywords)
+                    throw new Error(result.error || `HTTP error! status: ${response.status}`);
+                }
+                
+                if (result.sessionId) {
+                    currentSessionId = result.sessionId;
+                    pollInterval = setInterval(pollForResult, 150); // Poll frequently
+                } else {
+                    throw new Error("Did not receive a session ID.");
+                }
+            } catch (error) {
+                console.error('❌ Execution error:', error);
+                console.error('   Backend URL:', backendUrl);
+                console.error('   Error details:', error.message);
+                
+                let detailedError;
+                if (error.message.includes('forbidden') || error.message.includes('SELECT')) {
+                    detailedError = `Error: ${error.message}`;
+                } else if (error.message.includes('Failed to fetch') || error.message.includes('ERR_CONNECTION_REFUSED')) {
+                    detailedError = `Error: Cannot connect to the compiler service at ${backendUrl}.\n\n` +
+                                  `Possible solutions:\n` +
+                                  `1. Make sure the compiler service is running: docker-compose up -d\n` +
+                                  `2. Check if the service is accessible at: ${backendUrl}/schema\n` +
+                                  `3. For VM deployment, use the correct IP address instead of localhost\n` +
+                                  `4. Set the correct backend URL: window.COMPILER_BACKEND_URL = 'http://YOUR_VM_IP:3001'`;
+                } else {
+                    detailedError = `Error: Connection to the execution server failed.\nPlease check your network connection or try again later.\n\nBackend URL: ${backendUrl}`;
+                }
+                appendToConsole(detailedError + '\n', 'text-red-400');
+                setRunningState(false);
+            }
+        }
+        
+        async function pollForResult() {
+            if (!currentSessionId) {
+                setRunningState(false);
+                hideInteractiveInput();
+                cumulativeConsoleOutput = "";
+                return;
+            }
+            try {
+                const response = await fetch(`${backendUrl}/poll/${currentSessionId}/?t=${new Date().getTime()}`);
+                if (!response.ok) {
+                    appendToConsole("\nSession finished or expired.", "text-gray-500");
+                    setRunningState(false);
+                    hideInteractiveInput();
+                    cumulativeConsoleOutput = "";
+                    return;
+                }
+                const raw = await response.text();
+                let result;
+                try { result = raw ? JSON.parse(raw) : {}; } catch(e) {
+                    throw new Error(`Unexpected response from server while polling (${response.status}).` +
+                                    (raw && raw.startsWith('<') ? ' Received HTML error page.' : ` ${raw}`));
+                }
+
+                let lastOutput = "";
+                if (result.output) {
+                    appendToConsole(result.output);
+                    lastOutput = result.output;
+                    lastOutputTime = Date.now();
+                    isAwaitingInput = false;
+                }
+                if (result.error) {
+                    appendToConsole(result.error, 'text-red-400');
+                    lastOutputTime = Date.now();
+                    isAwaitingInput = false;
+                }
+
+                // --- Robust finish detection for JS/TS ---
+                if (
+                    result.status === 'finished' ||
+                    (
+                        (currentLanguageKey === 'javascript' || currentLanguageKey === 'typescript') &&
+                        result.isStillRunning === false
+                    )
+                ) {
+                    setRunningState(false);
+                    hideInteractiveInput();
+                    cumulativeConsoleOutput = "";
+                    return;
+                }
+
+                // --- Input box logic ---
+                let shouldShowInput = false;
+                if (result.isStillRunning) {
+                    if (currentLanguageKey === 'javascript' || currentLanguageKey === 'typescript') {
+                        const promptRegex = /(\?\s*|:\s*|>\s*)$/m;
+                        shouldShowInput = promptRegex.test(cumulativeConsoleOutput);
+                    } else {
+                        const timeSince = Date.now() - lastOutputTime;
+                        const threshold = 400;
+                        shouldShowInput = timeSince > threshold;
+                    }
+                }
+                if (shouldShowInput) {
+                    showInteractiveInput();
+                    isAwaitingInput = true;
+                } else {
+                    hideInteractiveInput();
+                    isAwaitingInput = false;
+                }
+            } catch (error) {
+                let detailedError = `\nPolling Error: ${error.message}`;
+                if (error.message.includes('Failed to fetch')) {
+                    detailedError = `\nError: Lost connection to the execution server.`;
+                }
+                appendToConsole(detailedError + '\n', 'text-red-400');
+                setRunningState(false);
+                hideInteractiveInput();
+                cumulativeConsoleOutput = "";
+            }
+        }
+
+        async function sendInputToBackend(input) {
+            if (!currentSessionId) return;
+            
+            // Hide the input box immediately for a better UX
+            hideInteractiveInput();
+            appendToConsole(`${input}\n`, 'text-gray-500'); // Echo the input
+            
+            isAwaitingInput = false;
+            lastOutputTime = Date.now(); // Reset the timer
+
+            try {
+                await fetch(`${backendUrl}/submit-input`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ sessionId: currentSessionId, input }),
+                });
+            } catch (error) {
+                appendToConsole(`\nError submitting input: ${error.message}`, 'text-red-400');
+                setRunningState(false);
+            }
+        }
+
+        async function loadSchema() {
+            schemaContainer.innerHTML = `<div style="display: flex; align-items: center; justify-content: center; height: 100%;"><i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; line-height: 2rem; color: #9ca3af;"></i></div>`; // Loading spinner
+
+            try {
+                const response = await fetch(`${backendUrl}/schema`);
+                if (!response.ok) {
+                    throw new Error(`Server responded with status: ${response.status}`);
+                }
+                const schema = await response.json();
+                
+                let schemaHtml = '';
+                const tableNames = Object.keys(schema);
+
+                if (tableNames.length === 0) {
+                    schemaContainer.innerHTML = '<p class="text-gray-500">No tables found in the database.</p>';
+                    return;
+                }
+
+                tableNames.forEach(tableName => {
+                    const columns = schema[tableName];
+                    schemaHtml += `
+                        <div class="bg-gray-100 p-3 rounded-md border">
+                            <h4 class="font-bold text-md text-blue-600">${tableName}</h4>
+                            <table class="w-full text-left text-sm mt-2">
+                                <thead class="bg-gray-200">
+                                    <tr>
+                                        <th class="p-2 font-semibold">Column</th>
+                                        <th class="p-2 font-semibold">Type</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${columns.map(col => `
+                                        <tr class="border-t">
+                                            <td class="p-2">${escapeHtml(col.name)}</td>
+                                            <td class="p-2 text-gray-600">${escapeHtml(col.type)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                });
+                schemaContainer.innerHTML = schemaHtml;
+
+            } catch (error) {
+                console.error("Failed to load schema:", error);
+                schemaContainer.innerHTML = `<p style="color: #ef4444; margin: 0;">Error loading schema. Please try again.</p>`;
+            }
+        }
+
+        function loadAssessmentFromDjango() {
+            // First validate the assessment session
+            if (!validateAssessmentSession()) {
+                // Session is invalid (page refresh detected) - exit early
+                return;
+            }
+
+            // Load real assessment data from Django template context
+            questionTabsContainer.innerHTML = '';
+            questionTitleEl.textContent = 'Loading...';
+            questionDescriptionEl.textContent = '';
+            testCaseContainerEl.innerHTML = '';
+            hintContainerEl.style.display = 'none';
+
+            try {
+                // Get assessment data from Django template context
+                const questionsJsonString = '{{ questions_json|escapejs }}';
+                console.log('DEBUG: Questions JSON string:', questionsJsonString);
+                
+                if (!questionsJsonString || questionsJsonString.trim() === '' || questionsJsonString === 'null') {
+                    questionTitleEl.textContent = 'No Assessment Data';
+                    questionDescriptionEl.textContent = 'No assessment data found. Please make sure the assessment has questions configured.';
+                    return;
+                }
+                
+                const data = JSON.parse(questionsJsonString);
+                console.log('DEBUG: Parsed assessment data:', data);
+                
+                questionTitleEl.textContent = '';
+                questionsData = {};
+                
+                // Collect all allowed languages from all questions
+                let allAllowedLanguages = new Set();
+                
+                if (!data || data.length === 0) {
+                    questionTitleEl.textContent = 'No Questions';
+                    questionDescriptionEl.textContent = 'There are no questions for this assessment.';
+                    return;
+                }
+
+                data.forEach((q, idx) => {
+                    const questionIndex = idx + 1;
+                    
+                    // Collect allowed languages for this question
+                    if (q.allowed_languages && Array.isArray(q.allowed_languages)) {
+                        q.allowed_languages.forEach(lang => allAllowedLanguages.add(lang));
+                    }
+                    
+                    questionsData[questionIndex] = {
+                        id: q.id,
+                        title: q.title,
+                        description: q.description,
+                        hint: q.hint || null,
+                        time_limit: parseTimeToSeconds(q.time_to_answer),
+                        allowed_languages: q.allowed_languages || [],
+                        code_stubs: q.code_stubs || {},
+                        testCases: (q.test_cases || []).map(t => ({ 
+                            input: t.input || '', 
+                            expected_output: t.expected_output || ''
+                        }))
+                    };
+                });
+                
+                // Store allowed languages globally for language filtering
+                window.allowedLanguages = Array.from(allAllowedLanguages);
+                console.log('DEBUG: Allowed languages from assessment:', window.allowedLanguages);
+                
+                generateQuestionTabs();
+                loadQuestion(1);
+                startCountdownTimer();
+                
+                // Initialize camera and start recording only if session is valid
+                if (isSessionValid) {
+                    initializeCamera();
+                }
+            } catch (e) {
+                console.error("Failed to load assessment:", e);
+                questionTitleEl.textContent = 'Error Loading Assessment';
+                
+                let errorMessage = 'There was a problem loading the assessment data.';
+                if (e instanceof SyntaxError && e.message.includes('JSON')) {
+                    errorMessage = 'Invalid assessment data format. Please check the assessment configuration.';
+                } else if (e.message) {
+                    errorMessage = `Error: ${e.message}`;
+                }
+                
+                questionDescriptionEl.innerHTML = `
+                    <div style="color: #dc2626;">
+                        ${errorMessage}
+                        <br><br>
+                        <strong>Debug Information:</strong>
+                        <br>• Backend URL: ${backendUrl}
+                        <br>• Questions JSON: ${questionsJsonString ? 'Present' : 'Missing'}
+                        <br>• Error: ${e.toString()}
+                    </div>
+                `;
+            }
+        }
+        
+        // --- [NEW] This function handles running code against all test cases ---
+        async function runAndTestCode() {
+            const activeTab = document.querySelector('.question-tab.active');
+            if (!activeTab) {
+                showPopup("Please select a question first.");
+                return;
+            }
+
+            const qId = activeTab.dataset.questionId;
+            const data = questionsData[qId];
+
+            if (!data || !data.testCases || data.testCases.length === 0) {
+                showPopup("No test cases available for this question.");
+                return;
+            }
+
+            const runAllBtn = document.getElementById('runAllTestsBtn');
+            const originalRunAllText = runAllBtn.innerHTML;
+
+            try {
+                // Set buttons to a running state
+                setTestRunningState(true, originalRunAllText);
+                
+                consoleOutput.innerHTML = ''; // Clear console for results
+
+                let passedCount = 0;
+                let results = [];
+                const totalQuestions = Object.keys(questionsData).length;
+                const showNumbering = totalQuestions > 1;
+                const casesToRun = data.testCases || []; // Run ALL test cases, not just first 2
+                const publicCount = Math.min(2, casesToRun.length);
+                const hiddenCount = Math.max(0, casesToRun.length - 2);
+                
+                // Show initial message
+                appendToConsole(`Starting test execution...\n`, 'text-blue-400');
+                appendToConsole(`Running ${casesToRun.length} test case(s) (${publicCount} public, ${hiddenCount} hidden)...\n\n`);
+                
+                for (let i = 0; i < casesToRun.length; i++) {
+                    const tc = casesToRun[i];
+                    const isHidden = i >= 2;
+                    const testCaseType = isHidden ? 'Hidden Test Case' : 'Public Test Case';
+                    const testCaseNumber = showNumbering ? `${testCaseType} ${i + 1}` : testCaseType;
+                    appendToConsole(`Running ${testCaseNumber}...\n`);
+                    
+                    try {
+                        // Use intelligent input detection for automatic test case execution
+                        const output = await executeCodeWithIntelligentInput(languageSelect.value, codeEditor.value, tc.input, tc.expected_output);
+                        
+                        const trimmedOutput = (output || '').trim();
+                        const expected = (tc.expected_output || '').trim();
+                        const success = trimmedOutput === expected;
+                        if (success) passedCount++;
+                        results.push({ input: tc.input, expected, output: trimmedOutput, success, isHidden: isHidden });
+                        
+                        // Show immediate result
+                        const statusClass = success ? 'text-green-400' : 'text-red-400';
+                        const statusText = success ? '✅ Pass' : '❌ Fail';
+                        appendToConsole(`${testCaseNumber}: ${statusText}\n`, statusClass + ' font-bold');
+                        
+                    } catch (error) {
+                        results.push({
+                            input: tc.input,
+                            expected: tc.expected_output,
+                            output: `Execution Error: ${error.message}`,
+                            success: false,
+                            isHidden: isHidden
+                        });
+                        appendToConsole(`${testCaseNumber}: ❌ Fail (Error)\n`, 'text-red-400 font-bold');
+                    }
+                }
+
+                // Display final summary
+                consoleOutput.innerHTML = '';
+                const summaryClass = passedCount === results.length ? 'text-green-400' : 'text-yellow-400';
+                appendToConsole(`Test Execution Summary: ${passedCount} / ${results.length} Test Cases Passed\n`, summaryClass + ' font-bold text-lg');
+                appendToConsole(`Public: ${results.filter((r, idx) => idx < 2).filter(r => r.success).length} / ${publicCount} | Hidden: ${results.filter((r, idx) => idx >= 2).filter(r => r.success).length} / ${hiddenCount}\n`, 'text-cyan-400');
+                appendToConsole(`----------------------------------------\n\n`);
+
+                results.forEach((r, idx) => {
+                    const statusClass = r.success ? 'text-green-400' : 'text-red-400';
+                    const statusText = r.success ? '✅ Pass' : '❌ Fail';
+                    const testCaseType = r.isHidden ? 'Hidden Test Case' : 'Public Test Case';
+                    const testCaseNumber = showNumbering ? `${testCaseType} ${idx + 1}` : testCaseType;
+                    
+                    appendToConsole(`${testCaseNumber}: ${statusText}\n`, statusClass + ' font-bold');
+                    appendToConsole(`----------------------------------------\n`);
+                    
+                    // For hidden test cases, don't show input/expected output details
+                    if (r.isHidden) {
+                        appendToConsole(`Input: Hidden\n`, 'text-gray-400');
+                        appendToConsole(`Expected Output: Hidden\n`, 'text-gray-400');
+                    } else {
+                        appendToConsole(`Input:\n`, 'text-gray-400');
+                        appendToConsole(`${r.input || '(No Input)'}\n\n`);
+                        appendToConsole(`Expected Output:\n`, 'text-gray-400');
+                        appendToConsole(`${r.expected}\n\n`);
+                    }
+                    
+                    appendToConsole(`Your Output:\n`, 'text-gray-400');
+                    appendToConsole(`${r.output}\n`);
+                    appendToConsole(`----------------------------------------\n\n`);
+                });
+
+            } catch (error) {
+                console.error('Error in runAndTestCode:', error);
+                appendToConsole(`Error running test cases: ${error.message}\n`, 'text-red-400');
+            } finally {
+                // Always restore buttons, even if an error occurred
+                setTestRunningState(false, originalRunAllText);
+            }
+        }
+
+        // --- [NEW] Helper function to execute code without automatic input ---
+        /**
+         * Executes code without providing any automatic input - just runs the code as-is.
+         * This is used for test case execution where we want to test the code without input injection.
+         * @param {string} language - The language key (e.g., 'python3').
+         * @param {string} code - The source code to execute.
+         * @returns {Promise<string>} A promise that resolves with the final stdout/stderr.
+         */
+        async function executeCodeWithoutInput(language, code) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    // Start execution without any input
+                    const startResponse = await fetch(`${backendUrl}/execute/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ language, code }) 
+                    });
+
+                    const startRaw = await startResponse.text();
+                    if (!startResponse.ok) {
+                        try {
+                            const errObj = startRaw ? JSON.parse(startRaw) : {};
+                            return reject(new Error(errObj.error || `HTTP error! status: ${startResponse.status}`));
+                        } catch(e) {
+                            return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                    (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                        }
+                    }
+
+                    let startResult;
+                    try { startResult = startRaw ? JSON.parse(startRaw) : {}; } catch(e) {
+                        return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                    }
+                    
+                    if (!startResult.sessionId) {
+                        return resolve(startResult.output || startResult.error || "");
+                    }
+                    
+                    const sessionId = startResult.sessionId;
+                    let fullOutput = "";
+                    let pollCount = 0;
+                    const maxPolls = 800; // ~2 minutes timeout
+
+                    const pollIntervalId = setInterval(async () => {
+                        if (pollCount++ > maxPolls) {
+                            clearInterval(pollIntervalId);
+                            return reject(new Error("Execution timed out after 2 minutes."));
+                        }
+
+                        try {
+                            const pollResponse = await fetch(`${backendUrl}/poll/${sessionId}/?t=${new Date().getTime()}`);
+                            if (!pollResponse.ok) {
+                                clearInterval(pollIntervalId);
+                                return resolve(fullOutput); 
+                            }
+
+                            const pollRaw = await pollResponse.text();
+                            let pollResult;
+                            try { pollResult = pollRaw ? JSON.parse(pollRaw) : {}; } catch(e) {
+                                clearInterval(pollIntervalId);
+                                return reject(new Error(`Unexpected response from server while polling (${pollResponse.status}).` +
+                                                        (pollRaw && pollRaw.startsWith('<') ? ' Received HTML error page.' : ` ${pollRaw}`)));
+                            }
+                            
+                            if (pollResult.output) fullOutput += pollResult.output;
+                            if (pollResult.error) fullOutput += pollResult.error;
+
+                            // No automatic input submission - just wait for completion
+                            if (pollResult.status === 'finished' || pollResult.isStillRunning === false) {
+                                clearInterval(pollIntervalId);
+                                resolve(fullOutput);
+                            }
+
+                        } catch (pollError) {
+                            clearInterval(pollIntervalId);
+                            reject(pollError);
+                        }
+                    }, 150);
+
+                } catch (execError) {
+                    reject(execError);
+                }
+            });
+        }
+
+        // --- [NEW] Helper function to execute code with manual input for test cases ---
+        /**
+         * Executes code with manual input for test cases - shows input box when needed.
+         * This is specifically designed for test case execution where we want to show the input box.
+         * @param {string} language - The language key (e.g., 'python3').
+         * @param {string} code - The source code to execute.
+         * @param {string} suggestedInput - The suggested input from test case.
+         * @param {string} expectedOutput - The expected output for reference.
+         * @returns {Promise<string>} A promise that resolves with the final stdout/stderr.
+         */
+        async function executeCodeWithManualInputForTestCases(language, code, suggestedInput, expectedOutput) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    // Start execution without input first
+                    const startResponse = await fetch(`${backendUrl}/execute/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ language, code }) 
+                    });
+
+                    const startRaw = await startResponse.text();
+                    if (!startResponse.ok) {
+                        try {
+                            const errObj = startRaw ? JSON.parse(startRaw) : {};
+                            return reject(new Error(errObj.error || `HTTP error! status: ${startResponse.status}`));
+                        } catch(e) {
+                            return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                    (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                        }
+                    }
+
+                    let startResult;
+                    try { startResult = startRaw ? JSON.parse(startRaw) : {}; } catch(e) {
+                        return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                    }
+                    
+                    if (!startResult.sessionId) {
+                        return resolve(startResult.output || startResult.error || "");
+                    }
+                    
+                    const sessionId = startResult.sessionId;
+                    let fullOutput = "";
+                    let pollCount = 0;
+                    const maxPolls = 800; // ~2 minutes timeout
+                    let lastOutputTime = Date.now();
+                    let isWaitingForInput = false;
+
+                    // Show suggested input to user
+                    appendToConsole(`\n📝 Suggested Input: ${suggestedInput}\n`, 'text-blue-400');
+                    appendToConsole(`🎯 Expected Output: ${expectedOutput}\n`, 'text-green-400');
+                    appendToConsole(`\n⏳ Waiting for your input...\n`, 'text-yellow-400');
+
+                    const pollIntervalId = setInterval(async () => {
+                        if (pollCount++ > maxPolls) {
+                            clearInterval(pollIntervalId);
+                            return reject(new Error("Execution timed out after 2 minutes."));
+                        }
+
+                        try {
+                            const pollResponse = await fetch(`${backendUrl}/poll/${sessionId}/?t=${new Date().getTime()}`);
+                            if (!pollResponse.ok) {
+                                clearInterval(pollIntervalId);
+                                return resolve(fullOutput); 
+                            }
+
+                            const pollRaw = await pollResponse.text();
+                            let pollResult;
+                            try { pollResult = pollRaw ? JSON.parse(pollRaw) : {}; } catch(e) {
+                                clearInterval(pollIntervalId);
+                                return reject(new Error(`Unexpected response from server while polling (${pollResponse.status}).` +
+                                                        (pollRaw && pollRaw.startsWith('<') ? ' Received HTML error page.' : ` ${pollRaw}`)));
+                            }
+                            
+                            if (pollResult.output) {
+                                fullOutput += pollResult.output;
+                                lastOutputTime = Date.now();
+                            }
+                            if (pollResult.error) {
+                                fullOutput += pollResult.error;
+                                lastOutputTime = Date.now();
+                            }
+
+                            // Check if we need to show input box for manual input
+                            if (pollResult.isStillRunning && !isWaitingForInput) {
+                                let shouldShowInput = false;
+                                
+                                if (language === 'javascript' || language === 'typescript') {
+                                    const promptRegex = /(\?\s*|:\s*|>\s*)$/m;
+                                    shouldShowInput = promptRegex.test(fullOutput);
+                                } else {
+                                    // For other languages, check if enough time has passed since last output
+                                    const timeSince = Date.now() - lastOutputTime;
+                                    shouldShowInput = timeSince > 400; // 400ms threshold
+                                }
+                                
+                                if (shouldShowInput) {
+                                    isWaitingForInput = true;
+                                    showInteractiveInput();
+                                    appendToConsole(`\n💡 Program is waiting for input. Use the input box below to provide your input.\n`, 'text-cyan-400');
+                                }
+                            }
+                            
+                            if (pollResult.status === 'finished' || pollResult.isStillRunning === false) {
+                                clearInterval(pollIntervalId);
+                                hideInteractiveInput();
+                                resolve(fullOutput);
+                            }
+
+                        } catch (pollError) {
+                            clearInterval(pollIntervalId);
+                            hideInteractiveInput();
+                            reject(pollError);
+                        }
+                    }, 150);
+
+                    // Set up input handler for manual input
+                    const handleManualInput = async (input) => {
+                        if (!sessionId) return;
+                        
+                        hideInteractiveInput();
+                        appendToConsole(`${input}\n`, 'text-gray-500'); // Echo the input
+                        
+                        try {
+                            await fetch(`${backendUrl}/submit-input`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ sessionId: sessionId, input: input }),
+                            });
+                            isWaitingForInput = false;
+                            lastOutputTime = Date.now();
+                        } catch (inputError) {
+                            clearInterval(pollIntervalId);
+                            hideInteractiveInput();
+                            reject(new Error(`Failed to submit input: ${inputError.message}`));
+                        }
+                    };
+
+                    // Override the existing input handler temporarily
+                    const originalInputHandler = interactiveInput.onkeydown;
+                    interactiveInput.onkeydown = (e) => {
+                        if (e.key === 'Enter' && interactiveInput.value) {
+                            e.preventDefault();
+                            handleManualInput(interactiveInput.value);
+                        }
+                    };
+
+                    // Clean up when done
+                    const originalPollIntervalId = pollIntervalId;
+                    const cleanup = () => {
+                        clearInterval(originalPollIntervalId);
+                        hideInteractiveInput();
+                        interactiveInput.onkeydown = originalInputHandler;
+                    };
+
+                    // Set timeout to clean up
+                    setTimeout(() => {
+                        if (pollIntervalId === originalPollIntervalId) {
+                            cleanup();
+                        }
+                    }, 120000); // 2 minutes timeout
+
+                } catch (execError) {
+                    hideInteractiveInput();
+                    reject(execError);
+                }
+            });
+        }
+
+        // --- [NEW] Helper function to execute code with intelligent input detection ---
+        /**
+         * Executes code with intelligent input detection - automatically determines if input is needed
+         * and handles it appropriately without requiring user confirmation.
+         * @param {string} language - The language key (e.g., 'python3').
+         * @param {string} code - The source code to execute.
+         * @param {string} input - The input to provide if needed.
+         * @param {string} expectedOutput - The expected output for reference.
+         * @returns {Promise<string>} A promise that resolves with the final stdout/stderr.
+         */
+        async function executeCodeWithIntelligentInput(language, code, input, expectedOutput) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    // Start execution without input first
+                    const startResponse = await fetch(`${backendUrl}/execute/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ language, code }) 
+                    });
+
+                    const startRaw = await startResponse.text();
+                    if (!startResponse.ok) {
+                        try {
+                            const errObj = startRaw ? JSON.parse(startRaw) : {};
+                            return reject(new Error(errObj.error || `HTTP error! status: ${startResponse.status}`));
+                        } catch(e) {
+                            return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                    (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                        }
+                    }
+
+                    let startResult;
+                    try { startResult = startRaw ? JSON.parse(startRaw) : {}; } catch(e) {
+                        return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                    }
+                    
+                    if (!startResult.sessionId) {
+                        return resolve(startResult.output || startResult.error || "");
+                    }
+                    
+                    const sessionId = startResult.sessionId;
+                    let fullOutput = "";
+                    let pollCount = 0;
+                    const maxPolls = 800; // ~2 minutes timeout
+                    let lastOutputTime = Date.now();
+                    let inputSubmitted = false;
+                    let inputSubmissionCount = 0;
+
+                    const pollIntervalId = setInterval(async () => {
+                        if (pollCount++ > maxPolls) {
+                            clearInterval(pollIntervalId);
+                            return reject(new Error("Execution timed out after 2 minutes."));
+                        }
+
+                        try {
+                            const pollResponse = await fetch(`${backendUrl}/poll/${sessionId}/?t=${new Date().getTime()}`);
+                            if (!pollResponse.ok) {
+                                clearInterval(pollIntervalId);
+                                return resolve(fullOutput); 
+                            }
+
+                            const pollRaw = await pollResponse.text();
+                            let pollResult;
+                            try { pollResult = pollRaw ? JSON.parse(pollRaw) : {}; } catch(e) {
+                                clearInterval(pollIntervalId);
+                                return reject(new Error(`Unexpected response from server while polling (${pollResponse.status}).` +
+                                                        (pollRaw && pollRaw.startsWith('<') ? ' Received HTML error page.' : ` ${pollRaw}`)));
+                            }
+                            
+                            if (pollResult.output) fullOutput += pollResult.output;
+                            if (pollResult.error) fullOutput += pollResult.error;
+
+                            // Intelligent input detection and submission
+                            if (input && pollResult.isStillRunning && !inputSubmitted && inputSubmissionCount < 5) {
+                                let shouldSubmitInput = false;
+                                
+                                if (language === 'javascript' || language === 'typescript') {
+                                    const promptRegex = /(\?\s*|:\s*|>\s*)$/m;
+                                    shouldSubmitInput = promptRegex.test(fullOutput);
+                                } else {
+                                    // For other languages, check if enough time has passed since last output
+                                    const timeSince = Date.now() - lastOutputTime;
+                                    shouldSubmitInput = timeSince > 500; // 500ms threshold for input detection
+                                }
+                                
+                                if (shouldSubmitInput) {
+                                    inputSubmissionCount++;
+                                    inputSubmitted = true;
+                                    
+                                    try {
+                                        await fetch(`${backendUrl}/submit-input`, {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ sessionId: sessionId, input: input }),
+                                        });
+                                        lastOutputTime = Date.now(); // Reset timer after input submission
+                                        console.log(`Input submitted automatically: "${input}"`);
+                                        
+                                    } catch (inputError) {
+                                        clearInterval(pollIntervalId);
+                                        return reject(new Error(`Failed to submit input: ${inputError.message}`));
+                                    }
+                                }
+                            }
+                            
+                            // Update last output time when we receive new output
+                            if (pollResult.output) {
+                                lastOutputTime = Date.now();
+                            }
+
+                            if (pollResult.status === 'finished' || pollResult.isStillRunning === false) {
+                                clearInterval(pollIntervalId);
+                                resolve(fullOutput);
+                            }
+
+                        } catch (pollError) {
+                            clearInterval(pollIntervalId);
+                            reject(pollError);
+                        }
+                    }, 150);
+
+                } catch (execError) {
+                    reject(execError);
+                }
+            });
+        }
+
+        // --- [NEW] Helper function to execute code with manual input for test cases ---
+        /**
+         * Executes code with manual input during test case execution.
+         * @param {string} language - The language key (e.g., 'python3').
+         * @param {string} code - The source code to execute.
+         * @param {string} suggestedInput - The suggested input from test case.
+         * @param {string} expectedOutput - The expected output for reference.
+         * @returns {Promise<string>} A promise that resolves with the final stdout/stderr.
+         */
+        async function executeCodeWithManualInput(language, code, suggestedInput, expectedOutput) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    // Start execution without input first
+                    const startResponse = await fetch(`${backendUrl}/execute/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ language, code }) 
+                    });
+
+                    const startRaw = await startResponse.text();
+                    if (!startResponse.ok) {
+                        try {
+                            const errObj = startRaw ? JSON.parse(startRaw) : {};
+                            return reject(new Error(errObj.error || `HTTP error! status: ${startResponse.status}`));
+                        } catch(e) {
+                            return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                    (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                        }
+                    }
+
+                    let startResult;
+                    try { startResult = startRaw ? JSON.parse(startRaw) : {}; } catch(e) {
+                        return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                    }
+                    
+                    if (!startResult.sessionId) {
+                        return resolve(startResult.output || startResult.error || "");
+                    }
+                    
+                    const sessionId = startResult.sessionId;
+                    let fullOutput = "";
+                    let pollCount = 0;
+                    const maxPolls = 800; // ~2 minutes timeout
+                    let lastOutputTime = Date.now();
+                    let isWaitingForInput = false;
+
+                    // Show suggested input to user
+                    appendToConsole(`\n📝 Suggested Input: ${suggestedInput}\n`, 'text-blue-400');
+                    appendToConsole(`🎯 Expected Output: ${expectedOutput}\n`, 'text-green-400');
+                    appendToConsole(`\n⏳ Waiting for your input...\n`, 'text-yellow-400');
+
+                    const pollIntervalId = setInterval(async () => {
+                        if (pollCount++ > maxPolls) {
+                            clearInterval(pollIntervalId);
+                            return reject(new Error("Execution timed out after 2 minutes."));
+                        }
+
+                        try {
+                            const pollResponse = await fetch(`${backendUrl}/poll/${sessionId}/?t=${new Date().getTime()}`);
+                            if (!pollResponse.ok) {
+                                clearInterval(pollIntervalId);
+                                return resolve(fullOutput); 
+                            }
+
+                            const pollRaw = await pollResponse.text();
+                            let pollResult;
+                            try { pollResult = pollRaw ? JSON.parse(pollRaw) : {}; } catch(e) {
+                                clearInterval(pollIntervalId);
+                                return reject(new Error(`Unexpected response from server while polling (${pollResponse.status}).` +
+                                                        (pollRaw && pollRaw.startsWith('<') ? ' Received HTML error page.' : ` ${pollRaw}`)));
+                            }
+                            
+                            if (pollResult.output) {
+                                fullOutput += pollResult.output;
+                                lastOutputTime = Date.now();
+                            }
+                            if (pollResult.error) {
+                                fullOutput += pollResult.error;
+                                lastOutputTime = Date.now();
+                            }
+
+                            // Check if we need to show input box for manual input
+                            if (pollResult.isStillRunning && !isWaitingForInput) {
+                                let shouldShowInput = false;
+                                
+                                if (language === 'javascript' || language === 'typescript') {
+                                    const promptRegex = /(\?\s*|:\s*|>\s*)$/m;
+                                    shouldShowInput = promptRegex.test(fullOutput);
+                                } else {
+                                    // For other languages, check if enough time has passed since last output
+                                    const timeSince = Date.now() - lastOutputTime;
+                                    shouldShowInput = timeSince > 400; // 400ms threshold
+                                }
+                                
+                                if (shouldShowInput) {
+                                    isWaitingForInput = true;
+                                    showInteractiveInput();
+                                    appendToConsole(`\n💡 Program is waiting for input. Use the input box below to provide your input.\n`, 'text-cyan-400');
+                                }
+                            }
+                            
+                            if (pollResult.status === 'finished' || pollResult.isStillRunning === false) {
+                                clearInterval(pollIntervalId);
+                                hideInteractiveInput();
+                                resolve(fullOutput);
+                            }
+
+                        } catch (pollError) {
+                            clearInterval(pollIntervalId);
+                            hideInteractiveInput();
+                            reject(pollError);
+                        }
+                    }, 150);
+
+                    // Set up input handler for manual input
+                    const handleManualInput = async (input) => {
+                        if (!sessionId) return;
+                        
+                        hideInteractiveInput();
+                        appendToConsole(`${input}\n`, 'text-gray-500'); // Echo the input
+                        
+                        try {
+                            await fetch(`${backendUrl}/submit-input`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ sessionId: sessionId, input: input }),
+                            });
+                            isWaitingForInput = false;
+                            lastOutputTime = Date.now();
+                        } catch (inputError) {
+                            clearInterval(pollIntervalId);
+                            hideInteractiveInput();
+                            reject(new Error(`Failed to submit input: ${inputError.message}`));
+                        }
+                    };
+
+                    // Override the existing input handler temporarily
+                    const originalInputHandler = interactiveInput.onkeydown;
+                    interactiveInput.onkeydown = (e) => {
+                        if (e.key === 'Enter' && interactiveInput.value) {
+                            e.preventDefault();
+                            handleManualInput(interactiveInput.value);
+                        }
+                    };
+
+                    // Clean up when done
+                    const originalPollIntervalId = pollIntervalId;
+                    const cleanup = () => {
+                        clearInterval(originalPollIntervalId);
+                        hideInteractiveInput();
+                        interactiveInput.onkeydown = originalInputHandler;
+                    };
+
+                    // Set timeout to clean up
+                    setTimeout(() => {
+                        if (pollIntervalId === originalPollIntervalId) {
+                            cleanup();
+                        }
+                    }, 120000); // 2 minutes timeout
+
+                } catch (execError) {
+                    hideInteractiveInput();
+                    reject(execError);
+                }
+            });
+        }
+
+        // --- [NEW] Helper function to execute code and wait for completion ---
+        /**
+         * Executes code with given input and polls the backend until execution is finished.
+         * @param {string} language - The language key (e.g., 'python3').
+         * @param {string} code - The source code to execute.
+         * @param {string} input - The standard input to provide to the code.
+         * @returns {Promise<string>} A promise that resolves with the final stdout/stderr.
+         */
+        async function executeCodeWithInput(language, code, input) {
+            return new Promise(async (resolve, reject) => {
+                try {
+                    // Start execution without input first (to handle stdin programs)
+                    const startResponse = await fetch(`${backendUrl}/execute/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ language, code }) 
+                    });
+
+                    const startRaw = await startResponse.text();
+                    if (!startResponse.ok) {
+                        try {
+                            const errObj = startRaw ? JSON.parse(startRaw) : {};
+                            return reject(new Error(errObj.error || `HTTP error! status: ${startResponse.status}`));
+                        } catch(e) {
+                            return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                    (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                        }
+                    }
+
+                    let startResult;
+                    try { startResult = startRaw ? JSON.parse(startRaw) : {}; } catch(e) {
+                        return reject(new Error(`Unexpected response from server (${startResponse.status}).` +
+                                                (startRaw && startRaw.startsWith('<') ? ' Received HTML error page.' : ` ${startRaw}`)));
+                    }
+                    
+                    if (!startResult.sessionId) {
+                        return resolve(startResult.output || startResult.error || "");
+                    }
+                    
+                    const sessionId = startResult.sessionId;
+                    let fullOutput = "";
+                    let pollCount = 0;
+                    const maxPolls = 800; // ~2 minutes timeout
+                    let inputSubmitted = false;
+                    let inputSubmissionCount = 0;
+                    let lastOutputTime = Date.now();
+
+                    const pollIntervalId = setInterval(async () => {
+                        if (pollCount++ > maxPolls) {
+                            clearInterval(pollIntervalId);
+                            return reject(new Error("Execution timed out after 2 minutes."));
+                        }
+
+                        try {
+                            const pollResponse = await fetch(`${backendUrl}/poll/${sessionId}/?t=${new Date().getTime()}`);
+                            if (!pollResponse.ok) {
+                                clearInterval(pollIntervalId);
+                                return resolve(fullOutput); 
+                            }
+
+                            const pollRaw = await pollResponse.text();
+                            let pollResult;
+                            try { pollResult = pollRaw ? JSON.parse(pollRaw) : {}; } catch(e) {
+                                clearInterval(pollIntervalId);
+                                return reject(new Error(`Unexpected response from server while polling (${pollResponse.status}).` +
+                                                        (pollRaw && pollRaw.startsWith('<') ? ' Received HTML error page.' : ` ${pollRaw}`)));
+                            }
+                            
+                            if (pollResult.output) fullOutput += pollResult.output;
+                            if (pollResult.error) fullOutput += pollResult.error;
+
+                            // Check if we need to submit input for stdin programs
+                            if (input && pollResult.isStillRunning) {
+                                // Detect if program is waiting for input
+                                let shouldSubmitInput = false;
+                                
+                                if (language === 'javascript' || language === 'typescript') {
+                                    const promptRegex = /(\?\s*|:\s*|>\s*)$/m;
+                                    shouldSubmitInput = promptRegex.test(fullOutput);
+                                } else {
+                                    // For other languages, check if enough time has passed since last output
+                                    const timeSince = Date.now() - lastOutputTime;
+                                    shouldSubmitInput = timeSince > 400; // 400ms threshold
+                                }
+                                
+                                if (shouldSubmitInput && inputSubmissionCount < 10) { // Limit to 10 inputs to prevent infinite loops
+                                    inputSubmissionCount++;
+                                    
+                                    // Handle the input submission
+                                    try {
+                                        await fetch(`${backendUrl}/submit-input`, {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ sessionId: sessionId, input: input }),
+                                        });
+                                        lastOutputTime = Date.now(); // Reset timer after input submission
+                                        
+                                    } catch (inputError) {
+                                        clearInterval(pollIntervalId);
+                                        return reject(new Error(`Failed to submit input: ${inputError.message}`));
+                                    }
+                                }
+                            }
+                            
+                            // Update last output time when we receive new output
+                            if (pollResult.output) {
+                                lastOutputTime = Date.now();
+                            }
+
+                            if (pollResult.status === 'finished' || pollResult.isStillRunning === false) {
+                                clearInterval(pollIntervalId);
+                                resolve(fullOutput);
+                            }
+
+                        } catch (pollError) {
+                            clearInterval(pollIntervalId);
+                            reject(pollError);
+                        }
+                    }, 150);
+
+                } catch (execError) {
+                    reject(execError);
+                }
+            });
+        }
+
+        // --- EVENT LISTENERS & INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if assessment was already completed
+            if (!checkAssessmentCompletion()) {
+                return; // Exit if assessment was completed
+            }
+            
+            // Load assessment data first to get allowed languages
+            loadAssessmentFromDjango();
+            
+            // Then populate language dropdown with filtered languages
+            populateLanguageDropdown();
+            adjustSelectWidth(languageSelect); // Set initial width for placeholder
+            handleLanguageChange();
+
+            codeEditor.addEventListener('input', updateLineNumbers);
+            codeEditor.addEventListener('scroll', () => { 
+                lineNumbersContainer.scrollTop = codeEditor.scrollTop;
+                updateHighlight();
+            });
+            codeEditor.addEventListener('click', updateHighlight);
+            codeEditor.addEventListener('keyup', updateHighlight);
+
+            languageSelect.addEventListener('change', handleLanguageChange);
+            refreshSchemaBtn.addEventListener('click', loadSchema);
+            runCodeBtn.addEventListener('click', startExecution); // This remains unchanged
+            document.getElementById('runAllTestsBtn').addEventListener('click', runAndTestCode); // This is the new functionality
+            
+            document.getElementById('submitCodeBtn').addEventListener('click', async () => {
+                // Show confirmation message before submission
+                const confirmed = await showConfirmModal("Are you sure you want to submit your assessment? You will not be able to return to make changes after submission.");
+                
+                if (!confirmed) {
+                    console.log('User cancelled submission');
+                    return; // User cancelled, don't proceed with submission
+                }
+                
+                console.log('User confirmed submission, proceeding...');
+                
+                // Show submission message
+                showPopup("Submitting your assessment... Please wait.");
+                
+                // Stop recording before submission
+                stopRecording();
+                
+                // Clear session data since assessment is being submitted
+                clearAssessmentSession();
+                
+                // Mark assessment as completed to prevent back navigation
+                sessionStorage.setItem('assessmentCompleted', 'true');
+                
+                // Submit assessment to server (PDF will be generated server-side)
+                console.log('Calling submitAssessmentToServer...');
+                const submitted = await submitAssessmentToServer();
+                console.log('Submission result:', submitted);
+                
+                // Show success message and redirect
+                if (submitted) {
+                    showPopup("Assessment submitted successfully!");
+                    setTimeout(() => {
+                        // Check if assessment was terminated due to violations
+                        if (isAssessmentTerminated()) {
+                            redirectToTerminationPage();
+                        } else {
+                            window.location.href = '/assessment/thank-you/';
+                        }
+                    }, 2000);
+                } else {
+                    showPopup("There was an error submitting your assessment. Please try again.");
+                }
+            });
+            
+            interactiveInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && interactiveInput.value) {
+                    e.preventDefault();
+                    sendInputToBackend(interactiveInput.value);
+                }
+            });
+
+            // Camera functionality works silently in background
+
+            const tabButtons = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(button.dataset.tab)?.classList.add('active');
+                });
+            });
+
+            updateLineNumbers();
+            setTimeout(updateHighlight, 10);
+            
+            // Periodic check to prevent back navigation after completion
+            setInterval(() => {
+                if (sessionStorage.getItem('assessmentCompleted') === 'true') {
+                    showPopup("Assessment completed! You cannot return to this page.");
+                    setTimeout(() => {
+                        window.location.replace('/assessment/thank-you/');
+                    }, 2000);
+                }
+            }, 1000);
+        });
+
+        // --- RESIZER LOGIC ---
+        const mainContent = document.getElementById('main-content');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const editorContainer = document.getElementById('editor-container');
+        const horizontalResizer = document.getElementById('horizontal-resizer');
+
+        let isResizingPanels = false;
+        let isResizingEditor = false;
+
+        document.addEventListener('mousedown', onMouseDown);
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+
+        function onMouseDown(e) {
+            const leftPanelRect = leftPanel.getBoundingClientRect();
+            const resizeBorderSensitivity = 5;
+            if (e.clientX > leftPanelRect.right - resizeBorderSensitivity && e.clientX < leftPanelRect.right + resizeBorderSensitivity) {
+                isResizingPanels = true;
+                e.preventDefault();
+            }
+            
+            if (e.target === horizontalResizer) {
+                isResizingEditor = true;
+                e.preventDefault();
+            }
+            
+            if (isResizingPanels || isResizingEditor) {
+                document.body.style.userSelect = 'none';
+            }
+        }
+
+        function onMouseMove(e) {
+            if (isResizingPanels) {
+                document.body.style.cursor = 'col-resize';
+                const totalWidth = mainContent.offsetWidth;
+                const gap = parseInt(window.getComputedStyle(mainContent).gap);
+                const mouseX = e.clientX - mainContent.getBoundingClientRect().left;
+                let newLeftWidth = (mouseX / (totalWidth - gap)) * 100;
+                
+                if (newLeftWidth < 20) newLeftWidth = 20;
+                if (newLeftWidth > 60) newLeftWidth = 60;
+                
+                leftPanel.style.width = `${newLeftWidth}%`;
+                rightPanel.style.width = `${100 - newLeftWidth}%`;
+            } else if (isResizingEditor) {
+                document.body.style.cursor = 'row-resize';
+                const rightPanelRect = rightPanel.getBoundingClientRect();
+                const mouseY = e.clientY - rightPanelRect.top;
+                let newEditorHeight = mouseY;
+                const minEditorHeight = 100;
+                const minConsoleHeight = 80;
+                const resizerHeight = horizontalResizer.offsetHeight;
+
+                if (newEditorHeight < minEditorHeight) newEditorHeight = minEditorHeight;
+                if (newEditorHeight > rightPanelRect.height - minConsoleHeight - resizerHeight) newEditorHeight = rightPanelRect.height - minConsoleHeight - resizerHeight;
+
+                editorContainer.style.height = `${newEditorHeight}px`;
+            } else {
+                const leftPanelRect = leftPanel.getBoundingClientRect();
+                const resizeBorderSensitivity = 5;
+                const onPanelBorder = e.clientX > leftPanelRect.right - resizeBorderSensitivity && e.clientX < leftPanelRect.right + resizeBorderSensitivity;
+                
+                if (onPanelBorder) {
+                    document.body.style.cursor = 'col-resize';
+                } else if (e.target !== horizontalResizer) {
+                    document.body.style.cursor = 'default';
+                }
+            }
+        }
+
+        function onMouseUp() {
+            isResizingPanels = false;
+            isResizingEditor = false;
+            document.body.style.userSelect = '';
+            document.body.style.cursor = 'default';
+        }
+    </script>
+</body>
+</html>

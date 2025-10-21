@@ -1,0 +1,808 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="api-base" content="{{ request.scheme }}://{{ request.get_host }}">
+  <title>Feature 1 - Add Question Details</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f9fafc; font-size: 14px; padding-top: 100px; }
+
+/* Simple utility class replacements for previously used Tailwind classes */
+.bg-blue-800 { background-color: #1d2686; }
+.bg-blue-900 { background-color: #16206b; }
+.bg-green-500 { background-color: #22c55e; }
+.bg-green-600 { background-color: #16a34a; }
+.hover\:bg-green-600:hover { background-color: #16a34a; }
+.hover\:bg-green-700:hover { background-color: #15803d; }
+.text-white { color: #fff; }
+.text-gray-500 { color: #6b7280; }
+.text-gray-600 { color: #4b5563; }
+.text-gray-700 { color: #374151; }
+.rounded { border-radius: 4px; }
+.rounded-md { border-radius: 6px; }
+.px-4 { padding-left: 16px; padding-right: 16px; }
+.py-2 { padding-top: 8px; padding-bottom: 8px; }
+.hover\:bg-blue-900:hover { background-color: #16206b; }
+
+/* Header */
+.top-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 10; background-color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.brand-title { background-color: #1d2686; color: #fff; font-size: 20px; padding: 10px 20px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.brand-title-text { color: #fff; font-size: 20px; font-weight: bold; text-decoration: none; }
+.header { display: flex; justify-content: space-between; align-items: center; padding: 4px 20px; border-bottom: 1px solid #eee; }
+.breadcrumb { display: flex; align-items: center; gap: 0; font-size: 12px; color: #999; }
+.breadcrumb-link { padding: 5px 0; cursor: pointer; color: #1d2686; font-size: 12px; transition: 0.2s ease; }
+.breadcrumb-heading { text-decoration: none; padding: 5px 0; cursor: pointer; color: #999; font-size: 12px; transition: 0.2s ease; }
+
+.button-row { display: flex; justify-content: space-between; padding: 10px 20px; align-items: center; background: #fff; border-bottom: 1px solid #ddd; width: 100%; }
+.steps-row { display: flex; justify-content: space-between; flex-grow: 1; margin: 0; padding: 0 10px; }
+.step-tab { padding: 8px 14px; border-radius: 20px; background: #eee; cursor: pointer; font-size: 12px; white-space: nowrap; transition: all 0.2s ease; }
+.step-tab:hover { background: #ddd; }
+.step-tab.active { background: #1d2686; color: white; font-weight: bold; }
+.step-tab.active:hover { background: #16206b; }
+
+/* Sections */
+.section { background: #fff; padding: 20px; margin: 20px 0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.section label { display: block; margin-bottom: 8px; font-weight: 600; }
+.section input[type="text"], .section textarea, .section select { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px; }
+.checkbox-group { margin-bottom: 10px; display: flex; align-items: center; }
+.checkbox-group input[type="checkbox"] { margin-right: 8px; width: auto; }
+.required-star { color: red; margin-left: 2px; }
+
+/* Toolbar */
+.toolbar { display: none; flex-wrap: wrap; gap: 10px; padding: 10px 20px; background: #fff; border-bottom: 1px solid #ddd; }
+.toolbar.active { display: flex; }
+.toolbar button { background: #f0f0f0; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+.toolbar button:hover { background: #ddd; }
+
+/* Add Topics */
+.add-topics { background-color: #2196F3; color: white; padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px; }
+.topic-tag { display: inline-block; background-color: #e0e0e0; padding: 5px 10px; border-radius: 15px; margin: 5px; font-size: 13px; }
+.topic-tag .remove-tag { margin-left: 8px; cursor: pointer; color: #888; }
+.add-topics-section-content { background: white; padding: 20px; margin: 20px 0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.add-topics-section-content .form-row { display: flex; flex-wrap:wrap; gap: 20px; align-items: flex-start; margin-bottom: 20px; }
+.add-topics-section-content .form-group { display: flex; flex-direction: column; flex: 1; min-width: 200px; margin-bottom: 0; padding: 0; }
+.add-topics-section-content select { width: 100%; min-width: 150px; padding: 8px; background-color: white; border: 1px solid #ccc; color: #333; }
+
+/* Message/Confirm modal */
+.custom-message-overlay { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(0,0,0,0.18); z-index: 9998; }
+.custom-message-box { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; color: #222; border-radius: 12px; padding: 32px 32px 24px 32px; z-index: 9999; min-width: 320px; max-width: 90vw; font-size: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.18); text-align: center; border: none; }
+
+/* Profile Menu Styles */
+.profile-menu-container { position: relative; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #fff; font-weight: bold; }
+.profile-avatar { width: 28px; height: 28px; border-radius: 50%; background-color: #e0e0e0; color: #1d2686; display: flex; justify-content: center; align-items: center; font-size: 12px; text-transform: uppercase; }
+.profile-dropdown { position: absolute; top: 100%; right: 0; background-color: #fff; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); border-radius: 8px; overflow: hidden; min-width: 200px; display: none; z-index: 100; margin-top: 8px; font-family: 'Inter', sans-serif; }
+.profile-dropdown.show { display: block; }
+.profile-dropdown-header { padding: 8px 12px; background-color: #f0f2f5; border-bottom: 1px solid #eee; font-weight: 600; color: #333; }
+.profile-dropdown-header span { font-size: 14px; }
+.profile-dropdown-header small { color: #666; font-weight: 400; font-size: 11px; }
+.profile-dropdown-item { padding: 8px 12px; display: flex; align-items: center; gap: 8px; text-decoration: none; color: #333; font-weight: 500; font-size: 12px; transition: background-color 0.2s; }
+.profile-dropdown-item:hover { background-color: #f5f5f5; }
+.profile-dropdown-item i { color: #1d2686; }
+
+/* Modals */
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 999; }
+.modal-content { background: white; padding: 20px; border-radius: 8px; width: 700px; max-width: 90%; box-shadow: 0 2px 8px rgba(0,0,0,0.3); position: relative; }
+.modal-close { position: absolute; top: 10px; right: 15px; font-size: 18px; cursor: pointer; }
+
+/* Layout helpers */
+.form-row { display: flex; gap: 20px; flex-wrap: wrap; }
+.form-group { flex: 1; min-width: 200px; padding: 5px; margin-bottom: 10px; }
+.vertical-form-groups .form-group { flex: none; width: 100%; margin-bottom: 15px; box-sizing: border-box; }
+
+/* Buttons in header */
+.cancel-btn { background: gray; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+#saveAndProceedBtn { border: none; cursor: pointer; }
+
+.description-editor {
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    min-height: 250px;
+    padding: 15px;
+    background: white;
+    outline: none;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+}
+
+.description-editor[data-placeholder-visible="true"]::before {
+    content: "Enter question description here...";
+    color: #999;
+    pointer-events: none;
+    display: block;
+    font-size: 14px;
+    line-height: 1.6;
+}
+  </style>
+</head>
+<body>
+  <!-- Header and breadcrumb -->
+  <div class="top-header">
+    <div class="brand-title">
+      <a href="/home/" class="brand-title-text" style="text-decoration: none;">FDI</a>
+      <div class="profile-menu-container" id="profileMenuContainer">
+        <div class="profile-avatar">
+          {% if employer %}
+            {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+          {% else %}
+            G
+          {% endif %}
+        </div>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-dropdown-header">
+            {% if employer %}
+              <span>{{ employer.first_name }}</span><br>
+              <small>{{ employer.email }}</small><br>
+              <small>{{ employer.organization_name }}</small>
+            {% else %}
+              <span>Guest</span><br>
+              <small>Not Logged In</small>
+            {% endif %}
+          </div>
+          <a href="/company-profile/" class="profile-dropdown-item">
+            <i class="fas fa-building"></i> Company Profile
+          </a>
+          <a href="/team-members/" class="profile-dropdown-item">
+            <i class="fas fa-users"></i> Team Members
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-envelope"></i> Email Templates
+          </a>
+          <a href="/question-library/" class="profile-dropdown-item">
+            <i class="fas fa-question-circle"></i> Connect Question Library
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-chart-bar"></i> Plan Usage
+          </a>
+          <a href="/setting/" class="profile-dropdown-item">
+            <i class="fas fa-cog"></i> Setting Options
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-user-circle"></i> My Account
+          </a>
+          <a href="/logout/" class="profile-dropdown-item">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="header">
+      <div class="breadcrumb">
+        <span class="breadcrumb-link" onclick="history.back()">Back</span>
+        <span style="display:inline-block; width:8px;"></span>
+        <a href="/assessment-summary/" class="breadcrumb-heading">SUMMARY</a>
+        <span style="margin: 0 4px; color: #ccc;">&gt;</span>
+        <span style="font-weight: bold; color: #1d2686;">QUESTION</span>
+        <span style="margin: 0 4px; color: #ccc;">&gt;</span>
+        <a href="/invite-options/" class="breadcrumb-heading">INVITE OPTIONS</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Button row (Feature 1 scope only) -->
+  <div class="button-row">
+    <div style="margin-bottom: 0px; margin-right: 20px; display: flex; align-items: center;">
+      <label style="display: inline-block; margin-bottom: 0; margin-right: 5px;">Question Type:</label>
+      <span style="font-weight: bold; color: #1d2686;">Coding</span>
+    </div>
+    <div class="steps-row">
+      <div class="step-tab active" data-target="add-question-details"><i class="fas fa-file-alt"></i> 1. ADD QUESTION DETAILS</div>
+      <div class="step-tab" data-target="add-test-cases"><i class="fas fa-vials"></i> 2. ADD TEST CASES</div>
+      <div class="step-tab" data-target="select-language"><i class="fas fa-code"></i> 3. SELECT LANGUAGE</div>
+    </div>
+    <div>
+      <button class="cancel-btn" onclick="handleCancelClick()">Cancel</button>
+      <button id="saveAndProceedBtn" class="bg-blue-800 text-white px-4 py-2 rounded-md hover:bg-blue-900">Save & Proceed</button>
+    </div>
+  </div>
+
+  <!-- Toolbar for rich text editor -->
+  <div class="toolbar" id="richTextToolbar">
+    <button onclick="document.getElementById('textColorPicker').click()" title="Text Color">A</button>
+    <input type="color" id="textColorPicker" style="display: none;" onchange="execCmd('foreColor', this.value)">
+    <button onclick="execCmd('bold')" title="Bold"><b>B</b></button>
+    <button onclick="execCmd('italic')" title="Italic"><i>I</i></button>
+    <button onclick="execCmd('underline')" title="Underline"><u>U</u></button>
+    <button onclick="execCmd('justifyLeft')" title="Left">L</button>
+    <button onclick="execCmd('justifyCenter')" title="Center">C</button>
+    <button onclick="execCmd('justifyRight')" title="Right">R</button>
+    <button onclick="execCmd('insertHorizontalRule')" title="HR">—</button>
+    <button onclick="document.getElementById('imageFileInput').click()" title="Insert Image">Img</button>
+    <input type="file" id="imageFileInput" onchange="insertImageFromFile(event)" style="display: none;" accept="image/*">
+    <button onclick="openInsertVideoModal()" title="Insert Video">Video</button>
+    <button onclick="openRecordVideoModal()" title="Record Video">Record</button>
+    <button onclick="insertCodeBlock()" title="Insert Code">Code</button>
+    <button onclick="insertTable()" title="Insert Table">Tbl</button>
+    <button onclick="clearEditor()" title="Clear">Clear</button>
+  </div>
+
+  <div class="section">
+    <div class="form-group">
+      <label for="questionTitle">Q: Title<span class="required-star">*</span></label>
+      <input type="text" id="questionTitle" placeholder="Enter Question Title">
+    </div>
+   <label for="description-editor">Description <span class="required-star">*</span></label>
+    <div id="description-editor" contenteditable="true" class="description-editor"></div>
+  </div>
+
+  <div class="section">
+    <div class="checkbox-group"><input type="checkbox" id="interview"><label for="interview">Make This Question Available In Interview Area</label></div>
+    <div class="checkbox-group"><input type="checkbox" id="watermark" checked><label for="watermark">Enable Watermark</label></div>
+    <div class="checkbox-group"><input type="checkbox" id="fullscreen"><label for="fullscreen">Deliver Question In Full Screen</label></div>
+
+    <button class="add-topics" onclick="activateAddTopics()">+ ADD TOPICS</button>
+    <span id="topicsSelectedCount">0 Topics Selected</span>
+    <div id="selectedTopicsDisplay" style="margin-top: 10px;"></div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Difficulty<span class="required-star">*</span></label>
+        <select id="difficultySelect">
+          <option value="">Select Difficulty Level</option>
+          <option value="Basic">Basic</option>
+          <option value="Novice">Novice</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+          <option value="Expert">Expert</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Depth Of Knowledge<span class="required-star">*</span></label>
+        <select id="dokSelect">
+          <option value="">Select DOK</option>
+          <option value="Recall & Reproduction">Recall & Reproduction</option>
+          <option value="Skill & Concept">Skill & Concept</option>
+          <option value="Strategic Thinking">Strategic Thinking</option>
+          <option value="Extended Thinking">Extended Thinking</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Points<span class="required-star">*</span></label>
+        <input type="text" id="pointsInput" value="1" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Time To Answer<span class="required-star">*</span></label>
+        <input type="text" id="timeToAnswerInput" placeholder="HH:MM:SS" oninput="this.value = formatTimeInput(this.value)" maxlength="8">
+      </div>
+    </div>
+
+    <div class="vertical-form-groups" id="draggable-form-groups">
+      <div class="form-group">
+        <label>Domain<span class="required-star">*</span></label>
+        <label>
+          <input type="radio" name="domain" value="Tech" checked> Tech
+          <input type="radio" name="domain" value="Non-Tech" disabled> Non-Tech
+        </label>
+      </div>
+      <div class="form-group">
+        <label>Tags</label>
+        <input type="text" id="tagsInput" placeholder="Tags for this question">
+      </div>
+      <div class="form-group">
+        <label>Hint</label>
+        <textarea id="hintTextarea" placeholder="Enter hint text..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Instructions</label>
+        <textarea id="instructionsTextarea" placeholder="Type something..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Topics Page (inline modal-like section) -->
+  <div class="modal" id="addTopicsModal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeAddTopics()">&times;</span>
+      <h3 style="margin-bottom: 1em;">SELECT TOPICS FOR THIS QUESTION</h3>
+      <div class="add-topics-section-content">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="assessmentAreaSelectPage">Assessment Areas</label>
+            <select id="assessmentAreaSelectPage">
+              <option value="">Select</option>
+              <option value="Programming">Programming</option>
+              <option value="SQL">SQL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="skillsSelectPage">Skills</label>
+            <select id="skillsSelectPage">
+              <option value="">Select an Assessment Area First</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-start; margin-top:20px;">
+          <button class="bg-green-500 text-white px-4 py-2 rounded" id="addSelectedTopicBtn">ADD SELECTED</button>
+          <button class="bg-blue-800 text-white px-4 py-2 rounded" onclick="closeAddTopics()">DONE</button>
+        </div>
+        <div id="selectedTopicsDisplayPage" style="margin-top: 10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insert Video Modal -->
+  <div class="modal" id="insertVideoModal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeInsertVideoModal()">&times;</span>
+      <h3>Insert Video from URL</h3>
+      <div class="form-group">
+        <label for="videoUrlInput">Video URL (YouTube or MP4)</label>
+        <input type="text" id="videoUrlInput" placeholder="e.g., https://www.youtube.com/watch?v=..." />
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="bg-green-600 text-white px-4 py-2 rounded" onclick="insertVideoFromUrl()">INSERT VIDEO</button>
+        <button class="cancel-btn" onclick="closeInsertVideoModal()">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Record Video Modal -->
+  <div class="modal" id="recordVideoModal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeRecordVideoModal()">&times;</span>
+      <h3>RECORD VIDEO</h3>
+      <div>
+        <video id="videoPreview" autoplay muted style="width:100%; height:auto; border-radius:6px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);"></video>
+        <div style="display:flex; justify-content:center; gap:10px; margin-top: 12px;">
+          <button id="startRecordingBtn" class="bg-green-600 text-white px-4 py-2 rounded" onclick="startRecording()">START</button>
+          <button id="stopRecordingBtn" class="bg-blue-800 text-white px-4 py-2 rounded" onclick="stopRecording()" disabled>STOP</button>
+          <button id="playRecordedBtn" class="bg-blue-800 text-white px-4 py-2 rounded" onclick="playRecordedVideo()" disabled>PLAY</button>
+          <button id="insertRecordedBtn" class="bg-green-600 text-white px-4 py-2 rounded" onclick="insertRecordedVideo()" disabled>INSERT</button>
+        </div>
+        <div id="recordVideoMessage" style="margin-top: 8px; text-align:center;" class="text-gray-600"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+let selectedTopics = [];
+let mediaStream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let recordedVideoBlob = null;
+
+const skillsData = {
+  'Programming': [
+    { value: 'Select language', text: 'Select language' },
+    { value: 'C', text: 'C' },
+    { value: 'C++', text: 'C++' },
+    { value: 'Java 11', text: 'Java' },
+    { value: 'PHP', text: 'PHP' },
+    { value: 'Python 3', text: 'Python' },
+    { value: 'TypeScript', text: 'TypeScript' },
+    { value: 'React JS', text: 'React JS' },
+    { value: 'JavaScript', text: 'JavaScript' }
+  ],
+  'SQL': [ { value: 'Select language', text: 'Select language' },
+  { value: 'SQL', text: 'SQL' } ]
+};
+
+function showMessageBox(message) {
+  document.querySelectorAll('.custom-message-box').forEach(b => b.remove());
+  document.querySelectorAll('.custom-message-overlay').forEach(o => o.remove());
+  const overlay = document.createElement('div');
+  overlay.className = 'custom-message-overlay';
+  const box = document.createElement('div');
+  box.className = 'custom-message-box';
+  const msgDiv = document.createElement('div');
+  msgDiv.style.marginBottom = '18px';
+  msgDiv.innerHTML = message;
+  const ok = document.createElement('button');
+  ok.textContent = 'OK';
+  ok.style.padding = '8px 28px';
+  ok.style.background = '#1d2686';
+  ok.style.color = '#fff';
+  ok.style.border = 'none';
+  ok.style.borderRadius = '6px';
+  ok.onclick = () => { box.remove(); overlay.remove(); };
+  box.appendChild(msgDiv); box.appendChild(ok);
+  document.body.appendChild(overlay); document.body.appendChild(box);
+}
+
+function execCmd(command, value = null) { document.execCommand(command, false, value); }
+
+function insertImageFromFile(event) {
+  const file = event.target.files[0];
+  if (file && file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = function(e) { execCmd('insertImage', e.target.result); };
+    reader.readAsDataURL(file);
+  }
+  event.target.value = '';
+}
+
+function insertCodeBlock() {
+  const messageBox = document.createElement('div');
+  messageBox.className = 'custom-message-box';
+  messageBox.style.zIndex = 10000;
+  messageBox.innerHTML = '<p>Enter code block content:</p>' +
+    '<textarea id="codeContent" rows="5" cols="40" style="width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #ccc; border-radius: 5px;"></textarea>' +
+    '<div style="margin-top: 12px; display:flex; gap:10px; justify-content:center;">' +
+    '<button id="confirmCodeBtn" class="bg-blue-800 text-white px-4 py-2 rounded">Insert</button>' +
+    '<button id="cancelCodeBtn" class="cancel-btn">Cancel</button></div>';
+  const overlay = document.createElement('div'); overlay.className = 'custom-message-overlay';
+  document.body.appendChild(overlay); document.body.appendChild(messageBox);
+  document.getElementById('confirmCodeBtn').onclick = () => {
+    const code = document.getElementById('codeContent').value;
+    if (code) {
+      const pre = document.createElement('pre');
+      pre.style.backgroundColor = '#f5f5f5'; pre.style.padding = '10px'; pre.style.borderRadius = '5px';
+      pre.textContent = code;
+      document.getElementById('description-editor').focus();
+      document.execCommand('insertHTML', false, pre.outerHTML);
+    }
+    messageBox.remove(); overlay.remove();
+  };
+  document.getElementById('cancelCodeBtn').onclick = () => { messageBox.remove(); overlay.remove(); };
+}
+
+function insertTable() {
+  const rows = 3, cols = 3; // simple default
+  let tableHtml = '<table border="1" style="width:100%; border-collapse: collapse;">';
+  for (let i = 0; i < rows; i++) { tableHtml += '<tr>'; for (let j = 0; j < cols; j++) { tableHtml += '<td>&nbsp;</td>'; } tableHtml += '</tr>'; }
+  tableHtml += '</table>';
+  document.getElementById('description-editor').focus();
+  document.execCommand('insertHTML', false, tableHtml);
+}
+
+function clearEditor() {
+  const overlay = document.createElement('div'); overlay.className = 'custom-message-overlay';
+  const box = document.createElement('div'); box.className = 'custom-message-box';
+  box.innerHTML = '<p>Clear all content?</p>';
+  const row = document.createElement('div'); row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.marginTop = '12px';
+  const ok = document.createElement('button'); ok.className = 'bg-green-600 text-white px-4 py-2 rounded'; ok.textContent = 'Yes, Clear';
+  const cancel = document.createElement('button'); cancel.className = 'cancel-btn'; cancel.textContent = 'Cancel';
+  ok.onclick = () => { document.getElementById('description-editor').innerHTML = ''; box.remove(); overlay.remove(); };
+  cancel.onclick = () => { box.remove(); overlay.remove(); };
+  row.appendChild(ok); row.appendChild(cancel); box.appendChild(row);
+  document.body.appendChild(overlay); document.body.appendChild(box);
+}
+
+function openInsertVideoModal() { document.getElementById('insertVideoModal').style.display = 'flex'; document.getElementById('videoUrlInput').value = ''; }
+function closeInsertVideoModal() { document.getElementById('insertVideoModal').style.display = 'none'; }
+function insertVideoFromUrl() {
+  const videoUrl = document.getElementById('videoUrlInput').value.trim();
+  if (!videoUrl) { showMessageBox('Please enter a video URL.'); return; }
+  let videoHtml = '';
+  const youtubeMatch = videoUrl.match(/(?:https?:\/\/)?(?:www\.)?(?:m\.)?(?:youtube\.com|youtu\.be)\/(?:watch\?v=|embed\/|v\/|)([\w-]{11})(?:\S+)?/);
+  if (youtubeMatch && youtubeMatch[1]) {
+    const videoId = youtubeMatch[1];
+    videoHtml = '<iframe width="560" height="315" src="https://www.youtube.com/embed/' + videoId + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-in-picture" allowfullscreen style="max-width: 100%; height: auto; border-radius: 8px; margin: 10px 0;"></iframe>';
+  } else if (videoUrl.match(/\.(mp4|webm|ogg)$/i)) {
+    videoHtml = '<video controls src="' + videoUrl + '" style="max-width: 100%; height: auto; border-radius: 8px; margin: 10px 0;"></video>';
+  } else { showMessageBox('Invalid Video URL. Enter a valid YouTube or MP4/WebM/Ogg link.'); return; }
+  document.getElementById('description-editor').focus(); document.execCommand('insertHTML', false, videoHtml); closeInsertVideoModal();
+}
+
+async function openRecordVideoModal() {
+  document.getElementById('recordVideoModal').style.display = 'flex';
+  document.getElementById('recordVideoMessage').textContent = 'Please Allow Camera And Microphone Access.';
+  recordedChunks = []; recordedVideoBlob = null; document.getElementById('videoPreview').srcObject = null; document.getElementById('videoPreview').src = '';
+  document.getElementById('stopRecordingBtn').disabled = true; document.getElementById('playRecordedBtn').disabled = true; document.getElementById('insertRecordedBtn').disabled = true; document.getElementById('startRecordingBtn').disabled = false;
+  try {
+    mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    document.getElementById('videoPreview').srcObject = mediaStream;
+    document.getElementById('recordVideoMessage').textContent = 'Ready To Record. Click "Start".';
+  } catch (err) { console.error(err); showMessageBox('Could Not Access Camera/Microphone. ' + err.message); closeRecordVideoModal(); }
+}
+function closeRecordVideoModal() { if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; } if (mediaRecorder && mediaRecorder.state !== 'inactive') { mediaRecorder.stop(); } recordedChunks = []; recordedVideoBlob = null; document.getElementById('videoPreview').srcObject = null; document.getElementById('videoPreview').src = ''; document.getElementById('recordVideoModal').style.display = 'none'; }
+function startRecording() {
+  if (!mediaStream) { showMessageBox('Camera/Microphone Not Available.'); return; }
+  if (mediaRecorder && mediaRecorder.state === 'recording') { showMessageBox('Recording Is Already In Progress.'); return; }
+  recordedChunks = []; recordedVideoBlob = null; document.getElementById('videoPreview').src = '';
+  try { mediaRecorder = new MediaRecorder(mediaStream, { mimeType: 'video/webm' });
+    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => { recordedVideoBlob = new Blob(recordedChunks, { type: 'video/webm' }); const url = URL.createObjectURL(recordedVideoBlob); const v = document.getElementById('videoPreview'); v.srcObject = null; v.src = url; document.getElementById('playRecordedBtn').disabled = false; document.getElementById('insertRecordedBtn').disabled = false; document.getElementById('recordVideoMessage').textContent = 'Recording Finished. Insert.'; };
+    mediaRecorder.start(); document.getElementById('recordVideoMessage').textContent = 'Recording...'; document.getElementById('startRecordingBtn').disabled = true; document.getElementById('stopRecordingBtn').disabled = false; document.getElementById('playRecordedBtn').disabled = true; document.getElementById('insertRecordedBtn').disabled = true;
+  } catch (e) { console.error(e); showMessageBox('Failed To Start Recording. ' + e.message); document.getElementById('startRecordingBtn').disabled = false; document.getElementById('stopRecordingBtn').disabled = true; }
+}
+function stopRecording() { if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); document.getElementById('stopRecordingBtn').disabled = true; document.getElementById('startRecordingBtn').disabled = false; } else { showMessageBox('No Active Recording To Stop.'); } }
+function playRecordedVideo() { if (recordedVideoBlob) { const url = URL.createObjectURL(recordedVideoBlob); const v = document.getElementById('videoPreview'); v.srcObject = null; v.src = url; v.load(); v.play(); } else { showMessageBox('No Video Recorded Yet.'); } }
+function insertRecordedVideo() { if (recordedVideoBlob) { const url = URL.createObjectURL(recordedVideoBlob); const html = '<video controls src="' + url + '" style="max-width: 100%; height: auto; border-radius: 8px; margin: 10px 0;"></video>'; document.getElementById('description-editor').focus(); document.execCommand('insertHTML', false, html); closeRecordVideoModal(); } else { showMessageBox('No Video Recorded To Insert.'); } }
+
+function formatTimeInput(value) {
+  let cleaned = value.replace(/\D/g, ''); if (cleaned.length > 6) { cleaned = cleaned.substring(0, 6); }
+  let hh = '', mm = '', ss = '';
+  if (cleaned.length > 0) { hh = cleaned.substring(0, 2); if (parseInt(hh) > 23) hh = '23'; }
+  if (cleaned.length > 2) { mm = cleaned.substring(2, 4); if (parseInt(mm) > 59) mm = '59'; }
+  if (cleaned.length > 4) { ss = cleaned.substring(4, 6); if (parseInt(ss) > 59) ss = '59'; }
+  cleaned = hh + mm + ss; const parts = []; if (cleaned.length > 4) { parts.push(cleaned.substring(0,2)); parts.push(cleaned.substring(2,4)); parts.push(cleaned.substring(4)); } else if (cleaned.length > 2) { parts.push(cleaned.substring(0,2)); parts.push(cleaned.substring(2)); } else if (cleaned.length > 0) { parts.push(cleaned); } return parts.join(':');
+}
+
+function activateAddTopics() { document.getElementById('addTopicsModal').style.display = 'flex'; }
+function closeAddTopics() { document.getElementById('addTopicsModal').style.display = 'none'; }
+function addSelectedTopicFromPage() {
+  const assessmentArea = document.getElementById('assessmentAreaSelectPage').value;
+  const skill = document.getElementById('skillsSelectPage').value;
+  if (assessmentArea && skill) {
+    const topic = assessmentArea + ' - ' + skill;
+    if (!selectedTopics.includes(topic)) { selectedTopics.push(topic); updateTopicsDisplay(); updateTopicsDisplayPage(); document.getElementById('assessmentAreaSelectPage').value = ''; document.getElementById('skillsSelectPage').value = ''; }
+    else { showMessageBox('This Topic Combination Has Already Been Added.'); }
+  } else { showMessageBox('Please Select Both An Assessment Area And A Skill.'); }
+}
+function removeTopic(index) { selectedTopics.splice(index, 1); updateTopicsDisplay(); updateTopicsDisplayPage(); }
+function updateTopicsDisplay() {
+  const topicsCountSpan = document.getElementById('topicsSelectedCount');
+  topicsCountSpan.textContent = selectedTopics.length + ' topics selected';
+  const selectedTopicsDisplayDiv = document.getElementById('selectedTopicsDisplay');
+  selectedTopicsDisplayDiv.innerHTML = '';
+  selectedTopics.forEach((topic, index) => {
+    const topicTag = document.createElement('span'); topicTag.className = 'topic-tag';
+    topicTag.innerHTML = topic + ' <span class="remove-tag" onclick="removeTopic(' + index + ')">&times;</span>';
+    selectedTopicsDisplayDiv.appendChild(topicTag);
+  });
+}
+function updateTopicsDisplayPage() {
+  const selectedTopicsDisplayPageDiv = document.getElementById('selectedTopicsDisplayPage');
+  selectedTopicsDisplayPageDiv.innerHTML = '';
+  selectedTopics.forEach((topic, index) => {
+    const topicTag = document.createElement('span'); topicTag.className = 'topic-tag';
+    topicTag.innerHTML = topic + ' <span class="remove-tag" onclick="removeTopic(' + index + ')">&times;</span>';
+    selectedTopicsDisplayPageDiv.appendChild(topicTag);
+  });
+}
+
+function handleCancelClick() {
+  const overlay = document.createElement('div'); overlay.className = 'custom-message-overlay';
+  const box = document.createElement('div'); box.className = 'custom-message-box';
+  box.innerHTML = '<p>Existing data will be removed</p>';
+  const row = document.createElement('div'); row.style.display = 'flex'; row.style.gap = '10px'; row.style.justifyContent = 'center'; row.style.marginTop = '12px';
+  const ok = document.createElement('button'); ok.className = 'bg-green-600 text-white px-4 py-2 rounded'; ok.textContent = 'OK';
+  const cancel = document.createElement('button'); cancel.className = 'cancel-btn'; cancel.textContent = 'Cancel';
+  ok.onclick = () => { clearQuestionDetails(); sessionStorage.removeItem('codingQuestionData'); box.remove(); overlay.remove(); };
+  cancel.onclick = () => { box.remove(); overlay.remove(); };
+  row.appendChild(ok); row.appendChild(cancel); box.appendChild(row);
+  document.body.appendChild(overlay); document.body.appendChild(box);
+}
+function clearQuestionDetails() {
+  document.getElementById('questionTitle').value = '';
+  document.getElementById('description-editor').innerHTML = '';
+  document.getElementById('interview').checked = false;
+  document.getElementById('watermark').checked = true;
+  document.getElementById('fullscreen').checked = false;
+  selectedTopics = []; updateTopicsDisplay(); updateTopicsDisplayPage();
+  document.getElementById('difficultySelect').value = '';
+  document.getElementById('dokSelect').value = '';
+  document.getElementById('pointsInput').value = '1';
+  document.getElementById('timeToAnswerInput').value = '';
+  document.querySelector('input[name="domain"][value="Tech"]').checked = true;
+  document.getElementById('tagsInput').value = '';
+  document.getElementById('hintTextarea').value = '';
+  document.getElementById('instructionsTextarea').value = '';
+}
+
+function checkMandatoryFields() {
+  const questionTitle = document.getElementById('questionTitle')?.value.trim();
+  const descriptionElem = document.getElementById('description-editor');
+  let description = '';
+  if (descriptionElem) { description = descriptionElem.innerText.replace(/\s+/g, '').replace(/\u200B/g, ''); }
+  const difficulty = document.getElementById('difficultySelect')?.value || '';
+  const dok = document.getElementById('dokSelect')?.value || '';
+  const points = document.getElementById('pointsInput')?.value || '';
+  const domain = document.querySelector('input[name="domain"]:checked')?.value || '';
+  const timeToAnswer = document.getElementById('timeToAnswerInput')?.value || '';
+  if (!questionTitle) { showMessageBox('Please enter the Question Title Before Proceeding.'); return false; }
+  if (!description || description === '<br>') { showMessageBox('Please Enter The Description Before Proceeding.'); return false; }
+  if (!difficulty) { showMessageBox('Please Select A Difficulty Level Before Proceeding.'); return false; }
+  if (!dok) { showMessageBox('Please Select A Depth Of Knowledge Before Proceeding.'); return false; }
+  if (!points) { showMessageBox('Please Enter Points Before Proceeding.'); return false; }
+  if (!domain) { showMessageBox('Please Select A Domain Before Proceeding.'); return false; }
+  if (!timeToAnswer) { showMessageBox('Please Enter Time To Answer Before Proceeding.'); return false; }
+  return true;
+}
+
+function loadSavedQuestionData() {
+  const savedDataStr = sessionStorage.getItem('codingQuestionData');
+  if (!savedDataStr) return;
+  
+  try {
+    const savedData = JSON.parse(savedDataStr);
+    
+    // Load basic fields
+    if (savedData.title) document.getElementById('questionTitle').value = savedData.title;
+    if (savedData.description) document.getElementById('description-editor').innerHTML = savedData.description;
+    
+    // Load checkboxes
+    if (savedData.interview !== undefined) document.getElementById('interview').checked = savedData.interview;
+    if (savedData.watermark !== undefined) document.getElementById('watermark').checked = savedData.watermark;
+    if (savedData.fullscreen !== undefined) document.getElementById('fullscreen').checked = savedData.fullscreen;
+    
+    // Load topics
+    if (savedData.selected_topics && Array.isArray(savedData.selected_topics)) {
+      selectedTopics = savedData.selected_topics;
+      updateTopicsDisplay();
+      updateTopicsDisplayPage();
+    }
+    
+    // Load selects and inputs
+    if (savedData.difficulty) document.getElementById('difficultySelect').value = savedData.difficulty;
+    if (savedData.depth_of_knowledge) document.getElementById('dokSelect').value = savedData.depth_of_knowledge;
+    if (savedData.points) document.getElementById('pointsInput').value = savedData.points;
+    if (savedData.time_to_answer) document.getElementById('timeToAnswerInput').value = savedData.time_to_answer;
+    if (savedData.tags) document.getElementById('tagsInput').value = savedData.tags;
+    if (savedData.hint) document.getElementById('hintTextarea').value = savedData.hint;
+    if (savedData.instructions) document.getElementById('instructionsTextarea').value = savedData.instructions;
+    
+    // Load domain radio
+    if (savedData.domain) {
+      const domainRadio = document.querySelector(`input[name="domain"][value="${savedData.domain}"]`);
+      if (domainRadio) domainRadio.checked = true;
+    }
+  } catch (e) {
+    console.error('Error loading saved question data:', e);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Profile dropdown functionality
+  const profileMenuContainer = document.getElementById('profileMenuContainer');
+  const profileDropdown = document.getElementById('profileDropdown');
+  
+  if (profileMenuContainer) {
+    profileMenuContainer.addEventListener('click', function(event) {
+      event.stopPropagation();
+      if (profileDropdown) profileDropdown.classList.toggle('show');
+    });
+  }
+  
+  // Hide dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    if (profileMenuContainer && !profileMenuContainer.contains(event.target)) {
+      if (profileDropdown) profileDropdown.classList.remove('show');
+    }
+  });
+  
+  // Only load saved data if coming from another page (not on refresh)
+  // Check if there's a navigation flag
+  const fromNavigation = sessionStorage.getItem('fromNavigation');
+  if (fromNavigation === 'true') {
+    loadSavedQuestionData();
+    sessionStorage.removeItem('fromNavigation');
+  } else {
+    // Clear any old data on fresh page load/refresh
+    sessionStorage.removeItem('codingQuestionData');
+  }
+  
+  const descriptionEditor = document.getElementById('description-editor');
+  const richTextToolbar = document.getElementById('richTextToolbar');
+  const checkPlaceholder = () => {
+    const editorContent = descriptionEditor.innerHTML.trim();
+    if (descriptionEditor.innerText.trim() === '' && (editorContent === '' || editorContent === '<br>')) {
+      descriptionEditor.setAttribute('data-placeholder-visible', 'true');
+    } else { descriptionEditor.removeAttribute('data-placeholder-visible'); }
+  };
+  descriptionEditor.addEventListener('input', checkPlaceholder);
+  descriptionEditor.addEventListener('focus', () => { 
+    checkPlaceholder(); // Keep placeholder visible until user types
+    richTextToolbar.classList.add('active'); 
+  });
+  descriptionEditor.addEventListener('blur', () => { 
+    checkPlaceholder(); // Recheck placeholder on blur
+    setTimeout(() => { 
+      if (!richTextToolbar.contains(document.activeElement)) { 
+        richTextToolbar.classList.remove('active'); 
+      } 
+    }, 100); 
+  });
+  richTextToolbar.addEventListener('focusin', () => { richTextToolbar.classList.add('active'); });
+  richTextToolbar.addEventListener('focusout', () => { setTimeout(() => { if (!descriptionEditor.contains(document.activeElement) && !richTextToolbar.contains(document.activeElement)) { richTextToolbar.classList.remove('active'); } }, 100); });
+  
+  // Initialize placeholder on page load
+  checkPlaceholder();
+
+  const pointsInput = document.getElementById('pointsInput');
+  pointsInput.addEventListener('input', () => { pointsInput.value = pointsInput.value.replace(/[^0-9]/g, ''); });
+
+  // Handle interview checkbox to auto-populate tags
+  const interviewCheckbox = document.getElementById('interview');
+  const tagsInput = document.getElementById('tagsInput');
+  
+  interviewCheckbox.addEventListener('change', () => {
+    if (interviewCheckbox.checked) {
+      // Add "interview" tag if not already present
+      const currentTags = tagsInput.value.trim();
+      if (currentTags === '') {
+        tagsInput.value = 'interview';
+      } else if (!currentTags.split(',').map(t => t.trim().toLowerCase()).includes('interview')) {
+        tagsInput.value = currentTags + ', interview';
+      }
+    } else {
+      // Remove "interview" tag
+      const currentTags = tagsInput.value.trim();
+      const tagsArray = currentTags.split(',').map(t => t.trim()).filter(t => t.toLowerCase() !== 'interview');
+      tagsInput.value = tagsArray.join(', ');
+    }
+  });
+  
+  // Initialize tags based on current interview checkbox state (on page load)
+  if (interviewCheckbox.checked) {
+    const currentTags = tagsInput.value.trim();
+    if (currentTags === '' || !currentTags.split(',').map(t => t.trim().toLowerCase()).includes('interview')) {
+      // Trigger the change event to add interview tag
+      setTimeout(() => {
+        if (currentTags === '') {
+          tagsInput.value = 'interview';
+        } else if (!currentTags.split(',').map(t => t.trim().toLowerCase()).includes('interview')) {
+          tagsInput.value = currentTags + ', interview';
+        }
+      }, 100);
+    }
+  }
+
+  const assessmentAreaSelect = document.getElementById('assessmentAreaSelectPage');
+  const skillsSelect = document.getElementById('skillsSelectPage');
+  assessmentAreaSelect.addEventListener('change', () => {
+    const selectedArea = assessmentAreaSelect.value; skillsSelect.innerHTML = '';
+    if (selectedArea && skillsData[selectedArea]) { skillsData[selectedArea].forEach(skill => { const option = document.createElement('option'); option.value = skill.value; option.textContent = skill.text; skillsSelect.appendChild(option); }); }
+    else { const defaultOption = document.createElement('option'); defaultOption.value = ''; defaultOption.textContent = 'Select an Assessment Area First'; skillsSelect.appendChild(defaultOption); }
+  });
+
+  const addSelectedTopicButton = document.getElementById('addSelectedTopicBtn');
+  if (addSelectedTopicButton) { addSelectedTopicButton.addEventListener('click', addSelectedTopicFromPage); }
+
+  // Add click validation for step tabs
+  const stepTabs = document.querySelectorAll('.step-tab');
+  stepTabs.forEach(tab => {
+    tab.addEventListener('click', (e) => {
+      const target = tab.getAttribute('data-target');
+      
+      // Prevent navigation to other tabs if clicking on non-active tabs
+      if (target === 'add-test-cases' || target === 'select-language') {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Check if mandatory fields are filled
+        if (!checkMandatoryFields()) {
+          return; // checkMandatoryFields already shows the error message
+        }
+        
+        // If all fields are valid, you could allow navigation here
+        // For now, we'll just show a message
+        showMessageBox('Please click "Save & Proceed" button to continue to the next step.');
+      }
+    });
+  });
+
+  document.getElementById('saveAndProceedBtn').addEventListener('click', () => {
+    if (!checkMandatoryFields()) return;
+    
+    // Collect all form data
+    const questionData = {
+      title: document.getElementById('questionTitle').value.trim(),
+      description: document.getElementById('description-editor').innerHTML,
+      interview: document.getElementById('interview').checked,
+      watermark: document.getElementById('watermark').checked,
+      fullscreen: document.getElementById('fullscreen').checked,
+      selected_topics: selectedTopics,
+      difficulty: document.getElementById('difficultySelect').value,
+      depth_of_knowledge: document.getElementById('dokSelect').value,
+      points: document.getElementById('pointsInput').value,
+      time_to_answer: document.getElementById('timeToAnswerInput').value,
+      domain: document.querySelector('input[name="domain"]:checked')?.value || '',
+      tags: document.getElementById('tagsInput').value,
+      hint: document.getElementById('hintTextarea').value,
+      instructions: document.getElementById('instructionsTextarea').value,
+      selected_languages: [], // Will be set in the next step
+      code_stubs: null, // Will be set in the next step
+      test_cases: [] // Will be set in the next step
+    };
+    
+    // Save to sessionStorage and proceed to test cases
+    sessionStorage.setItem('codingQuestionData', JSON.stringify(questionData));
+    
+    // Show success message and redirect
+    showMessageBox('Question details saved! Proceeding to test cases...');
+    setTimeout(() => {
+      window.location.href = '/coding/test-case/';
+    }, 1500);
+  });
+});
+  </script>
+</body>
+</html>
+

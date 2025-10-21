@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Unavailable</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 3rem;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        .icon {
+            font-size: 4rem;
+            color: #ef4444;
+            margin-bottom: 1.5rem;
+        }
+        
+        .title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        
+        .message {
+            font-size: 1rem;
+            color: #6b7280;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .time-info {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .time-info h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 1rem;
+        }
+        
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .time-row:last-child {
+            border-bottom: none;
+        }
+        
+        .time-label {
+            font-weight: 500;
+            color: #6b7280;
+        }
+        
+        .time-value {
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .contact-info {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .contact-info p {
+            margin: 0;
+            color: #1e40af;
+            font-size: 0.875rem;
+        }
+        
+        .refresh-btn {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+        
+        .refresh-btn:hover {
+            background-color: #1d4ed8;
+        }
+        
+        .auto-refresh {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">⏰</div>
+        <h1 class="title">{{ message }}</h1>
+        
+        {% if start_time and end_time %}
+        <div class="time-info">
+            <h3>Assessment Schedule</h3>
+            <div class="time-row">
+                <span class="time-label">Start Time:</span>
+                <span class="time-value">{{ start_time|date:"M d, Y g:i A" }} ({{ time_zone }})</span>
+            </div>
+            <div class="time-row">
+                <span class="time-label">End Time:</span>
+                <span class="time-value">{{ end_time|date:"M d, Y g:i A" }} ({{ time_zone }})</span>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="contact-info">
+            <p>If you have any questions about the assessment schedule, please contact the employer or support team.</p>
+        </div>
+        
+        {% if message == "Assessment not yet available" %}
+        <button class="refresh-btn" onclick="location.reload()">Refresh Page</button>
+        <p class="auto-refresh">This page will automatically refresh every 30 seconds.</p>
+        {% endif %}
+    </div>
+    
+    {% if message == "Assessment not yet available" %}
+    <script>
+        // Auto-refresh every 30 seconds for pending assessments
+        setTimeout(function() {
+            location.reload();
+        }, 30000);
+    </script>
+    {% endif %}
+</body>
+</html>

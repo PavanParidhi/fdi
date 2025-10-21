@@ -1,0 +1,2877 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Members Application</title>
+    <!-- Custom CSS to replace Tailwind -->
+    <!-- Inter font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Add Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Universal box-sizing for consistent layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Added to remove default browser border from buttons */
+        button {
+            border: none;
+        }
+
+        /* Base body styles with smaller font and Inter font family */
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9fafc;
+            font-size: 14px;
+            /* Reduced base font size for the entire body */
+            padding-top: 55px;
+            /* Adjusted padding to push content below the new, single fixed header */
+            /* Rules to hide the scrollbar visually but keep content scrollable */
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        /* For Webkit browsers (Chrome, Safari, Opera) */
+        body::-webkit-scrollbar {
+            width: 0;
+            background: transparent;
+            /* Makes the scrollbar track transparent */
+        }
+
+        /* Fixed top header for consistent placement */
+        .top-header {
+            position: fixed;
+            width: 100%;
+            z-index: 40; /* Increased z-index to ensure header is above page content */
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            top: 0;
+            /* Ensure it's fixed at the very top */
+            left: 0;
+            /* Ensure it's fixed from the very left */
+        }
+
+        /* Brand title section - dark blue bar at the very top */
+        /* Now acts as the main header, containing all elements */
+        .brand-title {
+            background-color: #1d2686;
+            color: #fff;
+            font-size: 20px;
+            padding: 10px 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            /* Distributes items to ends */
+            align-items: center;
+            height: 55px;
+            /* Fixed height for the new single header */
+        }
+
+        /* Text within the brand title */
+        .brand-title-text {
+            color: #fff;
+            font-size: 20px;
+            /* Reduced font size */
+            font-weight: bold;
+        }
+
+        /* Right-aligned section containing Candidates, Bell, and Profile */
+        .right-aligned-header-items {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            /* Tailwind equivalent of space-x-4 */
+        }
+
+        /* Profile Menu Container (S, dropdown arrow) */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            /* Reduced gap */
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .profile-avatar {
+            width: 28px; 
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #1d2686;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+
+        /* --- Styles for Profile Dropdown from header.html --- */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            min-width: 200px;
+            display: none;
+            overflow: hidden;
+            z-index: 1000;
+            margin-top: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        /* Header within the dropdown (Sri, email, company) */
+        .profile-dropdown-header {
+            padding: 8px 12px;
+            /* Reduced padding */
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-dropdown-header span {
+            font-size: 14px;
+            /* Reduced font size */
+        }
+
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px;
+            /* Reduced font size */
+        }
+
+        .profile-dropdown-item {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #333;
+            font-size: 12px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+
+        .profile-dropdown-item i {
+            color: #1d2686;
+            width: 20px;
+            text-align: center;
+        }
+
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+        /* --- End of styles from header.html --- */
+        
+        /* Table profile icon styling */
+        .table-profile-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        /* General body styling, using Tailwind's default font family often points to Inter */
+        /* These were already present and apply to the main page content */
+        /* background-color moved from body to html, as padding-top is now on body */
+        html {
+            background-color: #f3f4f6;
+            /* Equivalent to Tailwind's bg-gray-100 */
+        }
+
+
+        /* Modal specific styling to control visibility */
+        .modal {
+            display: none;
+            /* Hidden by default */
+        }
+
+        .modal.open {
+            display: flex;
+            /* Display when the 'open' class is added */
+        }
+
+        /* Custom styles for the dropdown arrow for consistent appearance */
+        select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3Csvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+            /* Space for the custom arrow */
+        }
+
+        /* Hide scrollbar for the modal content if it overflows, but allow content to scroll */
+        .modal-content-area::-webkit-scrollbar {
+            width: 0;
+            background: transparent;
+        }
+
+        .modal-content-area {
+            -ms-overflow-style: none;
+            /* IE and Edge */
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        /* Styles for the sub-menu container (though removed from new header structure) */
+        .sub-menu {
+            display: none;
+            /* Hidden by default */
+            position: absolute;
+            top: 0;
+            /* Align top with the parent profile-dropdown-item */
+            right: 100%;
+            /* Position it to the left of the parent item */
+            margin-right: 8px;
+            /* Small gap between main dropdown and sub-menu */
+            background-color: #fff;
+            /* Match main dropdown background */
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            /* Match main dropdown shadow */
+            border-radius: 8px;
+            /* Match main dropdown border-radius */
+            overflow: hidden;
+            min-width: 200px;
+            /* Match main dropdown min-width */
+            z-index: 99;
+            /* Slightly lower z-index than main dropdown if main dropdown has 100, but still above content */
+        }
+
+        .sub-menu.show {
+            display: block;
+        }
+
+        /* Style for sub-menu items */
+        .sub-menu .profile-dropdown-item {
+            padding-top: 6px;
+            /* Adjust padding for sub-items */
+            padding-bottom: 6px;
+            font-size: 11px;
+            /* Smaller font for sub-items */
+            font-weight: 400;
+            /* Lighter font weight */
+        }
+
+        .sub-menu .profile-dropdown-item i {
+            font-size: 10px;
+            /* Smaller icon for sub-items */
+        }
+
+        /* Ensure the parent profile-dropdown-item has position: relative to anchor the sub-menu */
+        #teamMembersParent {
+            position: relative;
+            /* Add this to anchor the sub-menu correctly */
+        }
+        /* ===== COMPREHENSIVE TAILWIND CSS REPLACEMENT ===== */
+        
+        /* Layout & Display */
+        .min-h-screen { min-height: 100vh; }
+        .flex { display: flex; }
+        .grid { display: grid; }
+        .block { display: block; }
+        .hidden { display: none; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .fixed { position: fixed; }
+        .sticky { position: sticky; }
+        
+        /* Background Colors */
+        .bg-white { background-color: #ffffff; }
+        .bg-gray-50 { background-color: #f9fafb; }
+        .bg-gray-100 { background-color: #f3f4f6; }
+        .bg-gray-900 { background-color: #111827; }
+        .bg-blue-50 { background-color: #eff6ff; }
+        .bg-blue-100 { background-color: #dbeafe; }
+        .bg-blue-200 { background-color: #bfdbfe; }
+        .bg-blue-400 { background-color: #60a5fa; }
+        .bg-blue-600 { background-color: #2563eb; }
+        .bg-blue-700 { background-color: #1d4ed8; }
+        .bg-green-600 { background-color: #16a34a; }
+        .bg-green-700 { background-color: #15803d; }
+        
+        /* Text Colors */
+        .text-white { color: #ffffff; }
+        .text-black { color: #000000; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-700 { color: #374151; }
+        .text-gray-800 { color: #1f2937; }
+        .text-blue-600 { color: #2563eb; }
+        .text-blue-800 { color: #1e40af; }
+        .text-red-500 { color: #ef4444; }
+        
+        /* Font Properties */
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        .font-inter { font-family: 'Inter', sans-serif; }
+        
+        /* Font Sizes */
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-base { font-size: 1rem; line-height: 1.5rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        
+        /* Spacing - Padding */
+        .p-1 { padding: 0.25rem; }
+        .p-6 { padding: 1.5rem; }
+        .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .pl-3 { padding-left: 0.75rem; }
+        .pl-9 { padding-left: 2.25rem; }
+        .pr-2 { padding-right: 0.5rem; }
+        .pr-8 { padding-right: 2rem; }
+        
+        /* Spacing - Margins */
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mr-2 { margin-right: 0.5rem; }
+        .mr-6 { margin-right: 1.5rem; }
+        .ml-1 { margin-left: 0.25rem; }
+        .ml-4 { margin-left: 1rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mx-auto { margin-left: auto; margin-right: auto; }
+        .ml-auto { margin-left: auto; }
+        
+        /* Width & Height */
+        .w-4 { width: 1rem; }
+        .w-5 { width: 1.25rem; }
+        .w-7 { width: 1.75rem; }
+        .w-24 { width: 6rem; }
+        .w-full { width: 100%; }
+        .w-11\/12 { width: 91.666667%; }
+        .h-4 { height: 1rem; }
+        .h-5 { height: 1.25rem; }
+        .h-7 { height: 1.75rem; }
+        .max-w-4xl { max-width: 56rem; }
+        .max-w-7xl { max-width: 80rem; }
+        .max-h-\[90vh\] { max-height: 90vh; }
+        
+        /* Flexbox */
+        .flex-col { flex-direction: column; }
+        .flex-row { flex-direction: row; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-nowrap { flex-wrap: nowrap; }
+        .flex-grow { flex-grow: 1; }
+        .flex-shrink-0 { flex-shrink: 0; }
+        .items-center { align-items: center; }
+        .items-start { align-items: flex-start; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .justify-start { justify-content: flex-start; }
+        
+        /* Grid */
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        
+        /* Gap */
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .gap-px { gap: 1px; }
+        .space-x-1 > * + * { margin-left: 0.25rem; }
+        
+        /* Positioning */
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .top-0 { top: 0; }
+        .right-0 { right: 0; }
+        .left-2\.5 { left: 0.625rem; }
+        .top-1\/2 { top: 50%; }
+        .z-10 { z-index: 10; }
+        .z-50 { z-index: 50; }
+        
+        /* Transforms */
+        .transform { transform: translateZ(0); }
+        .-translate-y-1\/2 { transform: translateY(-50%); }
+        
+        /* Borders */
+        .border { border-width: 1px; }
+        .border-t { border-top-width: 1px; }
+        .border-b { border-bottom-width: 1px; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .border-gray-300 { border-color: #d1d5db; }
+        .border-blue-200 { border-color: #bfdbfe; }
+        .divide-y > * + * { border-top-width: 1px; }
+        .divide-gray-300 > * + * { border-color: #d1d5db; }
+        
+        /* Border Radius */
+        .rounded { border-radius: 0.25rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-t-lg { border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem; }
+        .rounded-b-lg { border-bottom-left-radius: 0.5rem; border-bottom-right-radius: 0.5rem; }
+        .rounded-tl-lg { border-top-left-radius: 0.5rem; }
+        .rounded-tr-lg { border-top-right-radius: 0.5rem; }
+        
+        /* Shadows */
+        .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        
+        /* Text Properties */
+        .text-left { text-align: left; }
+        .text-center { text-align: center; }
+        .uppercase { text-transform: uppercase; }
+        .no-underline { text-decoration: none; }
+        .tracking-wider { letter-spacing: 0.05em; }
+        
+        /* Overflow */
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        
+        /* Focus States */
+        .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+        .focus\:ring-2:focus { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5); }
+        .focus\:ring-blue-500:focus { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5); }
+        .focus\:ring-gray-300:focus { box-shadow: 0 0 0 3px rgba(209, 213, 219, 0.5); }
+        
+        /* Hover States */
+        .hover\:text-gray-300:hover { color: #d1d5db; }
+        .hover\:text-gray-700:hover { color: #374151; }
+        .hover\:bg-green-700:hover { background-color: #15803d; }
+        .hover\:bg-blue-300:hover { background-color: #93c5fd; }
+        .hover\:bg-blue-700:hover { background-color: #1d4ed8; }
+        
+        /* Transitions */
+        .transition-colors { 
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke; 
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); 
+            transition-duration: 150ms; 
+        }
+        .transition { 
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter; 
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); 
+            transition-duration: 150ms; 
+        }
+        .duration-200 { transition-duration: 200ms; }
+        .duration-150 { transition-duration: 150ms; }
+        .ease-in-out { transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Form Elements */
+        .form-checkbox { 
+            appearance: none; 
+            background-color: #ffffff; 
+            border: 1px solid #d1d5db; 
+            border-radius: 0.25rem; 
+        }
+        .form-checkbox:checked { 
+            background-color: #2563eb; 
+            border-color: #2563eb; 
+            background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='m13.854 3.646-7.5 7.5a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6 10.293l7.146-7.147a.5.5 0 0 1 .708.708z'/%3e%3c/svg%3e"); 
+        }
+        
+        /* Placeholder */
+        .placeholder-gray-400::placeholder { color: #9ca3af; }
+        .placeholder-gray-500::placeholder { color: #6b7280; }
+        
+        /* Background Opacity */
+        .bg-opacity-75 { background-color: rgba(17, 24, 39, 0.75); }
+        
+        /* Cursor */
+        .cursor-pointer { cursor: pointer; }
+        
+        /* Modal Content Area */
+        .modal-content-area { flex-grow: 1; }
+        
+        /* Remove all styling from close button */
+        #closeModalBtn {
+            background: none;
+            border: none;
+            outline: none;
+            box-shadow: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        #closeModalBtn:focus {
+            background: none;
+            border: none;
+            outline: none;
+            box-shadow: none;
+        }
+        
+        /* Additional missing classes for slots section */
+        .border-2 { border-width: 2px; }
+        .border-dashed { border-style: dashed; }
+        .p-12 { padding: 3rem; }
+        .text-gray-700 { color: #374151; }
+        .hover\:underline:hover { text-decoration: underline; }
+        .border-blue-500 { border-color: #3b82f6; }
+        .space-x-2 > * + * { margin-left: 0.5rem; }
+        .space-x-4 > * + * { margin-left: 1rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .hover\:text-blue-400:hover { color: #60a5fa; }
+        .hover\:text-gray-400:hover { color: #9ca3af; }
+        .bg-blue-950 { background-color: #172554; }
+        .mb-8 { margin-bottom: 2rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mt-8 { margin-top: 2rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .bg-red-100 { background-color: #fee2e2; }
+        .border-red-400 { border-color: #f87171; }
+        .text-red-700 { color: #b91c1c; }
+        .bg-red-600 { background-color: #dc2626; }
+        .hover\:bg-red-700:hover { background-color: #b91c1c; }
+        .text-green-600 { color: #16a34a; }
+        .divide-gray-200 > * + * { border-color: #e5e7eb; }
+        
+        /* Responsive Design */
+        @media (min-width: 640px) {
+            .sm\:flex-row { flex-direction: row; }
+            .sm\:items-center { align-items: center; }
+            .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+            .sm\:mb-0 { margin-bottom: 0; }
+            .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+        
+        @media (min-width: 768px) {
+            .md\:flex-row { flex-direction: row; }
+            .md\:flex-nowrap { flex-wrap: nowrap; }
+            .md\:w-auto { width: auto; }
+            .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .md\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
+        
+        @media (min-width: 1024px) {
+            .lg\:grid-cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gray-100 font-inter text-gray-800">
+
+    <!-- New Header Content -->
+    <div class="top-header">
+        <!-- Top bar with FDI and Profile -->
+        <div class="brand-title">
+            <div class="flex items-center">
+                <span class="brand-title-text mr-6">FDI</span>
+                <!-- Converted to <a> tags and applied styling for clickability -->
+                <a href="your_assessment_page.html"
+                    class="text-white text-base font-medium mr-6 no-underline hover:text-gray-300 transition-colors duration-200">ASSESSMENT</a>
+                <a href="your_interview_page.html"
+                    class="text-white text-base font-medium no-underline hover:text-gray-300 transition-colors duration-200">INTERVIEW</a>
+            </div>
+
+            <div class="right-aligned-header-items">
+                <!-- Candidates text as a link -->
+                <a href="your_candidate_page.html"
+                    class="text-white text-base font-medium no-underline hover:text-gray-300 transition-colors duration-200">CANDIDATES</a>
+                <!-- Bell icon -->
+                <i class="fas fa-bell text-white text-xl cursor-pointer hover:text-gray-300 transition-colors duration-200"></i>
+
+                <!-- Profile Menu Section -->
+                <div class="profile-menu-container relative" id="profile-menu-container">
+                    <div class="profile-avatar" id="profile-avatar">S</div> <!-- Initial for 'Sri' -->
+
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="profile-dropdown-header">
+                            <span id="profileUserNameDropdown">Sri</span><br>
+                            <small>srharshak@nexnoratech.onmicros....</small><br>
+                            <small>Nexnoratech</small>
+                        </div>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="fas fa-building"></i> Company Profile
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="fas fa-users"></i> Team Members
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="fas fa-envelope"></i> Email Templates
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="fas fa-question-circle"></i> Connect Question Library
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="fas fa-chart-bar"></i> Plan Usage
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="fas fa-cog"></i> Setting Options
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="fas fa-user-circle"></i> My Account
+                        </a>
+                        <a href="#" class="profile-dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- End New Header Content -->
+
+    <!-- Main content area wrapper, white background -->
+    <div id="mainContent" class="bg-white rounded-lg shadow-lg mb-6 mx-auto max-w-7xl">
+
+        <!-- Team Members Header + Action Buttons + Summary Cards -->
+        <!-- Changed background to bg-blue-100 and text to text-black for contrast -->
+        <div class="bg-blue-100 py-4 px-4 flex flex-col items-start gap-2 pr-2 rounded-t-lg">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full">
+                <h1 class="text-xl font-semibold text-black mb-1 sm:mb-0">Team Members</h1>
+                <div class="flex flex-wrap gap-2">
+                    <!-- Add Member Button: Styled to match Manage Licenses button, with green color -->
+                    <button id="addMemberBtn"
+                        class="px-1.5 py-0.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-md shadow-md transition-colors duration-200 flex items-center space-x-1 focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                        </svg>
+                        <span>Add Member</span>
+                    </button>
+                    <!-- Upload Slots Button: Styled to match Manage Licenses button -->
+                    <button id="uploadSlotsBtn"
+                        class="px-1.5 py-0.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-md transition-colors duration-200 flex items-center space-x-1 focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3zm-6 2h-2v2h2v-2z" />
+                        </svg>
+                        <span>Slots</span>
+                    </button>
+                </div>
+            </div>
+            <!-- Summary Cards container -->
+            <div id="summary-cards"
+                class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 gap-px w-full text-center mt-2">
+                <!-- HR Managers -->
+                <div class="bg-blue-800 rounded-lg shadow-md flex flex-col justify-center items-center py-2">
+                    <div class="text-base font-bold text-blue-400" data-role="HR Manager">0</div>
+                    <div class="text-xs text-gray-300">HR Managers</div>
+                </div>
+                <!-- Internal Recruiters -->
+                <div class="bg-blue-800 rounded-lg shadow-md flex flex-col justify-center items-center py-2">
+                    <div class="text-base font-bold text-blue-400" data-role="Internal Recruiter">0</div>
+                    <div class="text-xs text-gray-300">Internal Recruiters</div>
+                </div>
+                <!-- Hiring Managers -->
+                <div class="bg-blue-800 rounded-lg shadow-md flex flex-col justify-center items-center py-2">
+                    <div class="text-base font-bold text-blue-400" data-role="Hiring Manager">0</div>
+                    <div class="text-xs text-gray-300">Hiring Managers</div>
+                </div>
+                <!-- Interviewer -->
+                <div class="bg-blue-800 rounded-lg shadow-md flex flex-col justify-center items-center py-2">
+                    <div class="text-base font-bold text-blue-400" data-role="Interviewer">0</div>
+                    <div class="text-xs text-gray-300">Interviewer</div>
+                </div>
+                <!-- External Interviewers -->
+                <div class="bg-blue-800 rounded-lg shadow-md flex flex-col justify-center items-center py-2">
+                    <div class="text-base font-bold text-blue-400" data-role="External Interviewer">0</div>
+                    <div class="text-xs text-gray-300">External Interviewers</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Bar and Action Buttons Section -->
+        <div class="bg-blue-100 px-4 py-2 sm:px-6 flex flex-col md:flex-row items-center justify-start gap-3 border-t border-blue-200">
+            <div class="flex items-center flex-wrap md:flex-nowrap w-full md:w-auto">
+                <div class="relative flex-grow">
+                    <!-- Search Icon positioned absolutely inside the relative container -->
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        class="h-5 w-5 text-gray-400 absolute left-2.5 top-1/2 transform -translate-y-1/2"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <!-- Changed text and placeholder color for better contrast on light background -->
+                    <input type="text" id="searchTerm" placeholder="Search..."
+                        class="w-full bg-blue-50 border border-blue-200 rounded-md py-1.5 pl-9 pr-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 placeholder-gray-500">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+                <!-- New "Manage Screen Licenses" button -->
+                <button id="manageLicensesBtn"
+                    class="px-1.5 py-0.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-md transition-colors duration-200 text-sm flex items-center space-x-1 focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>MANAGE SCREEN LICENSES</span>
+                </button>
+                <button id="reportBtn"
+                    class="px-1.5 py-0.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-md transition-colors duration-200 text-sm focus:outline-none">
+                    Report
+                </button>
+            </div>
+        </div>
+
+
+        <!-- Filters and Table Section (White background) -->
+        <div class="p-4 sm:p-6 bg-white rounded-b-lg">
+            <div class="flex flex-col md:flex-row items-center justify-end mb-6 mt-4 gap-4">
+                <span class="text-gray-700 text-sm font-medium mr-2">Role:</span>
+                <select id="roleFilter"
+                    class="bg-gray-100 border border-gray-300 rounded-md py-1 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800">
+                    <option value="All roles">All roles</option>
+                    <!-- Options populated by JS -->
+                </select>
+                <span class="text-gray-700 text-sm font-medium mr-2">Group:</span>
+                <select id="groupFilter"
+                    class="bg-gray-100 border border-gray-300 rounded-md py-1 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800">
+                    <option value="All Groups">All Groups</option>
+                    <option value="Company Members">Company Members</option>
+                    <option value="External Members">External Members</option>
+                </select>
+                <span class="text-gray-700 text-sm font-medium mr-2">Show:</span>
+                <select id="showCount"
+                    class="bg-gray-100 border border-gray-300 rounded-md py-1 pl-2 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 w-24">
+                    <option value="10">10</option>
+                    <option value="20">20</option>
+                    <option value="50">50</option>
+                </select>
+            </div>
+
+            <!-- Team Members Table Container -->
+            <div class="rounded-lg border border-gray-200">
+                <table class="w-full divide-y divide-gray-300">
+                    <thead class="bg-gray-50 sticky top-0 z-10">
+                        <tr>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider rounded-tl-lg">
+                                <!-- Master checkbox for select all/none -->
+                                <input type="checkbox" id="selectAllMembers"
+                                    class="form-checkbox h-4 w-4 text-blue-600 rounded">
+                            </th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Name</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Contact</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Role</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Account Type</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Phone Screen</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Interview Slots</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider rounded-tr-lg">
+                                Actions</th>
+                        </tr>
+                    </thead>
+                    <!-- Changed tbody background to a lighter gray for subtle stripes -->
+                    <tbody id="teamMembersTableBody" class="bg-gray-50">
+                        <!-- Table rows will be rendered here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- The Member Modal Background Overlay -->
+    <div id="memberModal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <!-- Modal Content -->
+        <div class="relative bg-white rounded-lg shadow-xl w-11/12 max-w-4xl max-h-[90vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                <h3 id="modalTitle" class="text-2xl font-bold text-gray-800">Add Team Member</h3>
+                <button id="closeModalBtn"
+                    class="text-gray-500 hover:text-gray-700 transition duration-150 ease-in-out">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Form Fields) -->
+            <div class="p-6 overflow-y-auto flex-grow modal-content-area">
+                <form id="memberForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <input type="hidden" id="memberId">
+                    <!-- Full Name Input -->
+                    <div>
+                        <label for="fullName" class="block text-gray-700 text-sm font-semibold mb-2">Full name<span
+                                class="text-red-500">*</span></label>
+                        <input type="text" id="fullName" name="fullName" placeholder="Enter full name"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 placeholder-gray-400"
+                            required>
+                    </div>
+
+                    <!-- Email Input -->
+                    <div>
+                        <label for="email" class="block text-gray-700 text-sm font-semibold mb-2">Email<span
+                                class="text-red-500">*</span></label>
+                        <input type="email" id="email" name="email" placeholder="Enter email"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 placeholder-gray-400"
+                            required>
+                        <!-- INTEGRATION: Updated email validation message -->
+                        <p id="emailValidationMessage" class="text-red-500 text-xs mt-1 hidden">It's not a valid business email</p>
+                    </div>
+
+                    <!-- Role Dropdown -->
+                    <div class="relative">
+                        <label for="role" class="block text-gray-700 text-sm font-semibold mb-2">Role<span
+                                class="text-red-500">*</span></label>
+                        <select id="role" name="role"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                            required>
+                            <option value="" disabled selected>Select a role</option>
+                            <!-- Options populated by JS -->
+                        </select>
+                    </div>
+
+                    <!-- Phone Input -->
+                    <div>
+                        <label for="phone" class="block text-gray-700 text-sm font-semibold mb-2">Phone <span
+                                class="text-gray-500">[optional]</span></label>
+                        <input type="tel" id="phone" name="phone" placeholder="e.g. +1 201-555-0123"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 placeholder-gray-400">
+                    </div>
+
+                    <!-- Account Type Dropdown -->
+                    <div class="relative">
+                        <label for="accountTypeModal" class="block text-gray-700 text-sm font-semibold mb-2">Account
+                            Type<span class="text-red-500">*</span></label>
+                        <select id="accountTypeModal" name="accountType"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                            required>
+                            <!-- Options will be dynamically populated by JavaScript -->
+                        </select>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex justify-end p-6 border-t border-gray-200 space-x-4">
+                <button id="clearFormBtn" type="button"
+                    class="px-6 py-2 border border-gray-300 text-gray-700 font-semibold rounded-md hover:bg-gray-100 transition duration-150 ease-in-out">
+                    Clear
+                </button>
+                <button id="sendInvitesBtn" type="submit" form="memberForm"
+                    class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-md shadow-md hover:bg-blue-700 transition duration-150 ease-in-out">
+                    Send invites
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Availability Slots Section (hidden by default) -->
+    <div id="uploadSlotsSection" class="hidden min-h-screen bg-gray-100 font-inter text-gray-800 px-4 sm:px-6 py-4">
+        <!-- Header for Upload Availability Slots -->
+        <header
+            class="bg-blue-950 shadow-lg mb-4 py-3 px-4 flex items-center justify-between flex-wrap rounded-lg">
+            <div class="flex items-center">
+                <button id="backToTeamMembersBtn1"
+                    class="text-gray-300 hover:text-blue-400 transition-colors duration-200 flex items-center space-x-2 mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span class="text-lg font-semibold">Team Members</span>
+                </button>
+                <span class="text-lg font-semibold text-white">| Upload Availability Slots</span>
+            </div>
+        </header>
+
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold text-black mb-4">Add Interviewers availability slots</h2>
+
+            <!-- Steps/Progress Bar -->
+            <div
+                class="flex justify-between items-center bg-gray-100 rounded-lg p-4 mb-8 text-sm font-medium text-gray-600">
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-black" id="step1Num">1.</span>
+                    <span id="downloadSlotsTemplateBtn" class="cursor-pointer text-black hover:underline">Download CSV
+                        template</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-black" id="step2Num">2.</span>
+                    <span id="uploadCsvFileStep" class="cursor-pointer text-black hover:underline">Upload CSV
+                        file</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <span class="font-bold text-black" id="step3Num">3.</span>
+                    <span id="stepAddSlots" class="cursor-pointer text-black hover:underline">Add Slots</span>
+                </div>
+            </div>
+
+            <!-- Drag and Drop Area -->
+            <div id="dropAreaSlots"
+                class="border-2 border-dashed border-gray-300 rounded-lg p-12 text-center text-gray-500 bg-gray-50 hover:bg-gray-100 transition-colors duration-200 cursor-pointer">
+                <p>Drag and drop or <span class="text-blue-600 font-semibold">click to browse the CSV file</span></p>
+                <input type="file" id="csvFileInputSlots" accept=".csv" class="hidden">
+            </div>
+            <p id="fileNameDisplaySlots" class="mt-4 text-center text-gray-700"></p>
+
+            <!-- Inline message display for Slots -->
+            <div id="slotsMessage"
+                class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mt-4">
+                <span id="slotsMessageText"></span>
+            </div>
+
+            <!-- Table for slots and buttons for manual entry -->
+            <div class="mt-8">
+                <div class="rounded-lg border border-gray-200 overflow-hidden">
+                    <table class="w-full divide-y divide-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <!-- New Checkbox Column Header -->
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    <input type="checkbox" id="selectAllSlots"
+                                        class="form-checkbox h-4 w-4 text-blue-600 rounded">
+                                </th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Interviewer Name<span class="text-red-500">*</span></th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Interviewer Email<span class="text-red-500">*</span></th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Date (DD-MM-YY)<span class="text-red-500">*</span></th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Account ID</th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Start Time</th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    End Time</th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Time Zone</th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="slotsTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Rows will be populated dynamically from CSV data or manual entry -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Action Buttons for the Slots Page -->
+            <div class="flex justify-between items-center mt-6 py-3 px-2">
+                <button id="deleteSelectedSlotsBtn"
+                    class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-md transition-colors duration-200">
+                    DELETE SELECTED
+                </button>
+                <div class="flex space-x-2">
+                    <button id="previousSlotsBtn"
+                        class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-md shadow-md hover:bg-blue-700 transition duration-200">
+                        Previous List
+                    </button>
+                    <button id="addSlotRowBtn"
+                        class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-md shadow-md hover:bg-blue-700 transition duration-200">
+                        Add New Row
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Manage Licenses Section (hidden by default) -->
+    <div id="manageLicensesSection"
+        class="hidden min-h-screen bg-gray-100 font-inter text-gray-800 px-4 sm:px-6 py-4">
+        <!-- Header for Manage Screen Licenses -->
+        <header
+            class="bg-blue-950 shadow-lg mb-4 py-3 px-4 flex items-center justify-between flex-wrap rounded-lg">
+            <div class="flex items-center">
+                <button id="backToTeamMembersBtn3"
+                    class="text-gray-300 hover:text-blue-400 transition-colors duration-200 flex items-center space-x-2 mr-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                    </svg>
+                    <span class="text-lg font-semibold">Team Members</span>
+                </button>
+                <span class="text-lg font-semibold text-white">| Manage Screen Licenses</span>
+            </div>
+        </header>
+
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Screen License Summary</h2>
+
+            <!-- License Summary Cards -->
+            <div id="license-summary-cards"
+                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <!-- Cards will be populated by JavaScript -->
+            </div>
+
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Screen Seat License Keys</h2>
+
+            <!-- License Keys Table -->
+            <div class="rounded-lg border border-gray-200 overflow-hidden">
+                <table class="w-full divide-y divide-gray-300">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                License Keys</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Valid From</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Valid Till</th>
+                            <th scope="col"
+                                class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                Assigned To</th>
+                        </tr>
+                    </thead>
+                    <tbody id="licenseKeysTableBody" class="bg-white divide-y divide-gray-200">
+                        <!-- Table rows will be populated dynamically from JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheduled Slots Modal (New) -->
+    <div id="scheduledSlotsModal"
+        class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="relative bg-white rounded-lg shadow-xl w-11/12 max-w-4xl max-h-[90vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between p-6 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800">Scheduled Interview Slots (Today's)</h3>
+                <button id="closeScheduledSlotsModalBtn"
+                    class="text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 rounded-full p-1 transition duration-150 ease-in-out">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Table for slots) -->
+            <div class="p-6 overflow-y-auto flex-grow modal-content-area">
+                <div class="rounded-lg border border-gray-200 overflow-hidden">
+                    <table class="w-full divide-y divide-gray-300">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Interviewer Name<span class="text-red-500">*</span></th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Interviewer Email<span class="text-red-500">*</span></th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Date (DD-MM-YY)<span class="text-red-500">*</span></th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Account ID</th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Start Time</th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    End Time</th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Time Zone</th>
+                                <th scope="col"
+                                    class="px-4 py-2 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">
+                                    Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduledSlotsTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Scheduled slots will be rendered here by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- General Warning Modal (for all warnings not handled inline) -->
+    <div id="generalWarningModal"
+        class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center z-50 hidden">
+        <div class="relative bg-white rounded-lg shadow-xl w-11/12 max-w-sm max-h-[90vh] flex flex-col">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between p-4 border-b border-gray-200">
+                <h4 class="text-lg font-bold text-red-700">Warning</h4>
+                <button id="closeGeneralWarningModalBtn"
+                    class="text-gray-500 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300 rounded-full p-1 transition duration-150 ease-in-out">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 text-sm text-gray-700">
+                <p id="generalWarningMessage"></p>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex justify-end p-4 border-t border-gray-200">
+                <button id="generalWarningOkBtn" type="button"
+                    class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-md shadow-md hover:bg-blue-700 transition duration-150 ease-in-out">
+                    OK
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Application state variables
+            let teamMembers = [];
+            let searchTerm = '';
+            let roleFilter = 'All roles';
+            let groupFilter = 'All Groups'; // This is for UI, actual filtering based on group is handled by activeMemberType
+            let showCount = 10;
+            let activeMemberType = 'all'; // 'all', 'company', 'external'
+
+            // Initial dummy data for team members
+            const initialMembers = [];
+            // List of roles used in dropdowns and summaries
+            const roles = [
+                'HR Manager',
+                'Internal Recruiter',
+                'Hiring Manager',
+                'Interviewer',
+                'External Interviewer',
+                // 'Pending Role', // Removed from main roles array if not explicitly selectable for new members
+            ];
+
+            // --- Dummy data for Licenses Page ---
+            const licenseSummaryData = {
+                totalLicense: 5, // Updated to match dummy data
+                assignedLicense: 2, // Updated to match dummy data
+                unassignedLicense: 3, // Updated to match dummy data
+                expiredLicense: 0
+            };
+
+            const licenseKeysData = [
+                { key: 'LIC-GHI-789', validFrom: '2023-06-20', validTill: '2026-06-20', assignedTo: 'Pavan' },
+                { key: 'LIC-JKL-012', validFrom: '2023-09-01', validTill: '2026-09-01', assignedTo: 'Sri' },
+            ];
+
+
+            // --- DOM Element References ---
+            const mainContent = document.getElementById('mainContent');
+            const uploadSlotsSection = document.getElementById('uploadSlotsSection');
+            const manageLicensesSection = document.getElementById('manageLicensesSection'); // New licenses section
+
+            const backToTeamMembersBtn1 = document.getElementById('backToTeamMembersBtn1'); // Back button for Slots
+            const backToTeamMembersBtn3 = document.getElementById('backToTeamMembersBtn3'); // Back button for Licenses
+
+            const summaryCardsDiv = document.getElementById('summary-cards');
+            const teamMembersTableBody = document.getElementById('teamMembersTableBody');
+            const searchTermInput = document.getElementById('searchTerm');
+            const roleFilterSelect = document.getElementById('roleFilter');
+            const groupFilterSelect = document.getElementById('groupFilter');
+            const showCountSelect = document.getElementById('showCount');
+            const addMemberBtn = document.getElementById('addMemberBtn');
+            const uploadSlotsBtn = document.getElementById('uploadSlotsBtn');
+            const manageLicensesBtn = document.getElementById('manageLicensesBtn'); // New button for licenses
+            const reportBtn = document.getElementById('reportBtn'); // New: Report button
+
+            // Modal specific elements
+            const memberModal = document.getElementById('memberModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const memberForm = document.getElementById('memberForm');
+            const memberIdInput = document.getElementById('memberId');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const clearFormBtn = document.getElementById('clearFormBtn');
+            const sendInvitesBtn = document.getElementById('sendInvitesBtn');
+            const emailInput = document.getElementById('email'); // Added for direct email validation
+            const emailValidationMessage = document.getElementById('emailValidationMessage'); // Added for direct email validation message
+
+            // Account Type dropdown (Status dropdown removed)
+            const accountTypeModalSelect = document.getElementById('accountTypeModal');
+
+
+            const tabAllBtn = document.getElementById('tabAll');
+            const tabCompanyBtn = document.getElementById('tabCompany');
+            const tabExternalBtn = document.getElementById('tabExternal');
+            const countAllSpan = document.getElementById('countAll');
+            const countCompanySpan = document.getElementById('countCompany');
+            const countExternalSpan = document.getElementById('countExternal');
+
+            // --- JavaScript for header dropdowns ---
+            const profileMenuContainer = document.getElementById('profile-menu-container');
+            const profileAvatar = document.getElementById('profile-avatar');
+            const profileDropdown = document.getElementById('profileDropdown');
+            const profileUserNameDropdown = document.getElementById('profileUserNameDropdown'); // Name within dropdown header
+
+            // New elements for Team Members sub-menu (logic removed from new header structure)
+            const teamMembersParent = document.getElementById('teamMembersParent');
+
+
+            // Table selection elements
+            const selectAllMembersCheckbox = document.getElementById('selectAllMembers');
+
+
+            // Drag and Drop elements for Slots
+            const dropAreaSlots = document.getElementById('dropAreaSlots');
+            const csvFileInputSlots = document.getElementById('csvFileInputSlots');
+            const fileNameDisplaySlots = document.getElementById('fileNameDisplaySlots');
+            const slotsTableBody = document.getElementById('slotsTableBody'); // Table body for slots data
+            const downloadSlotsTemplateBtn = document.getElementById('downloadSlotsTemplateBtn'); // New: Download Slots Template button
+            const stepAddSlots = document.getElementById('stepAddSlots'); // Reference to "3. Add Slots" step
+            const step1Num = document.getElementById('step1Num');
+            const step2Num = document.getElementById('step2Num');
+            const step3Num = document.getElementById('step3Num');
+            const uploadCsvFileStep = document.getElementById('uploadCsvFileStep');
+            const addSlotRowBtn = document.getElementById('addSlotRowBtn'); // New button for adding manual row
+            const previousSlotsBtn = document.getElementById('previousSlotsBtn'); // NEW: Previous Slots button
+            const selectAllSlotsCheckbox = document.getElementById('selectAllSlots'); // New: Master checkbox for slots table
+            const deleteSelectedSlotsBtn = document.getElementById('deleteSelectedSlotsBtn'); // New: DELETE SELECTED button for slots
+            const slotsMessage = document.getElementById('slotsMessage'); // Inline message for slots page
+            const slotsMessageText = document.getElementById('slotsMessageText'); // Text content for slots message
+
+            // Licenses Page elements
+            const licenseSummaryCardsDiv = document.getElementById('license-summary-cards');
+            const licenseKeysTableBody = document.getElementById('licenseKeysTableBody');
+
+            // Scheduled Slots Modal elements (New)
+            const scheduledSlotsModal = document.getElementById('scheduledSlotsModal');
+            const closeScheduledSlotsModalBtn = document.getElementById('closeScheduledSlotsModalBtn');
+            const scheduledSlotsTableBody = document.getElementById('scheduledSlotsTableBody');
+
+            // General Warning Modal (for all warnings not handled inline)
+            const generalWarningModal = document.getElementById('generalWarningModal');
+            const closeGeneralWarningModalBtn = document.getElementById('closeGeneralWarningModalBtn');
+            const generalWarningOkBtn = document.getElementById('generalWarningOkBtn');
+            const generalWarningMessage = document.getElementById('generalWarningMessage');
+
+
+            // State for uploaded/manual CSV data (for slots)
+            // This array will hold the data currently displayed and editable in the table
+            let currentSlotsData = [];
+            let uploadedCsvContent = null; // NEW: To hold raw CSV content before processing
+
+            // New: Persistent storage for scheduled slots
+            let scheduledSlots = [];
+
+            let isEmailValid = true; // Track email validation state
+            
+
+            
+            // --- Helper Functions ---
+
+            /**
+             * Generates a simple unique ID.
+             * @returns {string} A unique ID string.
+             */
+            function generateUniqueId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+
+            /**
+             * Formats a Date object into a DD-MM-YY string.
+             * @param {Date} date The date object to format.
+             * @returns {string} The date formatted as DD-MM-YY.
+             */
+            function formatDateToDDMMYY(date) {
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+                const year = String(date.getFullYear()).slice(-2); // Get last two digits of year
+                return `${day}-${month}-${year}`;
+            }
+
+            /**
+             * Parses a date string in DD-MM-YY format into a Date object.
+             * Sets time to 00:00:00 to compare dates only.
+             * @param {string} ddMmYyDateString The date string to parse (e.g., "18-06-24").
+             * @returns {Date|null} A Date object or null if the format is invalid.
+             */
+            function parseDDMMYY(ddMmYyDateString) {
+                if (!ddMmYyDateString || typeof ddMmYyDateString !== 'string') return null;
+                const parts = ddMmYyDateString.split('-');
+                if (parts.length !== 3) return null;
+
+                const day = parseInt(parts[0], 10);
+                const month = parseInt(parts[1], 10) - 1; // JS months are 0-indexed
+                let year = parseInt(parts[2], 10);
+
+                if (isNaN(day) || isNaN(month) || isNaN(year)) return null;
+
+                // Handle 2-digit year (e.g., '24' -> 2024)
+                if (year < 100) {
+                    year += 2000;
+                }
+
+                const date = new Date(year, month, day);
+                // Check if the constructed date is valid (e.g., handles "32-01-24")
+                if (date.getFullYear() !== year || date.getMonth() !== month || date.getDate() !== day) {
+                    return null;
+                }
+                
+                date.setHours(0, 0, 0, 0); // Normalize time to midnight for accurate date-only comparison
+                return date;
+            }
+
+
+            /**
+             * Shows an inline message in the specified message area.
+             * @param {HTMLElement} messageElement The div element to show/hide.
+             * @param {HTMLElement} messageTextElement The span element inside for the text.
+             * @param {string} message The message text.
+             * @param {number} durationMs Duration in milliseconds before hiding (default 3000).
+             */
+            function showInlineMessage(messageElement, messageTextElement, message, durationMs = 3000) {
+                messageTextElement.textContent = message;
+                messageElement.classList.remove('hidden');
+                setTimeout(() => {
+                    messageElement.classList.add('hidden');
+                    messageTextElement.textContent = ''; // Clear message after hiding
+                }, durationMs);
+            }
+
+            /**
+             * Populates the role filter dropdown with available roles.
+             */
+            function populateRoleFilter() {
+                // Clear existing options, then add the 'All roles' default option
+                roleFilterSelect.innerHTML = '<option value="All roles">All roles</option>';
+                roles.forEach(role => {
+                    const option = document.createElement('option');
+                    option.value = role;
+                    option.textContent = role;
+                    roleFilterSelect.appendChild(option);
+                });
+
+                // Also populate the role dropdown in the modal
+                const modalRoleSelect = memberForm.querySelector('#role');
+                modalRoleSelect.innerHTML = '<option value="" disabled selected>Select a role</option>'; // Default option for modal
+                roles.forEach(role => {
+                    const option = document.createElement('option');
+                    option.value = role;
+                    option.textContent = role;
+                    modalRoleSelect.appendChild(option);
+                });
+            }
+
+            /**
+             * Renders the summary cards based on the current teamMembers data.
+             */
+            function renderSummaryCards() {
+                // Define the specific roles for the summary cards with full labels
+                const summaryRoles = [
+                    { label: 'HR Managers', full: 'HR Manager' },
+                    { label: 'Internal Recruiters', full: 'Internal Recruiter' },
+                    { label: 'Hiring Managers', full: 'Hiring Manager' },
+                    { label: 'Interviewer', full: 'Interviewer' },
+                    { label: 'External Interviewers', full: 'External Interviewer' },
+                ];
+
+                summaryRoles.forEach(roleCategory => {
+                    // Calculate count for each role category
+                    const count = teamMembers.filter(member => {
+                        return member.role === roleCategory.full;
+                    }).length;
+
+                    // Find the corresponding element and update its count
+                    const countElement = summaryCardsDiv.querySelector(`[data-role="${roleCategory.full}"]`);
+                    if (countElement) {
+                        countElement.textContent = count;
+                    }
+                });
+            }
+
+
+            /**
+             * Updates the counts displayed on the "All", "Company Members", and "External Members" tabs
+             * and applies active styling.
+             */
+            function updateTabCounts() {
+                // FIX: Check if elements exist before using them
+                if (countAllSpan && countCompanySpan && countExternalSpan && tabAllBtn && tabCompanyBtn && tabExternalBtn) {
+                    // Update text content of count spans
+                    countAllSpan.textContent = teamMembers.length;
+                    countCompanySpan.textContent = teamMembers.filter(m => m.memberType === 'company').length;
+                    countExternalSpan.textContent = teamMembers.filter(m => m.memberType === 'external').length;
+
+                    // Reset styles for all tab buttons
+                    [tabAllBtn, tabCompanyBtn, tabExternalBtn].forEach(btn => {
+                        btn.classList.remove('bg-blue-400', 'text-gray-800');
+                        btn.classList.add('text-blue-800', 'hover:bg-blue-300');
+                    });
+
+                    // Apply active styling to the currently active tab
+                    let activeBtn;
+                    if (activeMemberType === 'all') {
+                        activeBtn = tabAllBtn;
+                    } else if (activeMemberType === 'company') {
+                        activeBtn = tabCompanyBtn;
+                    } else { // external
+                        activeBtn = tabExternalBtn;
+                    }
+                    activeBtn.classList.add('bg-blue-400', 'text-gray-800');
+                    activeBtn.classList.remove('text-blue-800', 'hover:bg-blue-300');
+                }
+            }
+
+
+            /**
+             * Renders the team members table based on current filters and search term.
+             */
+            function renderTable() {
+                teamMembersTableBody.innerHTML = ''; // Clear existing table rows
+
+                // Filter members based on current state
+                const filtered = teamMembers.filter(member => {
+                    const matchesSearch = searchTerm === '' || member.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        member.contact.toLowerCase().includes(searchTerm.toLowerCase());
+                    const matchesRole = roleFilter === 'All roles' || member.role === roleFilter;
+                    const matchesMemberType = activeMemberType === 'all' || member.memberType === activeMemberType;
+                    return matchesSearch && matchesRole && matchesMemberType;
+                }).slice(0, showCount); // Apply showCount limit
+
+                console.log(`Rendering table: Total members: ${teamMembers.length}, Filtered members: ${filtered.length}, Show count: ${showCount}`);
+
+
+                // If no members found after filtering
+                if (filtered.length === 0) {
+                    teamMembersTableBody.innerHTML = `
+                        
+                    `;
+                    // Reset select all checkbox if no members are displayed
+                    if (selectAllMembersCheckbox) {
+                        selectAllMembersCheckbox.checked = false;
+                    }
+                } else {
+                    // Render each filtered member as a table row
+                    filtered.forEach(member => {
+                        // FIX: Changed insertCell() to insertRow() to correctly create a new row
+                        const row = teamMembersTableBody.insertRow();
+                        // Add border-b to actual data rows
+                        row.classList.add('border-b', 'border-gray-200');
+                        // Determine background and text color based on accountType
+                        let badgeBgClass = '';
+                        let badgeTextColor = '';
+                        let accountTypeDisplay = member.accountType; // Default display
+
+                        if (member.accountType === 'Member') {
+                            badgeBgClass = 'bg-yellow-100';
+                            badgeTextColor = 'text-yellow-800';
+                        } else if (member.accountType === 'Admin') {
+                            badgeBgClass = 'bg-purple-100'; // Using purple for Super Admin
+                            badgeTextColor = 'text-purple-800';
+                        } else if (member.accountType === 'Pending') {
+                            badgeBgClass = 'bg-yellow-100';
+                            badgeTextColor = 'text-yellow-800';
+                            accountTypeDisplay = `
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${badgeBgClass} ${badgeTextColor}">
+                                    Pending
+                                </span>
+                                <button data-id="${member.id}" class="resend-invite block mt-2 px-3 py-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-md shadow-md transition-colors duration-200 text-xs">
+                                    Resend Invite
+                                </button>
+                            `;
+                        }
+
+                        // Conditionally render the delete button
+                        const deleteButtonHtml = member.accountType !== 'Admin' ? `
+                            <button data-id="${member.id}" class="delete-member text-red-600 hover:text-red-800 transition-colors duration-200">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        ` : '';
+
+                        // Populate row with member data and action buttons
+                        row.innerHTML = `
+                            <td class="px-4 py-2 text-sm text-gray-800">
+                                <input type="checkbox" class="member-checkbox form-checkbox h-4 w-4 text-blue-600 rounded">
+                            </td>
+                            <td class="px-4 py-2 text-sm font-medium text-gray-800 flex items-center">
+                                <div class="table-profile-icon mr-3">
+                                    ${member.name.charAt(0).toUpperCase()}
+                                </div>
+                                ${member.name}
+                            </td>
+                            <td class="px-4 py-2 text-sm text-gray-700">${member.contact}</td>
+                            <td class="px-4 py-2 text-sm text-gray-700">${member.role}</td>
+                            <td class="px-4 py-2 text-sm">
+                                ${member.accountType !== 'Pending' ? `
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${badgeBgClass} ${badgeTextColor}">
+                                    ${member.accountType}
+                                </span>` : accountTypeDisplay}
+                            </td>
+                            <td class="px-4 py-2 text-sm text-gray-700">${member.phoneScreen}</td>
+                            <td class="px-4 py-2 text-sm text-gray-700">${member.interviewStats}</td>
+                            <td class="px-4 py-2 text-sm font-medium flex items-center space-x-4">
+                                <button data-id="${member.id}" class="edit-member text-blue-600 hover:text-blue-800 transition-colors duration-200">
+                                    <i class="fas fa-pencil-alt"></i>
+                                </button>
+                                ${deleteButtonHtml} <!-- Conditionally rendered delete button -->
+                            </td>
+                        `;
+                    });
+
+
+                    // REMOVED: The logic to add empty rows for consistent spacing has been removed.
+                    // The table will now only display rows corresponding to actual filtered members.
+                }
+
+
+                // Attach event listeners to newly rendered edit and resend buttons
+                document.querySelectorAll('.edit-member').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.currentTarget.dataset.id; // Get member ID from data-id attribute
+                        const member = teamMembers.find(m => m.id === id); // Find the member object
+                        if (member) openEditModal(member); // Open modal with member data
+                    });
+                });
+
+                document.querySelectorAll('.delete-member').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.currentTarget.dataset.id;
+                        console.log(`Delete action for member ID: ${id}`);
+                        // Removed confirm() as it is not allowed
+                        teamMembers = teamMembers.filter(m => m.id !== id);
+                        renderTable();
+                        renderSummaryCards();
+                        updateTabCounts();
+                    });
+                });
+
+                document.querySelectorAll('.resend-invite').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.currentTarget.dataset.id;
+                        console.log(`Resending invite for member ID: ${id}`);
+                        // In a real application, this would trigger an API call to resend an invite.
+                        // For this demo, it just logs to the console.
+                    });
+                });
+
+                // Reset master checkbox state when table is re-rendered
+                if (selectAllMembersCheckbox) {
+                    selectAllMembersCheckbox.checked = false;
+                }
+            }
+
+            /**
+             * Function to show the member modal
+             */
+            const showMemberModal = () => {
+                memberModal.classList.remove('hidden');
+                memberModal.classList.add('open');
+                document.body.classList.add('overflow-hidden'); // Prevent scrolling of background
+                validateEmailInput(); // Validate email on modal open for existing data
+            };
+
+            /**
+             * INTEGRATION: Updated function from team_members 14.html
+             * Function to hide the member modal
+             */
+            const hideMemberModal = () => {
+                memberModal.classList.add('hidden');
+                memberModal.classList.remove('open');
+                document.body.classList.remove('overflow-hidden'); // Re-enable scrolling
+                memberForm.reset(); // Clears all form fields
+                memberIdInput.value = ''; // Ensures the hidden ID field is cleared
+                emailValidationMessage.classList.add('hidden'); // Hide email validation message on close
+                sendInvitesBtn.disabled = false; // Re-enable button on close
+                sendInvitesBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            };
+
+            /**
+             * INTEGRATION: Updated function from team_members 14.html
+             * Configures and opens the modal for adding a new member.
+             */
+            function openAddModal() {
+                modalTitle.textContent = 'Add Team Member';
+                sendInvitesBtn.textContent = 'Send invites';
+                memberIdInput.value = ''; // No ID for a new member
+                memberForm.reset(); // Clear all fields
+
+                // Populate account type for new member: only Member is selectable
+                accountTypeModalSelect.innerHTML = `
+                    <option value="" disabled selected>Select account type</option>
+                    <option value="Member">Member</option>
+                `;
+                memberForm.querySelector('#role').value = ''; // Select a role
+                memberForm.querySelector('#accountTypeModal').value = ''; // Select account type
+                isEmailValid = false; // Initially, email is empty, so not valid for submission
+                updateSubmitButtonState(); // Update button state
+                showMemberModal(); // Show the new modal
+            }
+
+            /**
+             * INTEGRATION: Updated function from team_members 14.html
+             * Configures and opens the modal for editing an existing member.
+             * @param {Object} member - The member object to be edited.
+             */
+            function openEditModal(member) {
+                modalTitle.textContent = 'Edit Team Member';
+                sendInvitesBtn.textContent = 'Save Changes'; // Changed from 'Send invites' to 'Save Changes' for edit mode
+                memberIdInput.value = member.id; // Set the hidden ID for editing
+
+                // Populate form fields with the existing member's data
+                memberForm.querySelector('#fullName').value = member.name;
+                memberForm.querySelector('#email').value = member.contact; // Using 'contact' for email
+                memberForm.querySelector('#role').value = member.role;
+                memberForm.querySelector('#phone').value = member.phone || ''; // Populate phone if it exists
+
+                // Dynamically populate accountTypeModalSelect based on the member's existing account type
+                accountTypeModalSelect.innerHTML = ''; // Clear existing options
+
+                if (member.accountType === 'Super Admin') {
+                    // If editing a Super Admin, only offer Admin and Member as selectable options.
+                    // The 'Super Admin' value will still be displayed, but not selectable from the list.
+                    accountTypeModalSelect.innerHTML += `<option value="Super Admin" selected>Super Admin</option>`; // Display current value, not selectable
+                    // accountTypeModalSelect.innerHTML += `<option value="Admin">Admin</option>`;
+                    // accountTypeModalSelect.innerHTML += `<option value="Member">Member</option>`;
+                    // Set the current value. Even though 'Super Admin' is not an option, this makes the browser display it.
+                    accountTypeModalSelect.value = 'Super Admin';
+                } else {
+                    // For Admin, Member or Pending, offer only Admin and Member options
+                    accountTypeModalSelect.innerHTML += `<option value="Admin">Admin</option>`;
+                    accountTypeModalSelect.innerHTML += `<option value="Member">Member</option>`;
+                    // Set the current value. If the current member is 'Pending', set to 'Member' as a default if 'Pending' is not an option.
+                    accountTypeModalSelect.value = member.accountType === 'Pending' ? 'Member' : member.accountType || '';
+                }
+
+                showMemberModal(); // Show the new modal
+            }
+
+            /**
+             * Function to display the Upload Slots section and hide main content.
+             */
+            function showUploadSlotsSection() {
+                mainContent.classList.add('hidden');
+                manageLicensesSection.classList.add('hidden'); // Ensure licenses section is hidden
+                scheduledSlotsModal.classList.add('hidden'); // Ensure scheduled slots modal is hidden
+                uploadSlotsSection.classList.remove('hidden');
+                document.body.classList.remove('bg-gray-100'); // Remove background from body to avoid double background
+                document.body.classList.add('bg-gray-200'); // Set background for slots page
+                updateSlotsSteps(1); // Set initial active step for slots upload
+
+                // When showing the slots section, render initial view (today's slots)
+                renderSlotsTable(currentSlotsData, 'today');
+                fileNameDisplaySlots.textContent = ''; // Clear any displayed file name
+                slotsMessage.classList.add('hidden'); // Hide any previous inline message
+            }
+
+            /**
+             * Function to display the Manage Licenses section and hide main content.
+             */
+            function showManageLicensesSection() {
+                mainContent.classList.add('hidden');
+                uploadSlotsSection.classList.add('hidden');
+                scheduledSlotsModal.classList.add('hidden'); // Ensure scheduled slots modal is hidden
+                manageLicensesSection.classList.remove('hidden');
+                document.body.classList.remove('bg-gray-100');
+                document.body.classList.add('bg-gray-200'); // Apply consistent background
+                renderLicenseSummaryCards(); // Render license summary data
+                renderLicenseKeysTable(); // Render license keys table
+            }
+
+            /**
+             * Function to display the main content and hide other sections.
+             */
+            function showMainContent() {
+                uploadSlotsSection.classList.add('hidden');
+                manageLicensesSection.classList.add('hidden'); // Also hide licenses section
+                scheduledSlotsModal.classList.add('hidden'); // Ensure scheduled slots modal is hidden
+                mainContent.classList.remove('hidden');
+                document.body.classList.remove('bg-gray-200'); // Remove background from other pages
+                document.body.classList.add('bg-gray-100'); // Set background for main page
+            }
+
+            /**
+             * Handles CSV file selection, stores content without processing immediately.
+             * @param {File} file The CSV file to process.
+             * @param {HTMLElement} fileNameDisplayElement The element to display the file name.
+             * @param {string} fileTypeIdentifier A string to identify the type of file (e.g., 'slots').
+             */
+            function handleCsvFile(file, fileNameDisplayElement, fileTypeIdentifier) {
+                if (file.type === 'text/csv' || file.name.endsWith('.csv')) {
+                    fileNameDisplaySlots.textContent = `Selected file: ${file.name}`;
+                    console.log(`CSV file selected for ${fileTypeIdentifier}:`, file.name);
+
+                    if (fileTypeIdentifier === 'slots') {
+                        updateSlotsSteps(2); // Set active step to 2 for slots
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            uploadedCsvContent = e.target.result; // Store raw CSV content
+                            slotsMessage.classList.add('hidden'); // Hide any previous messages
+                            // Data is now stored, waiting for "Add Slots" click.
+                        };
+                        reader.readAsText(file);
+                    }
+                } else {
+                    fileNameDisplaySlots.textContent = `Please select a CSV file for ${fileTypeIdentifier}.`;
+                    console.warn(`Non-CSV file selected for ${fileTypeIdentifier}.`);
+                    if (fileTypeIdentifier === 'slots') {
+                        uploadedCsvContent = null; // Clear content if wrong file type
+                        currentSlotsData = []; // Clear data
+                        slotsTableBody.innerHTML = `<tr><td colspan="9" class="px-4 py-2 text-center text-red-600">Please select a CSV file.</td></tr>`;
+                        showInlineMessage(slotsMessage, slotsMessageText, `Please select a CSV file.`, 5000);
+                    }
+                }
+            }
+
+
+            /**
+             * FIX: This function has been made more robust to handle CSV formatting issues.
+             * Parses CSV content into an array of objects.
+             * @param {string} csvString The CSV content as a string.
+             * @param {string[]} expectedHeaders An array of expected column headers.
+             * @returns {Array<Object>} An array of objects, where each object represents a row.
+             */
+            function parseCsv(csvString, expectedHeaders) {
+                // Handle potential UTF-8 BOM at the start of the file
+                if (csvString.charCodeAt(0) === 0xFEFF) {
+                    csvString = csvString.slice(1);
+                }
+
+                // Standardize line endings by removing carriage returns (\r) and then split
+                const lines = csvString.trim().replace(/\r/g, '').split('\n');
+
+                // Check for empty or header-only files
+                if (lines.length <= 1 || lines[0].trim() === '') {
+                    return [];
+                }
+
+                const headers = lines[0].split(',').map(header => header.trim());
+
+                // Validate headers against expectedHeaders (case-insensitive)
+                if (expectedHeaders && expectedHeaders.length > 0) {
+                    const lowerCaseExpected = expectedHeaders.map(h => h.toLowerCase());
+                    const lowerCaseHeaders = headers.map(h => h.toLowerCase());
+                    const missingHeaders = expectedHeaders.filter(h => !lowerCaseHeaders.includes(h.toLowerCase()));
+                    if (missingHeaders.length > 0) {
+                        throw new Error(`Missing expected CSV headers: ${missingHeaders.join(', ')}`);
+                    }
+                }
+
+                const data = [];
+                for (let i = 1; i < lines.length; i++) {
+                    // Skip empty lines that might be at the end of the file
+                    if (lines[i].trim() === '') {
+                        continue;
+                    }
+                    
+                    const values = lines[i].split(',').map(value => value.trim());
+                    
+                    // Create an object for the row, even if column count mismatches
+                    const rowObject = { id: generateUniqueId() }; 
+                    headers.forEach((header, index) => {
+                        // Find the canonical header from expectedHeaders to ensure consistent property names
+                        const canonicalHeader = expectedHeaders.find(eh => eh.toLowerCase() === header.toLowerCase());
+                        const key = canonicalHeader || header; // Use canonical header if found
+                        
+                        // Assign the value if it exists, otherwise default to an empty string
+                        rowObject[key] = values[index] || '';
+                    });
+                    data.push(rowObject);
+                }
+                return data;
+            }
+
+            /**
+             * Renders the currentSlotsData into the slots table with editable inputs and a checkbox.
+             * @param {Array<Object>} data The data to render.
+             * @param {'today'|'previous'} filterType Determines which data to display.
+             */
+            function renderSlotsTable(data, filterType) {
+                slotsTableBody.innerHTML = ''; // Clear existing rows
+                const today = new Date();
+                today.setHours(0, 0, 0, 0); // Normalize today's date to midnight
+
+                let filteredData = [];
+
+                if (filterType === 'today') {
+                    filteredData = data.filter(row => {
+                        const rowDate = parseDDMMYY(row['Date (DD-MM-YY)']);
+                        return rowDate && rowDate.getTime() === today.getTime();
+                    });
+                } else if (filterType === 'previous') {
+                    filteredData = data.filter(row => {
+                        const rowDate = parseDDMMYY(row['Date (DD-MM-YY)']);
+                        return rowDate && rowDate.getTime() < today.getTime();
+                    });
+                } else { // 'all' or any other value
+                    filteredData = data;
+                }
+
+                if (filteredData.length === 0) {
+                    let message = '';
+                    if (filterType === 'today') {
+                        message = `No slots available for today (${formatDateToDDMMYY(new Date())}).`;
+                    } else if (filterType === 'previous') {
+                        message = `No previous slots found.`;
+                    } else { // 'all'
+                        message = `No slots added yet. Add a new row or upload a CSV.`;
+                    }
+                    slotsTableBody.innerHTML = `<tr><td colspan="9" class="px-4 py-2 text-center text-sm text-gray-600">${message}</td></tr>`;
+                    if (selectAllSlotsCheckbox) selectAllSlotsCheckbox.checked = false;
+                    return;
+                }
+
+                filteredData.forEach((row) => {
+                    const tr = document.createElement('tr');
+                    tr.dataset.id = row.id;
+                    tr.innerHTML = `
+                        <td class="px-4 py-2 text-sm text-gray-700">
+                            <input type="checkbox" class="slot-checkbox form-checkbox h-4 w-4 text-blue-600 rounded" data-id="${row.id}">
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" value="${row['Interviewer Name'] || ''}" data-column="Interviewer Name" data-id="${row.id}" class="w-full p-1 border rounded-md text-sm" required>
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="email" value="${row['Interviewer Email'] || ''}" data-column="Interviewer Email" data-id="${row.id}" class="w-full p-1 border rounded-md text-sm" required>
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" value="${row['Date (DD-MM-YY)'] || ''}" data-column="Date (DD-MM-YY)" data-id="${row.id}" placeholder="DD-MM-YY" class="w-full p-1 border rounded-md text-sm" required>
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" value="${row['Account ID'] || ''}" data-column="Account ID" data-id="${row.id}" class="w-full p-1 border rounded-md text-sm">
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" value="${row['Start Time'] || ''}" data-column="Start Time" data-id="${row.id}" placeholder="HH:MM" class="w-full p-1 border rounded-md text-sm">
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" value="${row['End Time'] || ''}" data-column="End Time" data-id="${row.id}" placeholder="HH:MM" class="w-full p-1 border rounded-md text-sm">
+                        </td>
+                        <td class="px-4 py-2">
+                            <input type="text" value="${row['Time Zone'] || ''}" data-column="Time Zone" data-id="${row.id}" placeholder="e.g. EST" class="w-full p-1 border rounded-md text-sm">
+                        </td>
+                        <td class="px-4 py-2 text-sm whitespace-nowrap">
+                            <button class="save-slot-row text-gray-500 hover:text-green-600 transition-colors duration-200 mr-2" data-id="${row.id}" title="Confirm changes">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="delete-slot-row text-red-600 hover:text-red-800 transition-colors duration-200" data-id="${row.id}" title="Clear row fields">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+                    slotsTableBody.appendChild(tr);
+                });
+
+                // Attach event listeners for individual delete buttons (now clearing fields)
+                slotsTableBody.querySelectorAll('.delete-slot-row').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const idToClear = e.currentTarget.dataset.id;
+                        clearSlotRowFields(idToClear);
+                    });
+                });
+                // Attach event listeners for individual save buttons
+                slotsTableBody.querySelectorAll('.save-slot-row').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const rowId = e.currentTarget.dataset.id;
+                        const rowElement = slotsTableBody.querySelector(`tr[data-id="${rowId}"]`);
+                        if (!rowElement) return;
+
+                        const nameInput = rowElement.querySelector('input[data-column="Interviewer Name"]');
+                        const emailInput = rowElement.querySelector('input[data-column="Interviewer Email"]');
+                        const dateInput = rowElement.querySelector('input[data-column="Date (DD-MM-YY)"]');
+
+                        if (!nameInput.value.trim() || !emailInput.value.trim() || !dateInput.value.trim()) {
+                            showInlineMessage(slotsMessage, slotsMessageText, "Please fill all mandatory fields (Name, Email, Date).");
+                            return;
+                        }
+
+                        e.currentTarget.classList.remove('text-gray-500');
+                        e.currentTarget.classList.add('text-green-600');
+                        console.log(`Slot row with ID ${rowId} confirmed/saved.`);
+                        
+                        // Re-render the table after saving to apply date filter immediately
+                        renderSlotsTable(currentSlotsData, 'today');
+                    });
+                });
+            }
+
+
+            /**
+             * Clears all input fields in a specific slot row and updates the corresponding data object.
+             * If all fields are already empty, shows a warning.
+             * @param {string} idToClear The unique ID of the slot row whose fields to clear.
+             */
+            function clearSlotRowFields(idToClear) {
+                const rowElement = slotsTableBody.querySelector(`tr[data-id="${idToClear}"]`);
+                if (!rowElement) return;
+
+                const inputFields = rowElement.querySelectorAll('input[type="text"], input[type="email"]');
+                let allFieldsEmpty = true;
+                inputFields.forEach(input => {
+                    if (input.value.trim() !== '') {
+                        allFieldsEmpty = false;
+                    }
+                });
+
+                if (allFieldsEmpty) {
+                    showInlineMessage(slotsMessage, slotsMessageText, "Fields are already empty.");
+                    return;
+                }
+
+                // Clear input values
+                inputFields.forEach(input => {
+                    input.value = '';
+                });
+
+                // Update the data object in currentSlotsData to reflect cleared fields
+                const targetRow = currentSlotsData.find(row => row.id === idToClear);
+                if (targetRow) {
+                    inputFields.forEach(input => {
+                        targetRow[input.dataset.column] = '';
+                    });
+                }
+
+                // Reset save icon color to indicate pending changes (cleared fields)
+                const saveButton = rowElement.querySelector('.save-slot-row');
+                if (saveButton && saveButton.classList.contains('text-green-600')) {
+                    saveButton.classList.remove('text-green-600');
+                    saveButton.classList.add('text-gray-500');
+                }
+
+                console.log(`Fields for slot row with ID ${idToClear} cleared.`);
+            }
+
+            /**
+             * Checks if all mandatory fields in the most recently added slot row are filled.
+             * @returns {boolean} True if all mandatory fields are filled, false otherwise.
+             */
+            function areMandatorySlotFieldsFilled() {
+                if (currentSlotsData.length === 0) return true; // No rows, so no unfilled row
+                
+                const lastRowData = currentSlotsData[currentSlotsData.length - 1];
+                
+                // Check the data object directly
+                if (!lastRowData['Interviewer Name']?.trim() || 
+                    !lastRowData['Interviewer Email']?.trim() || 
+                    !lastRowData['Date (DD-MM-YY)']?.trim()) {
+                    return false;
+                }
+                
+                return true;
+            }
+
+            /**
+             * Adds an empty, editable row to the slots table.
+             */
+            function addEmptySlotRow() {
+                // Prevent adding a new row if the last one is not fully filled
+                if (!areMandatorySlotFieldsFilled()) {
+                    showInlineMessage(slotsMessage, slotsMessageText, "Please fill all mandatory fields in the current row before adding a new one.");
+                    return;
+                }
+
+                const newRow = {
+                    id: generateUniqueId(), // Assign a unique ID
+                    'Interviewer Name': '',
+                    'Interviewer Email': '',
+                    'Date (DD-MM-YY)': formatDateToDDMMYY(new Date()), // Default to today's date
+                    'Account ID': '',
+                    'Start Time': '',
+                    'End Time': '',
+                    'Time Zone': ''
+                };
+                currentSlotsData.push(newRow);
+                renderSlotsTable(currentSlotsData, 'today'); // Render today's data when adding a new row
+                updateSlotsSteps(3); // Keep step 3 active
+                previousSlotsBtn.classList.remove('active-filter'); // Ensure previous button is not active
+            }
+
+            /**
+             * Updates a specific slot data point in `currentSlotsData` based on input change.
+             */
+            function updateSlotDataFromInput(event) {
+                const rowId = event.target.dataset.id;
+                const columnName = event.target.dataset.column;
+                const value = event.target.value;
+                const targetRow = currentSlotsData.find(row => row.id === rowId);
+                if (targetRow) {
+                    targetRow[columnName] = value;
+                    // Reset save icon color to indicate pending changes, if it was green
+                    const saveButton = slotsTableBody.querySelector(`.save-slot-row[data-id="${rowId}"]`);
+                    if (saveButton && saveButton.classList.contains('text-green-600')) {
+                        saveButton.classList.remove('text-green-600');
+                        saveButton.classList.add('text-gray-500');
+                    }
+                }
+            }
+
+            /**
+             * Updates the styling of the step indicators in the "Upload Availability Slots" section.
+             * @param {number} activeStep The current active step (1, 2, or 3).
+             */
+            function updateSlotsSteps(activeStep) {
+                // Get references to all step elements
+                const allStepNumbers = [step1Num, step2Num, step3Num];
+                const allStepTexts = [downloadSlotsTemplateBtn, uploadCsvFileStep, stepAddSlots];
+
+                // Remove 'text-blue-600' and add 'text-black' for all steps
+                allStepNumbers.forEach(el => {
+                    el.classList.remove('text-blue-600');
+                    el.classList.add('text-black');
+                });
+                allStepTexts.forEach(el => {
+                    el.classList.remove('text-blue-600');
+                    el.classList.add('text-black');
+                });
+
+                // Apply blue and bold only to the current active step
+                if (activeStep === 1) {
+                    step1Num.classList.add('text-blue-600');
+                    downloadSlotsTemplateBtn.classList.add('text-blue-600');
+                } else if (activeStep === 2) {
+                    step2Num.classList.add('text-blue-600');
+                    uploadCsvFileStep.classList.add('text-blue-600');
+                } else if (activeStep === 3) {
+                    step3Num.classList.add('text-blue-600');
+                    stepAddSlots.classList.add('text-blue-600');
+                }
+            }
+
+            /**
+             * Renders the license summary cards.
+             */
+            function renderLicenseSummaryCards() {
+                licenseSummaryCardsDiv.innerHTML = ''; // Clear existing cards
+                const summaryItems = [
+                    { label: 'Total License', value: licenseSummaryData.totalLicense, color: 'blue' },
+                    { label: 'Assigned License', value: licenseSummaryData.assignedLicense, color: 'green' },
+                    { label: 'Unassigned License', value: licenseSummaryData.unassignedLicense, color: 'blue' },
+                    { label: 'Expired License', value: licenseSummaryData.expiredLicense, color: 'red' }
+                ];
+
+                summaryItems.forEach(item => {
+                    const cardHtml = `
+                        <div class="bg-white rounded-lg shadow-md p-4 text-center border-l-4
+                            ${item.color === 'blue' ? 'border-blue-500' : ''}
+                            ${item.color === 'green' ? 'border-green-500' : ''}
+                            ${item.color === 'red' ? 'border-red-500' : ''}">
+                            <div class="text-3xl font-bold mb-1
+                                ${item.color === 'blue' ? 'text-blue-700' : ''}
+                                ${item.color === 'green' ? 'text-green-700' : ''}
+                                ${item.color === 'red' ? 'text-red-700' : ''}">
+                                ${item.value}
+                            </div>
+                            <div class="text-sm text-gray-600">${item.label}</div>
+                        </div>
+                    `;
+                    licenseSummaryCardsDiv.insertAdjacentHTML('beforeend', cardHtml);
+                });
+            }
+
+            /**
+             * Renders the license keys table.
+             */
+            function renderLicenseKeysTable() {
+                licenseKeysTableBody.innerHTML = ''; // Clear existing rows
+                if (licenseKeysData.length === 0) {
+                    licenseKeysTableBody.innerHTML = `<tr><td colspan="4" class="px-4 py-2 text-center text-sm text-gray-600">No license keys found.</td></tr>`;
+                    return;
+                }
+                licenseKeysData.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="px-4 py-2 text-sm text-gray-700">${row.key}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row.validFrom}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row.validTill}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row.assignedTo}</td>
+                    `;
+                    licenseKeysTableBody.appendChild(tr);
+                });
+            }
+
+
+            /**
+             * Generates and downloads a CSV file.
+             * @param {string[]} headers An array of strings representing the CSV headers.
+             * @param {Array<Object>} data An array of objects, where each object represents a row.
+             * @param {string} filename The name of the CSV file to download.
+             */
+            function downloadCsv(headers, data, filename) {
+                let csvContent = '\ufeff' + headers.join(',') + '\n'; // Add BOM for Excel compatibility
+
+                data.forEach(row => {
+                    const values = headers.map(header => {
+                        let value = row[header] !== undefined && row[header] !== null ? String(row[header]) : '';
+                        // Escape double quotes and enclose in double quotes if value contains comma or double quote
+                        if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+                            value = `"${value.replace(/"/g, '""')}"`;
+                        }
+                        return value;
+                    });
+                    csvContent += values.join(',') + '\n';
+                });
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                if (link.download !== undefined) { // Feature detection for download attribute
+                    const url = URL.createObjectURL(blob);
+                    link.setAttribute('href', url);
+                    link.setAttribute('download', filename);
+                    link.style.visibility = 'hidden';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } else {
+                    // Fallback for browsers that do not support the download attribute
+                    console.error('Download attribute not supported. Cannot download file directly.');
+                    // Optionally, open in a new window/tab as text
+                    // window.open('data:text/csv;charset=utf-8,' + encodeURIComponent(csvContent));
+                }
+            }
+
+
+            /**
+             * Shows the Scheduled Slots modal.
+             */
+            function showScheduledSlotsModal() {
+                scheduledSlotsModal.classList.remove('hidden');
+                scheduledSlotsModal.classList.add('open');
+                document.body.classList.add('overflow-hidden'); // Prevent scrolling of background
+                renderScheduledSlotsTable(); // Render the slots when modal is shown
+            }
+
+            /**
+             * Hides the Scheduled Slots modal.
+             */
+            function hideScheduledSlotsModal() {
+                scheduledSlotsModal.classList.add('hidden');
+                scheduledSlotsModal.classList.remove('open');
+                document.body.classList.remove('overflow-hidden'); // Re-enable scrolling
+            }
+
+            /**
+             * Renders the scheduledSlots data into the scheduled slots table within the modal, filtered by today's date.
+             */
+            function renderScheduledSlotsTable() {
+                scheduledSlotsTableBody.innerHTML = ''; // Clear existing rows
+                const today = new Date();
+                today.setHours(0,0,0,0);
+
+                const filteredScheduledSlots = scheduledSlots.filter(row => {
+                    const rowDate = parseDDMMYY(row['Date (DD-MM-YY)']);
+                    return rowDate && rowDate.getTime() === today.getTime();
+                });
+
+                if (filteredScheduledSlots.length === 0) {
+                    scheduledSlotsTableBody.innerHTML = `<tr><td colspan="8" class="px-4 py-2 text-center text-sm text-gray-600">No scheduled slots available for today (${formatDateToDDMMYY(new Date())}).</td></tr>`;
+                    return;
+                }
+                filteredScheduledSlots.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td class="px-4 py-2 text-sm text-gray-700">${row['Interviewer Name'] || ''}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row['Interviewer Email'] || ''}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row['Date (DD-MM-YY)'] || ''}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row['Account ID'] || ''}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row['Start Time'] || ''}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row['End Time'] || ''}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700">${row['Time Zone'] || ''}</td>
+                        <td class="px-4 py-2 text-sm text-gray-700"></td> <!-- Empty Actions -->
+                    `;
+                    scheduledSlotsTableBody.appendChild(tr);
+                });
+            }
+
+            /**
+             * Shows the general warning modal.
+             * @param {string} message The message to display in the warning.
+             */
+            function showGeneralWarningModal(message) {
+                generalWarningMessage.textContent = message;
+                generalWarningModal.classList.remove('hidden');
+                generalWarningModal.classList.add('open');
+                document.body.classList.add('overflow-hidden'); // Prevent background scrolling
+            }
+
+            /**
+             * Hides the general warning modal.
+             */
+            function hideGeneralWarningModal() {
+                generalWarningModal.classList.add('hidden');
+                generalWarningModal.classList.remove('open');
+                document.body.classList.remove('overflow-hidden'); // Re-enable background scrolling
+            }
+
+            /**
+             * INTEGRATION: Updated function from team_members 14.html
+             * Validates if an email address is a "business email" by checking against a list of common free email providers.
+             * @param {string} email The email address to validate.
+             * @returns {boolean} True if it's a business email, false otherwise.
+             */
+            function isBusinessEmail(email) {
+                const freeEmailDomains = [
+                    '@gmail.com', '@yahoo.com', '@hotmail.com', '@outlook.com',
+                    '@aol.com', '@icloud.com', '@protonmail.com', '@zoho.com', '@firefox.com'
+                ];
+                const domain = email.substring(email.lastIndexOf('@')).toLowerCase();
+                return !freeEmailDomains.includes(domain);
+            }
+
+            /**
+             * INTEGRATION: Updated function from team_members 14.html
+             * Validates the email input field and updates the validation message and submit button state.
+             */
+            function validateEmailInput() {
+                const email = emailInput.value.trim();
+                if (email === '') {
+                    emailValidationMessage.classList.add('hidden');
+                    isEmailValid = false; // Email is required, so empty is invalid
+                } else if (!isBusinessEmail(email)) {
+                    emailValidationMessage.classList.remove('hidden');
+                    isEmailValid = false;
+                } else {
+                    emailValidationMessage.classList.add('hidden');
+                    isEmailValid = true;
+                }
+                updateSubmitButtonState();
+            }
+
+            /**
+             * INTEGRATION: Updated function from team_members 14.html
+             * Updates the state of the submit button based on email validation and form validity.
+             */
+            function updateSubmitButtonState() {
+                // Ensure form validity is also checked (e.g., required fields are filled)
+                const isFormValid = memberForm.checkValidity();
+                if (isEmailValid && isFormValid) {
+                    sendInvitesBtn.disabled = false;
+                    sendInvitesBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                } else {
+                    sendInvitesBtn.disabled = true;
+                    sendInvitesBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                }
+            }
+            
+            /**
+             * START: MODIFIED/NEW VALIDATION FUNCTIONS
+             */
+
+            /**
+             * Validates the Interviewer Name input to allow only characters and spaces.
+             * @param {HTMLInputElement} input The input element for the name.
+             */
+            function validateNameInput(input) {
+                const originalValue = input.value;
+                const newValue = originalValue.replace(/[^a-zA-Z\s]/g, '');
+                if (originalValue !== newValue) {
+                    input.value = newValue;
+                }
+            }
+            
+            /**
+             * Validates the email format on blur to provide user feedback.
+             * @param {HTMLInputElement} input The email input element.
+             */
+            function validateEmailOnBlur(input) {
+                const email = input.value.trim();
+                // A simple regex to check for a basic email structure (e.g., a@b.c)
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (email !== '' && !emailRegex.test(email)) {
+                    input.classList.add('border-red-500'); // Add red border for invalid
+                } else {
+                    input.classList.remove('border-red-500'); // Remove red border if valid or empty
+                }
+            }
+
+
+            /**
+             * Formats and validates the Start Time and End Time input fields.
+             * Allows only numbers, formats to HH:MM, and validates hour/minute ranges.
+             * @param {HTMLInputElement} input The input element to format.
+             */
+            function formatTimeInput(input) {
+                // Only apply this logic to the Start Time and End Time fields
+                if (input.dataset.column !== 'Start Time' && input.dataset.column !== 'End Time') {
+                    return;
+                }
+
+                let originalValue = input.value;
+                // Remove any characters that are not digits
+                let digits = originalValue.replace(/[^0-9]/g, '');
+
+                // Validate and cap hours (must be <= 12)
+                if (digits.length >= 2) {
+                    let hours = parseInt(digits.substring(0, 2), 10);
+                    if (hours > 12) {
+                        digits = '12' + digits.substring(2);
+                    }
+                }
+
+                // Validate and cap minutes (must be <= 59)
+                if (digits.length >= 4) {
+                    let minutes = parseInt(digits.substring(2, 4), 10);
+                    if (minutes > 59) {
+                        digits = digits.substring(0, 2) + '59';
+                    }
+                }
+
+                // Limit the input to a maximum of 4 digits
+                if (digits.length > 4) {
+                    digits = digits.slice(0, 4);
+                }
+
+                let newValue = digits;
+                // Automatically insert a colon when the user has typed more than 2 digits
+                if (digits.length > 2) {
+                    newValue = digits.slice(0, 2) + ':' + digits.slice(2);
+                }
+                
+                // Update the input's value only if it has actually changed
+                if (input.value !== newValue) {
+                    input.value = newValue;
+                }
+            }
+            /**
+             * END: MODIFIED/NEW VALIDATION FUNCTIONS
+             */
+
+
+            // --- Event Listeners ---
+
+            // Search input event listener
+            if (searchTermInput) {
+                searchTermInput.addEventListener('input', (e) => {
+                    searchTerm = e.target.value;
+                    renderTable(); // Re-render table on search input
+                });
+            }
+
+            // Role filter dropdown event listener
+            if (roleFilterSelect) {
+                roleFilterSelect.addEventListener('change', (e) => {
+                    roleFilter = e.target.value;
+                    renderTable(); // Re-render table on role filter change
+                });
+            }
+
+            // Group filter dropdown event listener
+            if (groupFilterSelect) {
+                groupFilterSelect.addEventListener('change', (e) => {
+                    groupFilter = e.target.value;
+                    console.log("Group Filter changed (Note: This dropdown's logic is not fully integrated with table filtering in this version):", groupFilter);
+                    renderTable(); // Re-render table (although visual change won't happen unless integrated)
+                });
+            }
+
+
+            // Show count dropdown event listener
+            if (showCountSelect) {
+                showCountSelect.addEventListener('change', (e) => {
+                    showCount = Number(e.target.value);
+                    renderTable(); // Re-render table on show count change
+                });
+            }
+
+            // "Add Member" button click listener
+            if (addMemberBtn) {
+                addMemberBtn.addEventListener('click', openAddModal);
+            }
+
+            // "Upload Slots" button click listener (TOP action button)
+            if (uploadSlotsBtn) {
+                uploadSlotsBtn.addEventListener('click', showUploadSlotsSection);
+            }
+
+            // "Manage Screen Licenses" button click listener (TOP action button)
+            if (manageLicensesBtn) {
+                manageLicensesBtn.addEventListener('click', showManageLicensesSection);
+            }
+
+            // "Report" button click listener (New)
+            if (reportBtn) {
+                reportBtn.addEventListener('click', () => {
+                    // Updated headers to include all fields from Nexnoratech_Team_Report_10Jun2025_011642 (1).csv
+                    const reportHeaders = [
+                        "Member Name", "Email", "Role", "Account Type", "Phone Screen",
+                        "Interview Slots", "Phone", "Status", "Notes"
+                    ];
+                    const reportData = teamMembers.map(member => ({
+                        "Member Name": member.name,
+                        "Email": member.contact, // Using contact as email
+                        "Role": member.role,
+                        "Account Type": member.accountType,
+                        "Phone Screen": member.phoneScreen,
+                        "Interview Slots": member.interviewStats,
+                        "Phone": member.phone || '', // Include phone, default to empty string if not present
+                        "Status": '', // Placeholder as this data is not in current teamMembers structure
+                        "Notes": '' // Placeholder as this data is not in current teamMembers structure
+                    }));
+                    downloadCsv(reportHeaders, reportData, 'Nexnoratech_Team_Report.csv');
+                });
+            }
+
+
+            // "Back to Team Members" button click listener on Upload Slots page
+            if (backToTeamMembersBtn1) {
+                backToTeamMembersBtn1.addEventListener('click', showMainContent);
+            }
+
+            // "Back to Team Members" button click listener on Manage Licenses page
+            if (backToTeamMembersBtn3) {
+                backToTeamMembersBtn3.addEventListener('click', showMainContent);
+            }
+
+
+            // "X" close button in member modal click listener
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', hideMemberModal);
+            }
+
+            // Click outside member modal to close
+            if (memberModal) {
+                memberModal.addEventListener('click', (e) => {
+                    if (e.target === memberModal) {
+                        hideMemberModal();
+                    }
+                });
+            }
+
+            // INTEGRATION: Updated "Clear" button listener from team_members 14.html
+            if (clearFormBtn) {
+                clearFormBtn.addEventListener('click', () => {
+                    memberForm.reset(); // Resets all form fields
+                    memberIdInput.value = ''; // Ensure hidden ID is cleared
+                    emailValidationMessage.classList.add('hidden'); // Hide email validation message
+                    isEmailValid = false; // Reset email validation state
+                    updateSubmitButtonState(); // Update button state
+                });
+            }
+
+            // Email input real-time validation
+            if (emailInput) {
+                emailInput.addEventListener('input', validateEmailInput);
+                // Also listen to change event to catch autofill scenarios
+                emailInput.addEventListener('change', validateEmailInput);
+            }
+
+            // Ensure submit button state is updated whenever other form fields (like role) change
+            if (memberForm) {
+                memberForm.querySelectorAll('input, select').forEach(element => {
+                    if (element.id !== 'email') { // Already handled email separately
+                        element.addEventListener('input', updateSubmitButtonState);
+                        element.addEventListener('change', updateSubmitButtonState);
+                    }
+                });
+            }
+
+
+            // Tab click listeners for "All", "Company Members", "External Members"
+            if (tabAllBtn) {
+                tabAllBtn.addEventListener('click', () => {
+                    activeMemberType = 'all';
+                    updateTabCounts(); // Update counts and active styling
+                    renderTable(); // Re-render table based on new active type
+                });
+            }
+            if (tabCompanyBtn) {
+                tabCompanyBtn.addEventListener('click', () => {
+                    activeMemberType = 'company';
+                    updateTabCounts(); // Update counts and active styling
+                    renderTable(); // Re-render table based on new active type
+                });
+            }
+            if (tabExternalBtn) {
+                tabExternalBtn.addEventListener('click', () => {
+                    activeMemberType = 'external';
+                    updateTabCounts(); // Update counts and active styling
+                    renderTable(); // Re-render table based on new active type
+                });
+            }
+
+
+            // Master checkbox for select all/none functionality for main team members table
+            if (selectAllMembersCheckbox) {
+                selectAllMembersCheckbox.addEventListener('change', (e) => {
+                    const isChecked = e.target.checked;
+                    // Select all individual member checkboxes
+                    document.querySelectorAll('.member-checkbox').forEach(checkbox => {
+                        checkbox.checked = isChecked;
+                    });
+                });
+            }
+
+            // Master checkbox for select all/none functionality for slots table
+            if (selectAllSlotsCheckbox) {
+                selectAllSlotsCheckbox.addEventListener('change', (e) => {
+                    const isChecked = e.target.checked;
+                    document.querySelectorAll('#slotsTableBody .slot-checkbox').forEach(checkbox => {
+                        checkbox.checked = isChecked;
+                    });
+                });
+            }
+
+            // Form submission listener with new validation logic
+            if (memberForm) {
+                memberForm.addEventListener('submit', (e) => {
+                    e.preventDefault(); // Prevent default form submission behavior
+
+                    // Re-validate email on submission to catch any last-minute changes or bypasses
+                    validateEmailInput();
+                    if (!isEmailValid) {
+                        console.log("Form submission stopped due to invalid email.");
+                        return; // Stop the form submission if email is not valid
+                    }
+
+                    const formData = new FormData(memberForm);
+                    const memberId = memberIdInput.value;
+                    const newAccountType = formData.get('accountType');
+
+                    let newMemberData = {
+                        name: formData.get('fullName'),
+                        contact: formData.get('email'),
+                        role: formData.get('role'),
+                        phone: formData.get('phone') || '',
+                        phoneScreen: '0 used / 0 active licenses',
+                        interviewStats: '0 / 0',
+                        memberType: 'company', // Default for new members
+                        accountType: newAccountType
+                    };
+
+                    if (memberId) {
+                        // This is an edit operation
+                        const existingMember = teamMembers.find(m => m.id === memberId);
+
+                        // **** NEW LOGIC: Check if an Admin is being changed to a Member ****
+                        if (existingMember && existingMember.accountType === 'Admin' && newAccountType === 'Member') {
+                            showGeneralWarningModal("Admin cannot be changed to Member.");
+                            accountTypeModalSelect.value = 'Admin'; // Revert the dropdown display
+                            return; // Stop the submission
+                        }
+                        
+                        // Existing logic for Super Admin (should be preserved)
+                        if (existingMember && existingMember.accountType === 'Super Admin') {
+                            showGeneralWarningModal("Changing a Super Admin's account type is not allowed.");
+                            accountTypeModalSelect.value = 'Super Admin'; // Revert the dropdown display
+                            return; // Stop the form submission
+                        }
+
+                        // Update existing member if validation passes
+                        teamMembers = teamMembers.map(member =>
+                            member.id === memberId ? { ...member, ...newMemberData } : member
+                        );
+                    } else {
+                        // This is a new member
+                        newMemberData.accountType = 'Pending'; // All new members are pending
+                        teamMembers.push({ ...newMemberData, id: String(Date.now()) });
+                    }
+
+                    let currentMaxShowOption = Math.max(...Array.from(showCountSelect.options).map(o => Number(o.value)));
+                    if (teamMembers.length > currentMaxShowOption) {
+                        showCount = teamMembers.length;
+                        const newOption = document.createElement('option');
+                        newOption.value = showCount;
+                        newOption.textContent = showCount;
+                        showCountSelect.appendChild(newOption);
+                    }
+                    showCountSelect.value = showCount;
+
+                    hideMemberModal();
+                    renderSummaryCards();
+                    updateTabCounts();
+                    renderTable();
+                });
+            }
+
+            // Toggle profile dropdown
+            if (profileAvatar) {
+                profileAvatar.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    console.log('Profile avatar clicked'); // Debug log
+                    profileDropdown.classList.toggle('show');
+                    console.log('Dropdown classes:', profileDropdown.classList); // Debug log
+                });
+            }
+
+            // Close the dropdown if the user clicks outside of it
+            document.addEventListener('click', (e) => {
+                if (profileMenuContainer && !profileMenuContainer.contains(e.target)) {
+                    profileDropdown.classList.remove('show'); // Correctly removes the 'show' class
+                }
+            });
+
+            // --- CSV file handling for Upload Slots ---
+            if (dropAreaSlots) {
+                dropAreaSlots.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropAreaSlots.classList.add('border-blue-500', 'bg-blue-50');
+                });
+                dropAreaSlots.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropAreaSlots.classList.remove('border-blue-500', 'bg-blue-50');
+                });
+                dropAreaSlots.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropAreaSlots.classList.remove('border-blue-500', 'bg-blue-50');
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        handleCsvFile(files[0], fileNameDisplaySlots, 'slots');
+                    }
+                });
+                dropAreaSlots.addEventListener('click', () => { csvFileInputSlots.click(); });
+            }
+            if (csvFileInputSlots) {
+                csvFileInputSlots.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        handleCsvFile(e.target.files[0], fileNameDisplaySlots, 'slots');
+                    }
+                });
+            }
+
+            // Event listener for "Download CSV template" for slots
+            if (downloadSlotsTemplateBtn) {
+                downloadSlotsTemplateBtn.addEventListener('click', () => {
+                    // IMPORTANT: Updated headers to match the provided screenshot
+                    downloadCsv(['Interviewer Name', 'Interviewer Email', 'Date (DD-MM-YY)', 'Account ID', 'Start Time', 'End Time', 'Time Zone'], [], 'slots_template.csv'); // Pass empty array for data when downloading template
+                    updateSlotsSteps(1); // Keep step 1 active after download
+                });
+            }
+
+            // Event listener for "Upload CSV file" click to trigger file input AND update step color
+            if (uploadCsvFileStep) {
+                uploadCsvFileStep.addEventListener('click', () => {
+                    updateSlotsSteps(2); // Immediately set step 2 as active
+                    csvFileInputSlots.click(); // Programmatically click the hidden file input
+                    // The handleCsvFile will also call updateSlotsSteps(2) after file selection, which is fine.
+                });
+            }
+
+            // MODIFIED: Event listener for "3. Add Slots" click now processes the stored CSV content
+            if (stepAddSlots) {
+                stepAddSlots.addEventListener('click', () => {
+                    // Check if there is uploaded CSV content to process
+                    if (uploadedCsvContent) {
+                        try {
+                            // Define expected headers for parsing
+                            const expectedHeaders = ['Interviewer Name', 'Interviewer Email', 'Date (DD-MM-YY)', 'Account ID', 'Start Time', 'End Time', 'Time Zone'];
+                            const parsedData = parseCsv(uploadedCsvContent, expectedHeaders);
+                            
+                            currentSlotsData = parsedData; // Update the main data array
+                            renderSlotsTable(currentSlotsData, 'today'); // Render today's data from the parsed csv
+                            
+                            updateSlotsSteps(3); // Set step 3 as active
+                            previousSlotsBtn.classList.remove('active-filter'); // Ensure previous button is not active
+                            slotsMessage.classList.add('hidden'); // Hide any messages
+                            
+                            uploadedCsvContent = null; // Clear the stored content after processing to prevent re-processing
+                        } catch (error) {
+                            // Handle errors during CSV parsing
+                            fileNameDisplaySlots.textContent = `Error parsing CSV: ${error.message}`;
+                            console.error(`Error parsing CSV for slots:`, error);
+                            slotsTableBody.innerHTML = `<tr><td colspan="9" class="px-4 py-2 text-center text-red-600">Error parsing CSV: ${error.message}</td></tr>`;
+                            showInlineMessage(slotsMessage, slotsMessageText, `Error parsing CSV: ${error.message}`, 5000);
+                            uploadedCsvContent = null; // Clear the bad content
+                        }
+                    } else if (currentSlotsData.length > 0) {
+                         // If data is already in the table (e.g., from manual entry), just show it all
+                        updateSlotsSteps(3);
+                        renderSlotsTable(currentSlotsData, 'all');
+                    }
+                    else {
+                        // If "Add Slots" is clicked without uploading a file first
+                        showInlineMessage(slotsMessage, slotsMessageText, "Please upload a CSV file first.");
+                        updateSlotsSteps(2); // Revert to step 2 as a hint
+                    }
+                });
+            }
+
+            // Event listener for "Add New Row" button in Slots section
+            if (addSlotRowBtn) {
+                addSlotRowBtn.addEventListener('click', addEmptySlotRow);
+            }
+
+            // NEW: Event listener for "Previous Slots" button (changed from previousSlotsBtn to previousListBtn)
+            if (previousSlotsBtn) {
+                previousSlotsBtn.addEventListener('click', () => {
+                    updateSlotsSteps(3); // Keep step 3 active (as we are viewing data in the table)
+                    renderSlotsTable(currentSlotsData, 'previous'); // Display only previous data
+                    previousSlotsBtn.classList.add('active-filter'); // Add active state to this button
+                    slotsMessage.classList.add('hidden'); // Hide any inline message
+                });
+            }
+
+            // Event listener for "DELETE SELECTED" button for slots table
+            if (deleteSelectedSlotsBtn) {
+                deleteSelectedSlotsBtn.addEventListener('click', () => {
+                    // Get all checked checkboxes in the slots table
+                    const checkedCheckboxes = document.querySelectorAll('#slotsTableBody .slot-checkbox:checked');
+
+                    // If no checkboxes are checked, do nothing
+                    if (checkedCheckboxes.length === 0) {
+                        console.log("No slots selected for deletion.");
+                        showInlineMessage(slotsMessage, slotsMessageText, "No slots selected for deletion.");
+                        return;
+                    }
+
+                    // Get the IDs of the rows to be deleted
+                    const idsToDelete = Array.from(checkedCheckboxes)
+                        .map(cb => cb.dataset.id);
+
+                    // Remove selected rows from currentSlotsData
+                    currentSlotsData = currentSlotsData.filter(row => !idsToDelete.includes(row.id));
+
+                    // Re-render the slots table to reflect deletions, maintaining the 'previous' filter if active
+                    const activeFilter = previousSlotsBtn.classList.contains('active-filter') ? 'previous' : 'today';
+                    renderSlotsTable(currentSlotsData, activeFilter);
+                    selectAllSlotsCheckbox.checked = false; // Uncheck master checkbox after deletion
+                    showInlineMessage(slotsMessage, slotsMessageText, "Selected slots deleted successfully.");
+                });
+            }
+
+            // Event listener for closing the Scheduled Slots modal
+            if (closeScheduledSlotsModalBtn) {
+                closeScheduledSlotsModalBtn.addEventListener('click', hideScheduledSlotsModal);
+            }
+
+            // Click outside Scheduled Slots modal to close
+            if (scheduledSlotsModal) {
+                scheduledSlotsModal.addEventListener('click', (e) => {
+                    if (e.target === scheduledSlotsModal) {
+                        hideScheduledSlotsModal();
+                    }
+                });
+            }
+
+            // Event listeners for General Warning Modal (still used for Super Admin changes)
+            if (closeGeneralWarningModalBtn) {
+                closeGeneralWarningModalBtn.addEventListener('click', hideGeneralWarningModal);
+            }
+            if (generalWarningOkBtn) {
+                generalWarningOkBtn.addEventListener('click', hideGeneralWarningModal);
+            }
+            if (generalWarningModal) {
+                generalWarningModal.addEventListener('click', (e) => {
+                    if (e.target === generalWarningModal) {
+                        hideGeneralWarningModal();
+                    }
+                });
+            }
+
+            /**
+             * START: MODIFIED/NEW DELEGATED EVENT LISTENERS FOR SLOTS TABLE
+             */
+            
+            // This listener handles real-time input formatting and validation.
+            if (slotsTableBody) {
+                slotsTableBody.addEventListener('input', (e) => {
+                    // Ensure the event was triggered by an INPUT element that is not a checkbox
+                    if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') {
+                        const column = e.target.dataset.column;
+
+                        // Apply validation based on the column
+                        if (column === 'Interviewer Name') {
+                            validateNameInput(e.target);
+                        } else if (column === 'Start Time' || column === 'End Time') {
+                            formatTimeInput(e.target);
+                        }
+                        
+                        // Update the underlying data model
+                        updateSlotDataFromInput(e);
+                    }
+                });
+
+                // This listener handles email validation when the user leaves the field.
+                slotsTableBody.addEventListener('blur', (e) => {
+                    if (e.target.tagName === 'INPUT' && e.target.dataset.column === 'Interviewer Email') {
+                        validateEmailOnBlur(e.target);
+                    }
+                }, true); // Using capture phase to ensure it runs reliably
+
+                // This listener removes the red border when the user clicks back into the email field.
+                 slotsTableBody.addEventListener('focus', (e) => {
+                    if (e.target.tagName === 'INPUT' && e.target.dataset.column === 'Interviewer Email') {
+                        e.target.classList.remove('border-red-500');
+                    }
+                }, true);
+            }
+            /**
+             * END: MODIFIED/NEW DELEGATED EVENT LISTENERS
+             */
+
+
+            /**
+             * Sets the profile user name dynamically in the header dropdown.
+             */
+            function setProfileUserName() {
+                // Find the "Sri" member from initialMembers (or current teamMembers)
+                const sriMember = initialMembers.find(member => member.name === 'Sri');
+                if (sriMember && sriMember.accountType === 'Super Admin') {
+                    profileUserNameDropdown.textContent = 'Super Admin';
+                } else {
+                    profileUserNameDropdown.textContent = 'Sri'; // Default to 'Sri' if not Super Admin
+                }
+            }
+
+
+            // --- Initial Application Load ---
+            // This function runs once when the DOM is fully loaded to set up the initial state
+            function initializeApp() {
+                // Load the predefined dummy data
+                teamMembers = initialMembers; 
+                // Populate UI elements
+                populateRoleFilter(); 
+                renderSummaryCards(); 
+                updateTabCounts(); 
+                renderTable(); 
+                setProfileUserName(); 
+
+                // Ensure the main content is visible and upload section is hidden on initial load
+                showMainContent();
+            }
+
+            initializeApp(); // Call to start the application
+        });
+    </script>
+</body>
+</html>
+

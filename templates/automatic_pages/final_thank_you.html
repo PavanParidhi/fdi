@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+  <meta charset="UTF-8">
+  <title>Assessment Complete</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* General Body Styles */
+    body {
+      background-color: #f9fafb;
+      font-family: 'Inter', sans-serif; /* A font similar to Tailwind's default */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    /* Main Container Styles */
+    .container {
+      background-color: white;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+      border-radius: 0.5rem;
+      padding: 2rem;
+      max-width: 32rem; /* Corresponds to max-w-lg */
+      text-align: center;
+    }
+
+    /* Heading Styles */
+    .container h1 {
+      font-size: 1.5rem; /* Corresponds to text-2xl */
+      font-weight: 700; /* Corresponds to font-bold */
+      color: #166534; /* Corresponds to text-green-700 */
+      margin-bottom: 1rem; /* Corresponds to mb-4 */
+    }
+
+    /* Paragraph Styles */
+    .container .text-primary {
+      color: #374151; /* Corresponds to text-gray-700 */
+      margin-bottom: 1.5rem; /* Corresponds to mb-6 */
+    }
+    
+    .container .text-secondary {
+       color: #4b5563; /* Corresponds to text-gray-600 */
+       margin-bottom: 1.5rem; /* Corresponds to mb-6 */
+    }
+
+    /* Note Box Styles */
+    .note-box {
+      background-color: #eff6ff; /* Corresponds to bg-blue-50 */
+      border: 1px solid #bfdbfe; /* Corresponds to border-blue-200 */
+      border-radius: 0.5rem;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .note-box p {
+      color: #1e40af; /* Corresponds to text-blue-800 */
+      font-size: 0.875rem; /* Corresponds to text-sm */
+    }
+
+    /* Button Styles */
+    .close-button {
+      width: 100%;
+      background-color: #16a34a; /* Corresponds to bg-green-600 */
+      color: white;
+      padding: 0.5rem 0;
+      border: none;
+      border-radius: 0.375rem; /* Corresponds to rounded */
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .close-button:hover {
+      background-color: #15803d; /* Corresponds to hover:bg-green-700 */
+    }
+    
+    /* Custom Modal Styles */
+    .modal {
+        position: fixed;
+        inset: 0;
+        background-color: rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 50;
+    }
+
+    .modal-content {
+        background-color: white;
+        border-radius: 0.5rem;
+        padding: 2rem;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        max-width: 24rem; /* Corresponds to max-w-sm */
+    }
+
+    .modal-content #customMessage {
+        font-size: 1.125rem; /* Corresponds to text-lg */
+        font-weight: 600; /* Corresponds to font-semibold */
+        color: #1f2937; /* Corresponds to text-gray-800 */
+    }
+    
+    .modal-content #customOkBtn {
+        background-color: #2563eb; /* Corresponds to bg-blue-600 */
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 0.375rem; /* Corresponds to rounded-md */
+        margin-top: 1.5rem;
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    
+    .modal-content #customOkBtn:hover {
+        background-color: #1d4ed8; /* Corresponds to hover:bg-blue-700 */
+    }
+    
+    /* Utility class */
+    .hidden {
+      display: none;
+    }
+    
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🎉 Assessment Complete!</h1>
+    <p class="text-primary">
+      Thank you for completing your assessment and providing feedback.
+    </p>
+    <p class="text-secondary">
+      Your responses have been recorded and the assessment is now complete.
+    </p>
+    
+    <div class="note-box">
+      <p>
+        <strong>Note:</strong> You cannot return to the assessment. The window will close automatically.
+      </p>
+    </div>
+
+    <button onclick="window.close()" class="close-button">
+      Close Window
+    </button>
+  </div>
+
+  <!-- Custom Modal for Messages -->
+  <div id="customModal" class="modal hidden">
+    <div class="modal-content">
+      <span id="customMessage"></span>
+      <button id="customOkBtn">OK</button>
+    </div>
+  </div>
+
+<script>
+  // Custom modal function
+  function showCustomModal(message) {
+    const modal = document.getElementById('customModal');
+    const messageEl = document.getElementById('customMessage');
+    const okBtn = document.getElementById('customOkBtn');
+    
+    messageEl.textContent = message;
+    modal.classList.remove('hidden');
+    
+    okBtn.onclick = () => {
+      modal.classList.add('hidden');
+    };
+  }
+
+  // More aggressive back navigation prevention
+  function preventBackNavigation() {
+    // Clear browser history and prevent back navigation
+    history.pushState(null, null, location.href);
+    
+    // Override the back button behavior
+    window.onpopstate = function(event) {
+      // Immediately push the current state again to prevent going back
+      history.pushState(null, null, location.href);
+      
+      // Show warning and redirect to a safe page
+      showCustomModal("Assessment completed! You cannot return to the assessment page.");
+      
+      // Force redirect to a different page to break the back navigation chain
+      window.location.replace('/submit-feedback/');
+    };
+    
+    // Additional prevention - detect any navigation attempts
+    window.addEventListener('beforeunload', function(e) {
+      e.preventDefault();
+      e.returnValue = 'Assessment completed! You cannot return to the assessment.';
+      return 'Assessment completed! You cannot return to the assessment.';
+    });
+    
+    // Disable keyboard shortcuts for back navigation
+    document.addEventListener('keydown', function(e) {
+      // Disable Alt+Left arrow (back button)
+      if (e.altKey && e.keyCode === 37) {
+        e.preventDefault();
+        showCustomModal("Assessment completed! You cannot return to the assessment page.");
+        window.location.replace('/submit-feedback/');
+      }
+      
+      // Disable Backspace key for navigation (except in input fields)
+      if (e.keyCode === 8 && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
+        e.preventDefault();
+        showCustomModal("Assessment completed! You cannot return to the assessment page.");
+        window.location.replace('/submit-feedback/');
+      }
+    });
+    
+    // Clear all session data
+    if (typeof(Storage) !== "undefined") {
+      sessionStorage.clear();
+      localStorage.clear();
+    }
+    
+    // Set a flag to indicate assessment is completed
+    sessionStorage.setItem('assessmentCompleted', 'true');
+  }
+  
+  // Initialize prevention once (no aggressive timers or auto-close)
+  preventBackNavigation();
+</script>
+</body>
+</html>

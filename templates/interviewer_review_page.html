@@ -1,0 +1,2813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interviewer Review Page</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts for Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Universal box-sizing for consistent layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* --- Global Header & Layout Variables --- */
+        :root {
+            --font-family-sans: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --primary-color: #1d2686;
+            --primary-color-light: #3b4cdc;
+            --premium-color: #e8a800;
+            --text-color-light: #fff;
+            --text-color-dark: #333;
+            --text-color-muted: #999;
+            --border-color-light: #eee;
+            --border-color-medium: #ddd;
+            --border-radius-sm: 4px;
+            --border-radius-md: 6px;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107; /* Added for stop button */
+            --bottom-buttons-height: 90px;
+            
+            /* NEW: Define individual header heights and calculate total */
+            --top-header-height: 45px; /* Estimated height of the FDI bar */
+            --secondary-header-height: 40px; /* Estimated height of the Back/Next bar */
+            --total-header-height: calc(var(--top-header-height) + var(--secondary-header-height));
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        body {
+            font-family: var(--font-family-sans);
+            background-color: #eef2f9;
+            color: var(--text-color-dark);
+            /* Adjusted padding-top for the combined height of both fixed headers */
+            padding-top: var(--total-header-height); 
+            padding-bottom: var(--bottom-buttons-height); /* Space for fixed bottom buttons */
+            line-height: 1.6;
+        }
+
+        /* --- Re-introduced Top Header (FDI, Profile, Cart, Help) --- */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            height: var(--top-header-height); /* Set fixed height */
+        }
+
+        .brand-title {
+            background-color: var(--primary-color);
+            color: #fff;
+            font-size: 20px;
+            padding: 8px 12px; /* Adjusted: Reduced padding */
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 100%; /* Ensure it fills the top-header height */
+        }
+
+        .brand-title-text {
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .header-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Adjusted: Reduced gap between icons */
+        }
+        
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .profile-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .profile-help-icon {
+            color: #fff;
+            font-size: 20px;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 200px;
+            display: none;
+            z-index: 100;
+            margin-top: 8px;
+            font-family: var(--font-family-sans);
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown-header {
+            padding: 8px 12px;
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-dropdown-header span {
+            font-size: 14px;
+        }
+
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px;
+        }
+
+        .profile-dropdown-item {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .profile-dropdown-item i {
+            color: var(--primary-color);
+        }
+
+        .cart-icon-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .cart-icon-container .fa-list {
+            font-size: 20px;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .cart-item-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+            display: none; /* Default to hidden, will be shown by JS if items exist */
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 18px;
+        }
+
+        /* --- Simplified Second Header Row (was .simplified-top-header) --- */
+        .secondary-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px; /* Adjusted: Reduced padding */
+            box-sizing: border-box;
+            background-color: #fff; /* Ensure it has a background */
+            border-bottom: 1px solid #eee; /* Add a separator */
+            
+            /* NEW: Make this fixed and position it below the top header */
+            position: fixed;
+            top: var(--top-header-height); /* Position directly below the first header */
+            left: 0;
+            width: 100%;
+            z-index: 999; /* Slightly lower than top-header but still high */
+            height: var(--secondary-header-height); /* Set fixed height */
+        }
+
+        .secondary-header-row .left-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .secondary-header-row .back-button {
+            background-color: #6c757d;
+            color: white;
+            padding: 6px 12px; /* Adjusted: Reduced padding */
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .secondary-header-row .back-button:hover {
+            background-color: #5a6268;
+        }
+
+        .secondary-header-row .assessment-title-display {
+            font-size: 18px; /* Adjusted: Reduced font size */
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .secondary-header-row .total-time-display {
+            font-size: 14px; /* Adjusted: Reduced font size */
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* --- Existing Action Button Styles (retained) --- */
+        .action-button {
+            background-color: var(--primary-color);
+            color: var(--text-color-light);
+            border: none;
+            padding: 8px 16px; /* Adjusted: Reduced padding */
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 14px; /* Adjusted: Reduced font size */
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .action-button:hover {
+            background-color: var(--primary-color-light);
+        }
+
+        /* --- Next Actions Container (retained, adjusted positioning) --- */
+        #review-header-actions {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #next-actions-container {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 5px;
+            background-color: #fff;
+            border: 1px solid var(--border-color-light);
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 10px;
+            min-width: 220px;
+            text-align: left;
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 0; /* Align to the right of the parent */
+            transform: translateX(0%); /* No horizontal transform needed if right-aligned */
+            z-index: 10;
+        }
+
+        #next-actions-container.visible {
+            display: flex;
+        }
+
+        #next-actions-container .action-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 15px;
+            font-size: 15px;
+            color: var(--primary-color);
+            cursor: pointer;
+            border-radius: var(--border-radius-sm);
+            transition: background-color 0.2s ease;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        #next-actions-container .action-item:hover {
+            background-color: #e0e7ff;
+        }
+        #next-actions-container .action-item i {
+            color: var(--primary-color-light);
+            font-size: 16px;
+        }
+
+        /* --- Main Content Area (no .container) --- */
+        .main-content-area {
+            padding: 0 20px 20px 20px; /* Removed top padding */
+            width: 100%;
+            max-width: 100%; /* Fill entire page width */
+            margin: 0; /* No auto margin to remove side gaps */
+            box-sizing: border-box;
+            background-color: #eef2f9; /* Match body background for seamless look */
+        }
+
+        /* --- Question Item Styles (retained) --- */
+        .review-question-item {
+            background-color: #fcfcfc;
+            border: 1px solid var(--border-color-light);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            /* max-width and margins removed to allow full width */
+        }
+
+        .review-question-item h4 {
+            font-size: 16px;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color-light);
+            position: relative;
+            z-index: 2;
+            padding-right: 40px; /* Added: Space for delete icon */
+            word-wrap: break-word; /* Added: Ensures long text wraps */
+            overflow-wrap: break-word; /* Added: Ensures long text wraps */
+        }
+
+        .review-question-item p {
+            font-size: 14px;
+            color: var(--text-color-dark);
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .review-options-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .review-options-list li {
+            padding: 5px 0;
+            font-size: 13px;
+            color: var(--text-color-dark);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        
+        /* Styles for resequence question options */
+        .review-resequence-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .review-resequence-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            background-color: #f9f9f9;
+        }
+        .review-resequence-item .resequence-letter {
+            font-weight: bold;
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+        .review-resequence-item .resequence-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-grow: 1;
+        }
+        .review-resequence-item .resequence-text {
+            font-size: 14px;
+        }
+        .review-resequence-item .resequence-image {
+            max-width: 100px;
+            max-height: 60px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+
+        .review-options-list input[type="radio"],
+        .review-options-list input[type="checkbox"] {
+            margin-right: 8px;
+            accent-color: var(--primary-color);
+        }
+        
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 1.5em;
+            color: rgba(128, 128, 128, 0.1);
+            pointer-events: none;
+            z-index: 1;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .review-question-item .delete-question-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 3;
+            transition: color 0.2s ease;
+        }
+
+        .review-question-item .delete-question-btn:hover {
+            color: #a71d2a;
+        }
+        
+        /* --- Classification Question Styles --- */
+        .classification-container {
+            margin-top: 15px;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            background-color: #f7f9fc;
+        }
+        .classification-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color-dark);
+            margin-bottom: 10px;
+        }
+        .original-items-box {
+            background-color: #e9ecef;
+            border: 1px solid var(--border-color-light);
+            border-radius: var(--border-radius-sm);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .user-classification-box {
+             background-color: #fff;
+             padding: 5px;
+             border-radius: var(--border-radius-sm);
+        }
+        .classified-item-tag {
+            display: inline-block;
+            background-color: #3b82f6; /* A nice blue */
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .classification-category {
+            margin-bottom: 15px;
+        }
+        .classification-category-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+        .classification-drop-zone {
+            border: 2px dashed var(--border-color-medium);
+            border-radius: var(--border-radius-sm);
+            padding: 15px;
+            min-height: 60px;
+            background-color: #fdfdfd;
+        }
+        .classification-drop-zone:empty::after {
+            content: "No items classified here.";
+            color: var(--text-color-muted);
+            font-style: italic;
+        }
+
+        /* --- NEW: Label an Image Question Styles --- */
+        .label-image-container {
+            position: relative;
+            margin-top: 15px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .label-image-container img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color-medium);
+        }
+        .image-label-dot {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: rgba(220, 53, 69, 0.8); /* danger color with transparency */
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transform: translate(-50%, -50%); /* Center the dot on the coordinates */
+        }
+        .image-label-text {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            white-space: nowrap;
+            transform: translate(-50%, calc(-100% - 20px)); /* Position above the dot */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+        }
+        .image-label-dot:hover .image-label-text {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --- NEW: Sentence Response Review Styles --- */
+        .description-review-container {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color-light);
+        }
+
+        .description-review-box {
+            background-color: #f1f5f9; /* Light grey background */
+            border-radius: var(--border-radius-md);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .listen-to-description-btn {
+            background-color: #007bff; /* Blue from screenshot */
+            color: var(--text-color-light);
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .listen-to-description-btn:hover {
+            background-color: #0056b3; /* Darker blue */
+        }
+
+
+        /* --- Bottom Action Buttons (retained) --- */
+        .review-page-bottom-actions {
+            position: fixed;
+            bottom: 0;
+            height:40px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 10px;
+            padding-bottom: 10px;
+            background-color: #fff;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            border-top: 1px solid var(--border-color-light);
+            border-radius: var(--border-radius-md);
+        }
+
+        .review-page-bottom-actions .action-button.create-new-question-btn {
+            background-color: var(--success-color);
+        }
+
+        .review-page-bottom-actions .action-button.create-new-question-btn:hover {
+            background-color: #218838;
+        }
+
+        .review-page-bottom-actions .action-button.question-library-btn {
+            background-color: var(--primary-color);
+        }
+
+        .review-page-bottom-actions .action-button.question-library-btn:hover {
+            background-color: var(--primary-color-light);
+        }
+
+        /* --- Modals (retained) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 1001;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color-light);
+            background-color: #f7f7f7;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+         .cart-modal-header h3 .item-count-indicator {
+            font-weight: normal;
+            color: var(--text-color-muted);
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-color-muted);
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+         .modal-close-btn:hover {
+            color: var(--text-color-dark);
+        }
+
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        .modal-body .form-group {
+            margin-bottom: 15px;
+        }
+        .modal-body .form-group label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-color-muted);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .modal-body .form-group input[type="text"],
+        .modal-body .form-group input[type="number"],
+        .modal-body .form-group textarea,
+        .modal-body .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            font-family: var(--font-family-sans);
+        }
+        .modal-body .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid var(--border-color-light);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            background-color: #f7f7f7;
+            gap: 10px;
+        }
+        
+        .modal-footer .action-button-modal {
+            border: none;
+            padding: 12px 25px;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 16px;
+            min-width: 180px;
+            text-align: center;
+        }
+
+        .modal-footer .save-btn,
+        .modal-footer .create-assessment-btn {
+            background-color: var(--success-color);
+            color: var(--text-color-light);
+        }
+        .modal-footer .save-btn:hover,
+        .modal-footer .create-assessment-btn:hover {
+            background-color: #218838;
+        }
+        .modal-footer .cancel-btn {
+            background-color: #6c757d;
+            color: var(--text-color-light);
+        }
+        .modal-footer .cancel-btn:hover {
+            background-color: #5a6268;
+        }
+
+        .invite-modal .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .invite-modal .radio-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .invite-modal .radio-group label {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color-dark);
+            cursor: pointer;
+        }
+
+        .invite-modal .radio-group input[type="radio"] {
+            margin-right: 8px;
+            accent-color: var(--primary-color);
+            transform: scale(1.2);
+        }
+
+        .invite-modal .dynamic-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        #externalReviewerFields {
+            display: flex;
+            align-items: flex-end;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        #externalReviewerFields .form-group {
+            flex: 1 1 150px;
+            margin-bottom: 0;
+        }
+
+        #externalReviewerFields #addExternalReviewerBtn {
+            flex-shrink: 0;
+            padding: 8px 24px;
+            height: 40px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #addedReviewersContainer {
+            margin-top: 20px;
+            border-top: 1px solid var(--border-color-light);
+            padding-top: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 180px;
+            overflow-y: auto;
+        }
+
+        .added-reviewer-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 10px;
+            background: #f7f9fc;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color-light);
+        }
+
+        .added-reviewer-item .reviewer-info {
+            display: flex;
+            flex-grow: 1;
+            gap: 20px;
+            overflow: hidden;
+            align-items: center;
+        }
+
+        .reviewer-info > span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .reviewer-info .reviewer-name {
+            width: 25%;
+            font-weight: 600;
+        }
+
+        .reviewer-info .reviewer-email {
+            width: 40%;
+            color: var(--text-color-muted);
+        }
+
+        .reviewer-info .reviewer-password {
+            width: 20%;
+        }
+        
+        .reviewer-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .reviewer-actions i {
+            cursor: pointer;
+            color: var(--primary-color);
+            font-size: 16px;
+        }
+        .reviewer-actions i:hover {
+            color: var(--primary-color-light);
+        }
+
+
+        .invite-modal .dynamic-fields .form-group label {
+            white-space: nowrap;
+            margin-bottom: 5px;
+        }
+
+        .invite-modal .dynamic-fields .form-group input[type="text"],
+        .invite-modal .dynamic-fields .form-group input[type="email"],
+        .invite-modal .dynamic-fields .form-group input[type="password"] {
+            height: 40px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            font-family: var(--font-family-sans);
+            width: 100%;
+        }
+
+        .invite-modal .modal-footer {
+            justify-content: flex-end;
+        }
+        
+        .modal-footer .action-button-modal#shareViaEmailBtn {
+            font-size: 14px;
+            padding: 10px 20px;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .top-header { flex-direction: column; align-items: flex-start; height: auto; padding-bottom: 10px; }
+            .brand-title { width: 100%; }
+            .header-top-icons { margin-top: 10px; width: 100%; justify-content: flex-end; }
+            .secondary-header-row { flex-direction: column; align-items: flex-start; height: auto; padding-bottom: 10px; }
+            .secondary-header-row .left-section { flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; }
+            .secondary-header-row .assessment-title-display { font-size: 18px; }
+            .secondary-header-row .total-time-display { margin-left: 0; }
+            #review-header-actions { width: 100%; margin-top: 15px; }
+            #next-actions-container { position: static; transform: translateX(0); width: 100%; margin-top: 10px; }
+            .main-content-area { padding: 15px; }
+            .review-page-bottom-actions { flex-direction: column; align-items: center; gap: 10px; }
+            .review-page-bottom-actions .action-button { width: 90%; }
+            .invite-modal .radio-group { flex-direction: column; align-items: flex-start; }
+            #externalReviewerFields { align-items: stretch; flex-direction: column; }
+            #externalReviewerFields .form-group { flex: 1 1 100%; }
+        }
+
+        /* Video/Audio Recording Specific Styles */
+        .recording-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-md);
+            background-color: #f7f9fc;
+            margin-top: 10px;
+        }
+
+        .recording-section video {
+            width: 100%;
+            max-width: 480px; /* Adjust as needed */
+            height: auto;
+            background-color: #000;
+            border-radius: var(--border-radius-sm);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            display: none; /* Hidden until stream starts or recorded content is loaded */
+        }
+        
+        .recording-section audio {
+             display: none; /* The default audio player is always hidden */
+        }
+
+
+        .recording-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .recording-controls .btn {
+            background-color: var(--primary-color);
+            color: var(--text-color-light);
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .recording-controls .btn-record { background-color: var(--danger-color); }
+        .recording-controls .btn-record:hover { background-color: #c82333; }
+        .recording-controls .btn-stop { background-color: var(--warning-color); color: var(--text-color-dark); }
+        .recording-controls .btn-stop:hover { background-color: #e0a800; }
+        .recording-controls .btn-retake { background-color: #6c757d; }
+        .recording-controls .btn-retake:hover { background-color: #5a6268; }
+        .recording-controls .btn-submit { background-color: var(--success-color); }
+        .recording-controls .btn-submit:hover { background-color: #218838; }
+
+        .recording-controls .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .recording-status-info {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+            color: var(--text-color-dark);
+            margin-top: 10px;
+        }
+        .recording-status-info span i {
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+
+        .brief-answer-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-sm);
+            min-height: 60px;
+            margin-top: 10px;
+            font-family: var(--font-family-sans);
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        /* Custom Confirmation Modal */
+        #confirmationModalOverlay {
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1002; /* Higher than other modals */
+        }
+
+        #confirmationModalContent {
+            max-width: 400px;
+            text-align: center;
+        }
+
+        #confirmationModalContent .modal-body {
+            padding: 30px 20px;
+            font-size: 16px;
+            color: var(--text-color-dark);
+        }
+
+        #confirmationModalContent .modal-footer {
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        #confirmationModalContent .modal-footer .action-button-modal {
+            min-width: 120px;
+            font-size: 15px;
+            padding: 10px 20px;
+        }
+
+        /* Custom Audio Playback UI */
+        .custom-audio-playback {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: #e0e7ff;
+            border-radius: var(--border-radius-md);
+            padding: 10px 15px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            justify-content: center;
+        }
+
+        .custom-audio-playback .play-pause-audio-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .custom-audio-playback .play-pause-audio-btn:disabled {
+             background-color: #cccccc;
+             cursor: not-allowed;
+        }
+
+        .custom-audio-playback .play-pause-audio-btn:hover:not(:disabled) {
+            background-color: var(--primary-color-light);
+        }
+
+        .custom-audio-playback .audio-waveform-icon {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            color: var(--primary-color);
+            font-weight: 600;
+            flex-grow: 1;
+            justify-content: center;
+        }
+
+        .custom-audio-playback .audio-waveform-icon svg {
+            width: 120px;
+            height: 30px;
+            stroke: var(--primary-color-light);
+            display: none;
+        }
+        
+        .custom-audio-playback.recording .audio-waveform-icon svg,
+        .custom-audio-playback.playing .audio-waveform-icon svg {
+            display: block;
+        }
+
+        @keyframes waveform-pulse {
+            from { transform: scaleY(0.4); opacity: 0.6; }
+            to { transform: scaleY(1); opacity: 1; }
+        }
+
+        .custom-audio-playback .audio-duration {
+            font-size: 14px;
+            color: var(--text-color-dark);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Full Top Header (FDI, Profile, Cart, Help) -->
+    <div class="top-header">
+        <div class="brand-title">
+            <span class="brand-title-text">FDI</span>
+            <div class="header-top-icons">
+                <div class="profile-menu-container" id="profileMenuContainer">
+                    <div class="profile-avatar">S</div>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="profile-dropdown-header">
+                            <span>Sri</span><br>
+                            <small>srharshak@nexnoratech.onmicros....</small><br>
+                            <small>Nexnoratech</small>
+                        </div>
+                        <a href="/company-profile/" class="profile-dropdown-item"><i class="fas fa-building"></i> Company Profile</a>
+                        <a href="/team-members/" class="profile-dropdown-item"><i class="fas fa-users"></i> Team Members</a>
+                        <a href="/email-templates/" class="profile-dropdown-item"><i class="fas fa-envelope"></i> Email Templates</a>
+                        <a href="/question-library/" class="profile-dropdown-item"><i class="fas fa-question-circle"></i> Connect Question Library</a>
+                        <a href="/plan-usage/" class="profile-dropdown-item"><i class="fas fa-chart-bar"></i> Plan Usage</a>
+                        <a href="/setting/" class="profile-dropdown-item"><i class="fas fa-cog"></i> Setting Options</a>
+                        <a href="/my-account/" class="profile-dropdown-item"><i class="fas fa-user-circle"></i> My Account</a>
+                        <a href="/logout/" class="profile-dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+                <div class="cart-icon-container" id="cart-icon-trigger">
+                    <i class="fa-solid fa-list"></i>
+                    <span class="cart-item-count" id="cart-item-count-display">0</span>
+                </div>
+                <i class="fas fa-question-circle profile-help-icon" id="helpIcon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Simplified Second Header Row (Back, Assessment Title, Next Button) -->
+    <div class="secondary-header-row">
+        <div class="left-section">
+            <!-- <button class="back-button" id="backToAssessmentBtn">
+                <i class="fas fa-arrow-left"></i> Back
+            </button> -->
+            <h2 class="assessment-title-display" id="review-page-title">
+                Selected Questions for Review
+                <span class="total-time-display" id="review-page-total-time"></span>
+            </h2>
+        </div>
+        <div id="review-header-actions">
+            <button id="nextReviewPageBtn" class="action-button">Next</button>
+            <div id="next-actions-container">
+                <div class="action-item" id="nextActionSaveAndProceed">
+                    <i class="fas fa-save" ></i> Save and Proceed to Library
+                </div>
+                <div class="action-item" id="nextActionInviteForReview">
+                    <i class="fas fa-user-plus"></i> Invite for Review
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content-area">
+        <div id="selected-questions-display">
+            <!-- Questions will be dynamically loaded here -->
+        </div>
+    </div>
+
+    <div class="review-page-bottom-actions">
+        <button class="action-button create-new-question-btn" id="addNewQuestionBtnReview"><i class="fas fa-plus"></i> CREATE NEW QUESTION</button>
+        <button class="action-button question-library-btn" id="questionLibraryBtnReview"><i class="fas fa-book"></i> QUESTION LIBRARY</button>
+    </div>
+
+    <div class="modal-overlay" id="inviteReviewModalOverlay">
+        <div class="modal-content invite-modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>Invite for review</h3>
+                <button class="modal-close-btn" id="inviteReviewModalCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="reviewerType" value="external" id="externalReviewerRadio" checked>
+                        External reviewer
+                    </label>
+                    <label>
+                        <input type="radio" name="reviewerType" value="teamMember" id="teamMemberRadio">
+                        Team member
+                    </label>
+                </div>
+
+                <div id="externalReviewerFieldsWrapper" class="dynamic-fields">
+                    <div id="externalReviewerFields">
+                        <div class="form-group">
+                            <label for="externalName">Name <span style="color:red;">*</span></label>
+                            <input type="text" id="externalName" placeholder="Enter name">
+                        </div>
+                        <div class="form-group">
+                            <label for="externalEmail">Business Email <span style="color:red;">*</span></label>
+                            <input type="email" id="externalEmail" placeholder="Enter email">
+                        </div>
+                        <div class="form-group">
+                            <label for="externalPassword">Set login password <span style="color:red;">*</span></label>
+                            <input type="password" id="externalPassword" placeholder="Set password">
+                        </div>
+                        <button type="button" id="addExternalReviewerBtn" class="action-button">ADD</button>
+                    </div>
+                    <div id="addedReviewersContainer">
+                        <!-- Added reviewers will be displayed here by JavaScript -->
+                    </div>
+                </div>
+
+                <div id="teamMemberFields" class="dynamic-fields" style="display: none;">
+                    <div class="form-group">
+                        <label for="teamMemberNameEmail">Name/Email <span style="color:red;">*</span></label>
+                        <input type="text" id="teamMemberNameEmail" placeholder="Enter name or email" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-button-modal save-btn" id="shareViaEmailBtn">SHARE via EMAIL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question List Modal -->
+    <div class="modal-overlay" id="questionListModalOverlay">
+        <div class="modal-content" id="questionListModalContent">
+            <div class="modal-header cart-modal-header">
+                <h3>Selected Questions <span class="item-count-indicator" id="questionListModalCount"></span></h3>
+                <button class="modal-close-btn" id="questionListModalCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body" id="questionListModalBody">
+                <!-- Question list will be populated by JS -->
+            </div>
+            <div class="modal-footer">
+                <button class="action-button-modal cancel-btn" id="questionListModalFooterCloseBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div class="modal-overlay" id="confirmationModalOverlay">
+        <div class="modal-content" id="confirmationModalContent">
+            <div class="modal-header">
+                <h3 id="confirmationModalTitle">Confirm Action</h3>
+                <button class="modal-close-btn" id="confirmationModalCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body" id="confirmationModalMessage">
+                Are you sure you want to proceed?
+            </div>
+            <div class="modal-footer">
+                <button class="action-button-modal cancel-btn" id="confirmationCancelBtn">Cancel</button>
+                <button class="action-button-modal save-btn" id="confirmationConfirmBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State Variables ---
+        let externalReviewers = [];
+        let editingReviewerId = null; 
+        let addedToReviewItemsData = []; // This will hold questions selected for review
+
+        // Recording specific variables (per question)
+        const recordingStates = {}; // Stores state for each question: { mediaRecorder, recordedChunks, timerInterval, timeLeftSeconds, retakesRemaining, currentStream, recordedBlobUrl, briefAnswer }
+
+        // --- Local Storage Keys ---
+        const LOCAL_STORAGE_KEY = "selectedAssessmentQuestions"; // Key for selected questions
+        const LIBRARY_STORAGE_KEY = 'assessmentLibrary'; // Key for saved assessments
+        const POPULARITY_STORAGE_KEY = 'assessmentPopularity'; // Key for assessment popularity
+
+        // --- Helper Functions ---
+        function formatTimeFromSeconds(totalSeconds, showHours = false) {
+            if (isNaN(totalSeconds) || !isFinite(totalSeconds) || totalSeconds < 0) {
+                return showHours ? "00:00:00" : "00:00";
+            }
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = Math.floor(totalSeconds % 60);
+
+            const paddedMinutes = String(minutes).padStart(2, '0');
+            const paddedSeconds = String(seconds).padStart(2, '0');
+
+            if (showHours || hours > 0) {
+                const paddedHours = String(hours).padStart(2, '0');
+                return `${paddedHours}:${paddedMinutes}:${paddedSeconds}`;
+            }
+            return `${paddedMinutes}:${paddedSeconds}`;
+        }
+
+        function showCustomAlert(message, type = 'info', duration = 5000) {
+            const existingModal = document.getElementById('custom-alert-modal');
+            if (existingModal) document.body.removeChild(existingModal);
+            const modal = document.createElement('div');
+            modal.id = 'custom-alert-modal';
+            let bgColor = type === 'success' ? 'var(--success-color)' : (type === 'error' ? 'var(--danger-color)' : 'white');
+            let textColor = type === 'info' ? 'var(--text-color-dark)' : 'var(--text-color-light)';
+            modal.style.cssText = `
+                position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+                background-color: ${bgColor}; color: ${textColor}; padding: 15px 25px;
+                border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 1005;
+                display: flex; flex-direction: column; align-items: center; gap: 15px;
+                font-family: var(--font-family-sans); text-align: center; max-width: 90%;
+                border: 1px solid ${type === 'info' ? 'var(--border-color-light)' : 'transparent'};
+            `;
+            modal.innerHTML = `<p style="font-size: 16px; margin:0;">${message}</p><button style="background-color: ${type === 'info' ? 'var(--primary-color)' : 'rgba(0,0,0,0.2)'}; color: var(--text-color-light); border: none; padding: 8px 18px; border-radius: var(--border-radius-md); cursor: pointer; font-size: 14px; font-weight: 600; transition: background-color 0.2s ease;">OK</button>`;
+            document.body.appendChild(modal);
+            const okButton = modal.querySelector('button');
+            okButton.onmouseover = () => okButton.style.backgroundColor = type === 'info' ? 'var(--primary-color-light)' : 'rgba(0,0,0,0.3)';
+            okButton.onmouseout = () => okButton.style.backgroundColor = type === 'info' ? 'var(--primary-color)' : 'rgba(0,0,0,0.2)';
+            okButton.addEventListener('click', () => { if (document.body.contains(modal)) document.body.removeChild(modal); });
+            if (duration) {
+              setTimeout(() => { if (document.body.contains(modal)) document.body.removeChild(modal); }, duration);
+            }
+        }
+
+        function showConfirmationModal(message, onConfirmCallback) {
+            const modalOverlay = document.getElementById('confirmationModalOverlay');
+            const modalMessage = document.getElementById('confirmationModalMessage');
+            const confirmBtn = document.getElementById('confirmationConfirmBtn');
+            const cancelBtn = document.getElementById('confirmationCancelBtn');
+            const closeBtn = document.getElementById('confirmationModalCloseBtn');
+
+            modalMessage.innerHTML = message;
+            modalOverlay.style.display = 'flex';
+
+            // Clear previous listeners to prevent multiple calls
+            confirmBtn.onclick = null;
+            cancelBtn.onclick = null;
+            closeBtn.onclick = null;
+
+            confirmBtn.onclick = () => {
+                modalOverlay.style.display = 'none';
+                onConfirmCallback();
+            };
+
+            cancelBtn.onclick = () => {
+                modalOverlay.style.display = 'none';
+            };
+
+            closeBtn.onclick = () => {
+                modalOverlay.style.display = 'none';
+            };
+
+            // Close if clicked outside modal content
+            modalOverlay.addEventListener('click', function handler(event) {
+                if (event.target === modalOverlay) {
+                    modalOverlay.style.display = 'none';
+                    modalOverlay.removeEventListener('click', handler);
+                }
+            });
+        }
+
+        function showQuestionListModal() {
+            const modalBody = document.getElementById('questionListModalBody');
+            const modalOverlay = document.getElementById('questionListModalOverlay');
+            const modalCount = document.getElementById('questionListModalCount');
+
+            modalBody.innerHTML = ''; // Clear previous content
+            modalCount.textContent = `(${addedToReviewItemsData.length} items)`;
+
+            if (addedToReviewItemsData.length === 0) {
+                modalBody.innerHTML = '<p style="text-align:center; color: var(--text-color-muted); padding: 20px;">No questions have been selected.</p>';
+            } else {
+                const list = document.createElement('ul');
+                list.style.listStyle = 'none';
+                list.style.padding = '0';
+
+                addedToReviewItemsData.forEach((question, index) => {
+                    const listItem = document.createElement('li');
+                    listItem.style.padding = '12px 5px';
+                    listItem.style.borderBottom = '1px solid var(--border-color-light)';
+                    listItem.style.display = 'flex';
+                    listItem.style.justifyContent = 'space-between';
+                    listItem.style.alignItems = 'center';
+                    
+                    const questionFullText = question.questionTextFull || question.questionText || question.description || '';
+                    let questionTitleForDisplay = `Q${index + 1}: ${question.title || questionFullText}`;
+
+                    listItem.innerHTML = `
+                        <div style="flex-grow: 1; padding-right: 15px; overflow: hidden;">
+                            <span style="font-weight: 600; font-size: 14px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${questionTitleForDisplay}</span>
+                            <small style="color: var(--text-color-muted);">${question.questionType}</small>
+                        </div>
+                        <button class="delete-question-btn-modal" data-question-id="${question.questionId}" title="Remove this question" style="background:none; border:none; color: var(--danger-color); font-size: 16px; cursor:pointer; flex-shrink: 0; padding: 5px;"><i class="fas fa-trash-alt"></i></button>
+                    `;
+                    list.appendChild(listItem);
+                });
+                modalBody.appendChild(list);
+
+                // Add event listeners for the new delete buttons inside the modal
+                modalBody.querySelectorAll('.delete-question-btn-modal').forEach(button => {
+                    button.addEventListener('click', (event) => {
+                        const questionIdToDelete = event.currentTarget.dataset.questionId;
+                        // Use the generic confirmation modal
+                        showConfirmationModal("Are you sure you want to delete this question?", () => {
+                            // Perform deletion
+                            addedToReviewItemsData = addedToReviewItemsData.filter(item => String(item.questionId) !== questionIdToDelete);
+                            saveAddedItemsToLocalStorage(addedToReviewItemsData);
+                            showCustomAlert('Question removed successfully!', 'success');
+                            
+                            // Refresh main page view
+                            displaySelectedQuestions(); 
+                            
+                            // Refresh modal view
+                            showQuestionListModal();
+                        });
+                    });
+                });
+            }
+
+            modalOverlay.style.display = 'flex';
+        }
+
+
+        function getAddedItemsFromLocalStorage() {
+            try {
+                const storedItemsJSON = localStorage.getItem(LOCAL_STORAGE_KEY);
+                // Debug: log what we read from localStorage for diagnosis
+                try { console.log('[DEBUG] interviewer_page: raw localStorage[selectedAssessmentQuestions] ->', storedItemsJSON); } catch(e) {}
+                let allQuestions = storedItemsJSON ? JSON.parse(storedItemsJSON) : [];
+
+                // If localStorage was empty, attempt to read from sessionStorage (fallback)
+                if ((!allQuestions || allQuestions.length === 0) && sessionStorage.getItem('selectedAssessmentQuestions')) {
+                    try {
+                        const sess = sessionStorage.getItem('selectedAssessmentQuestions');
+                        console.log('[DEBUG] interviewer_page: falling back to sessionStorage[selectedAssessmentQuestions] ->', sess);
+                        const parsedFromSession = sess ? JSON.parse(sess) : [];
+                        if (Array.isArray(parsedFromSession) && parsedFromSession.length > 0) {
+                            allQuestions = parsedFromSession;
+                            // Persist to localStorage so subsequent loads use canonical storage
+                            saveAddedItemsToLocalStorage(allQuestions);
+                        }
+                    } catch (e) {
+                        console.error('Error parsing sessionStorage[selectedAssessmentQuestions]:', e);
+                    }
+                }
+
+                // --- Check for Resequence Question ---
+                const resequenceQuestionJSON = sessionStorage.getItem('savedResequenceQuestion');
+                if (resequenceQuestionJSON) {
+                    const resequenceQuestion = JSON.parse(resequenceQuestionJSON);
+                    // *** FIX: Add necessary properties for the review page to identify the question type ***
+                    resequenceQuestion.questionType = 'Resequence';
+                    resequenceQuestion.questionTextFull = resequenceQuestion.description; // Use description as main text
+                    resequenceQuestion.questionId = resequenceQuestion.questionId || 'resequence_' + Date.now();
+                    
+                    if (!allQuestions.some(q => q.questionId === resequenceQuestion.questionId)) {
+                        allQuestions.push(resequenceQuestion);
+                    }
+                    sessionStorage.removeItem('savedResequenceQuestion');
+                    saveAddedItemsToLocalStorage(allQuestions);
+                }
+                
+                // --- Check for Label an Image Question ---
+                const labelImageQuestionJSON = sessionStorage.getItem('savedLabelImageQuestion');
+                if (labelImageQuestionJSON) {
+                    const labelImageQuestion = JSON.parse(labelImageQuestionJSON);
+                    labelImageQuestion.questionId = labelImageQuestion.questionId || 'labelImage_' + Date.now();
+                    if (!allQuestions.some(q => q.questionId === labelImageQuestion.questionId)) {
+                        allQuestions.push(labelImageQuestion);
+                    }
+                    sessionStorage.removeItem('savedLabelImageQuestion');
+                    saveAddedItemsToLocalStorage(allQuestions);
+                }
+                
+                // --- Check for Sentence Correction Question ---
+                const sentenceCorrectionQuestionJSON = sessionStorage.getItem('savedSentenceCorrectionQuestion');
+                if (sentenceCorrectionQuestionJSON) {
+                    const sentenceCorrectionQuestion = JSON.parse(sentenceCorrectionQuestionJSON);
+                    sentenceCorrectionQuestion.questionId = sentenceCorrectionQuestion.questionId || 'sentenceCorrection_' + Date.now();
+                    if (!allQuestions.some(q => q.questionId === sentenceCorrectionQuestion.questionId)) {
+                        allQuestions.push(sentenceCorrectionQuestion);
+                    }
+                    sessionStorage.removeItem('savedSentenceCorrectionQuestion');
+                    saveAddedItemsToLocalStorage(allQuestions);
+                }
+
+                // --- Logic for Typing Question from session storage ---
+                const typingQuestionJSON = sessionStorage.getItem('typingQuestionForReview');
+                if (typingQuestionJSON) {
+                    const typingQuestion = JSON.parse(typingQuestionJSON);
+                    // Add questionType for the review page logic
+                    typingQuestion.questionType = "Typing";
+                    // Ensure it has a unique ID to avoid duplicates on refresh
+                    typingQuestion.questionId = typingQuestion.questionId || 'typing_' + Date.now();
+                    // Add to the main list if not already present
+                    if (!allQuestions.some(q => q.questionId === typingQuestion.questionId)) {
+                        allQuestions.push(typingQuestion);
+                    }
+                    // Clear it from session storage so it's not added again on refresh
+                    sessionStorage.removeItem('typingQuestionForReview');
+                    // Save the updated list back to local storage to persist it
+                    saveAddedItemsToLocalStorage(allQuestions);
+                }
+
+                // --- NEW: Check for Sentence Response Question from session storage ---
+                const sentenceResponseJSON = sessionStorage.getItem('interviewerReviewData');
+                if (sentenceResponseJSON) {
+                    const sentenceResponseQuestion = JSON.parse(sentenceResponseJSON);
+                    // Add a questionType and a unique ID
+                    sentenceResponseQuestion.questionType = "Sentence Response";
+                    sentenceResponseQuestion.questionId = sentenceResponseQuestion.questionId || 'sentenceResponse_' + Date.now();
+                    
+                    // Add to the main list if not already present
+                    if (!allQuestions.some(q => q.questionId === sentenceResponseQuestion.questionId)) {
+                        allQuestions.push(sentenceResponseQuestion);
+                    }
+                    
+                    // Clear it from session storage so it's not added again on refresh
+                    sessionStorage.removeItem('interviewerReviewData');
+                    
+                    // Save the updated list back to local storage to persist it
+                    saveAddedItemsToLocalStorage(allQuestions);
+                }
+
+
+                return allQuestions;
+            } catch (e) {
+                console.error("Error processing questions from storage:", e);
+                return [];
+            }
+        }
+
+        function saveAddedItemsToLocalStorage(questions) {
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(questions));
+            } catch (e) {
+                console.error("Error saving selected questions to local storage:", e);
+            }
+        }
+
+        function removeQuestionFromReviewPage(questionIdToRemove) {
+            showConfirmationModal("Are you sure you want to delete this question? This action cannot be undone.", () => {
+                const initialLength = addedToReviewItemsData.length;
+                addedToReviewItemsData = addedToReviewItemsData.filter(item => String(item.questionId) !== questionIdToRemove);
+                if (addedToReviewItemsData.length < initialLength) {
+                    saveAddedItemsToLocalStorage(addedToReviewItemsData);
+                    showCustomAlert('Question removed successfully!', 'success');
+                } else {
+                    showCustomAlert('Could not find the question to remove.', 'error');
+                    console.error('Question not found in data for ID:', questionIdToRemove);
+                }
+                displaySelectedQuestions(); // <-- This ensures immediate UI update
+            });
+        }
+
+        const freeEmailDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com', 'icloud.com'];
+
+        function isBusinessEmail(email) {
+            if (!email || email.indexOf('@') === -1) return false;
+            const domain = email.split('@')[1];
+            return !freeEmailDomains.includes(domain.toLowerCase());
+        }
+
+        function renderAddedReviewers() {
+            const addedReviewersContainer = document.getElementById('addedReviewersContainer');
+            addedReviewersContainer.innerHTML = '';
+            if (externalReviewers.length === 0) {
+                addedReviewersContainer.style.display = 'none';
+                return;
+            }
+            addedReviewersContainer.style.display = 'flex';
+
+            externalReviewers.forEach(reviewer => {
+                const reviewerItem = document.createElement('div');
+                reviewerItem.className = 'added-reviewer-item';
+                reviewerItem.dataset.id = reviewer.id;
+
+                reviewerItem.innerHTML = `
+                    <div class="reviewer-info">
+                        <span class="reviewer-name" title="${reviewer.name}">${reviewer.name}</span>
+                        <span class="reviewer-email" title="${reviewer.email}">${reviewer.email}</span>
+                        <span class="reviewer-password" data-password="${reviewer.password}">****</span>
+                    </div>
+                    <div class="reviewer-actions">
+                        <i class="fas fa-eye show-hide-password" title="Show/Hide Password"></i>
+                        <i class="fas fa-pen edit-reviewer" title="Edit"></i>
+                        <i class="fas fa-trash-alt remove-reviewer" title="Remove"></i>
+                    </div>
+                `;
+                addedReviewersContainer.appendChild(reviewerItem);
+            });
+        }
+
+        function handleAddOrUpdateReviewer() {
+            const externalNameInput = document.getElementById('externalName');
+            const externalEmailInput = document.getElementById('externalEmail');
+            const externalPasswordInput = document.getElementById('externalPassword');
+            const addExternalReviewerBtn = document.getElementById('addExternalReviewerBtn');
+
+            const name = externalNameInput.value.trim();
+            const email = externalEmailInput.value.trim();
+            const password = externalPasswordInput.value.trim();
+
+            if (!name || !email || !password) {
+                showCustomAlert("Please fill all reviewer fields.", "error");
+                return;
+            }
+            if (!isBusinessEmail(email)) {
+                showCustomAlert("Please enter a valid business email address. Public domains like gmail.com are not allowed.", "error");
+                return;
+            }
+
+            if (editingReviewerId) {
+                const reviewer = externalReviewers.find(r => r.id === editingReviewerId);
+                if (reviewer) {
+                    reviewer.name = name;
+                    reviewer.email = email;
+                    reviewer.password = password;
+                }
+                editingReviewerId = null;
+                addExternalReviewerBtn.textContent = 'ADD';
+            } else {
+                const newReviewer = { id: Date.now(), name, email, password };
+                externalReviewers.push(newReviewer);
+            }
+            
+            renderAddedReviewers();
+            
+            externalNameInput.value = '';
+            externalEmailInput.value = '';
+            externalPasswordInput.value = '';
+            externalNameInput.focus();
+        }
+
+        function updateInviteModalFields() {
+            const externalReviewerRadio = document.getElementById('externalReviewerRadio');
+            const externalReviewerFieldsWrapper = document.getElementById('externalReviewerFieldsWrapper');
+            const teamMemberFields = document.getElementById('teamMemberFields');
+
+            if (externalReviewerRadio.checked) {
+                externalReviewerFieldsWrapper.style.display = 'flex';
+                teamMemberFields.style.display = 'none';
+            } else {
+                externalReviewerFieldsWrapper.style.display = 'none';
+                teamMemberFields.style.display = 'flex';
+            }
+        }
+
+        // --- Recording Functions (Unified for Video and Audio) ---
+        async function startRecording(questionId, type) {
+            const mediaElement = document.getElementById(`${type}Player-${questionId}`);
+            const startBtn = document.getElementById(`startRecordingBtn-${questionId}`);
+            const stopBtn = document.getElementById(`stopRecordingBtn-${questionId}`);
+            const retakeBtn = document.getElementById(`retakeBtn-${questionId}`);
+            const submitBtn = document.getElementById(`submitBtn-${questionId}`);
+            const timeLeftSpan = document.getElementById(`timeLeft-${questionId}`);
+            const briefAnswerTextarea = document.getElementById(`briefAnswerText-${questionId}`);
+            
+            const customAudioPlayback = document.getElementById(`customAudioPlayback-${questionId}`);
+            const playPauseBtn = customAudioPlayback ? customAudioPlayback.querySelector('.play-pause-audio-btn') : null;
+            const playPauseIcon = playPauseBtn ? playPauseBtn.querySelector('i') : null;
+            const audioDurationSpan = customAudioPlayback ? customAudioPlayback.querySelector('.audio-duration') : null;
+
+            const questionData = addedToReviewItemsData.find(q => String(q.questionId) === questionId);
+            if (!questionData) {
+                showCustomAlert("Error: Question data not found for recording.", "error");
+                return;
+            }
+
+            let initialTimeSeconds = 0;
+            if (questionData.time) {
+                const timeParts = questionData.time.split('-').map(p => parseInt(p, 10) || 0);
+                initialTimeSeconds = (timeParts[0] * 60) + timeParts[1];
+            }
+            const maxRetakes = parseInt(questionData.maxRetakes) || 3;
+
+            if (!recordingStates[questionId]) {
+                recordingStates[questionId] = {
+                    mediaRecorder: null, recordedChunks: [], timerInterval: null,
+                    timeLeftSeconds: initialTimeSeconds, retakesRemaining: maxRetakes,
+                    currentStream: null, recordedBlobUrl: null, briefAnswer: ""
+                };
+            }
+
+            const state = recordingStates[questionId];
+
+            startBtn.disabled = true;
+
+            try {
+                const constraints = type === 'video' ? { video: true, audio: true } : { audio: true, video: false };
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                
+                // --- Successfully got permission and stream ---
+                
+                state.currentStream = stream;
+                
+                stopBtn.disabled = false;
+                retakeBtn.disabled = true; 
+                submitBtn.disabled = true; 
+                briefAnswerTextarea.disabled = true;
+
+                mediaElement.srcObject = stream;
+                if(type === 'video') {
+                    mediaElement.play();
+                    mediaElement.style.display = 'block'; 
+                }
+
+                if (type === 'audio' && customAudioPlayback) {
+                    customAudioPlayback.style.display = 'flex';
+                    customAudioPlayback.classList.add('recording');
+                    customAudioPlayback.classList.remove('recorded', 'playing');
+                    if (playPauseBtn) playPauseBtn.disabled = true;
+                    if (playPauseIcon) {
+                        playPauseIcon.className = 'fas fa-microphone-alt';
+                    }
+                }
+
+                state.recordedChunks = [];
+                state.mediaRecorder = new MediaRecorder(stream, { mimeType: type === 'video' ? 'video/webm' : 'audio/webm' });
+
+                state.mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) state.recordedChunks.push(event.data);
+                };
+
+                state.mediaRecorder.onstop = () => {
+                    const blob = new Blob(state.recordedChunks, { type: state.mediaRecorder.mimeType });
+                    state.recordedBlobUrl = URL.createObjectURL(blob);
+                    
+                    mediaElement.srcObject = null; 
+                    mediaElement.src = state.recordedBlobUrl; 
+                    if (type === 'video') mediaElement.controls = true;
+                    mediaElement.loop = false;
+
+                    if (state.currentStream) {
+                        state.currentStream.getTracks().forEach(track => track.stop());
+                        state.currentStream = null;
+                    }
+
+                    startBtn.disabled = true; 
+                    stopBtn.disabled = true;
+                    retakeBtn.disabled = (state.retakesRemaining <= 0); 
+                    submitBtn.disabled = false;
+                    briefAnswerTextarea.disabled = false; 
+
+                    if (type === 'audio' && customAudioPlayback) {
+                        customAudioPlayback.classList.remove('recording', 'playing');
+                        customAudioPlayback.classList.add('recorded');
+                        if (playPauseBtn) playPauseBtn.disabled = false;
+                        if (playPauseIcon) playPauseIcon.className = 'fas fa-play';
+
+                        const audioPlayer = document.getElementById(`audioPlayer-${questionId}`);
+                        audioPlayer.src = state.recordedBlobUrl;
+                        audioPlayer.onloadedmetadata = () => {
+                            if (audioDurationSpan) {
+                                audioDurationSpan.textContent = `${formatTimeFromSeconds(0)} / ${formatTimeFromSeconds(audioPlayer.duration)}`;
+                            }
+                        };
+                        if (audioPlayer.readyState >= 2 && audioDurationSpan) {
+                             audioDurationSpan.textContent = `${formatTimeFromSeconds(0)} / ${formatTimeFromSeconds(audioPlayer.duration)}`;
+                        }
+                    }
+                };
+
+                state.mediaRecorder.start();
+                showCustomAlert("Recording started!", "success", 2000);
+
+                let elapsedSeconds = 0;
+                timeLeftSpan.textContent = formatTimeFromSeconds(initialTimeSeconds);
+                clearInterval(state.timerInterval); 
+                state.timerInterval = setInterval(() => {
+                    elapsedSeconds++;
+                    const remaining = initialTimeSeconds - elapsedSeconds;
+                    timeLeftSpan.textContent = formatTimeFromSeconds(remaining > 0 ? remaining : 0);
+                    
+                    if (type === 'audio' && audioDurationSpan) {
+                        audioDurationSpan.textContent = `${formatTimeFromSeconds(elapsedSeconds)} / ${formatTimeFromSeconds(initialTimeSeconds)}`;
+                    }
+
+                    if (remaining <= 0) {
+                        if (state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+                            state.mediaRecorder.stop();
+                        }
+                    }
+                }, 1000);
+
+            } catch (err) {
+                console.error(`Error accessing ${type} camera/mic:`, err);
+                showCustomAlert(`<b>Permission Denied</b><br>${type === 'video' ? 'Camera' : 'Microphone'} access was denied. Please check your browser settings to allow access and try again.`, "error", 10000);
+                startBtn.disabled = false; 
+                stopBtn.disabled = true;
+                if (state.currentStream) {
+                    state.currentStream.getTracks().forEach(track => track.stop());
+                    state.currentStream = null;
+                }
+            }
+        }
+
+        function stopRecording(questionId) {
+            const state = recordingStates[questionId];
+            if (state && state.mediaRecorder && state.mediaRecorder.state === 'recording') {
+                state.mediaRecorder.stop();
+                clearInterval(state.timerInterval);
+                showCustomAlert("Recording stopped.", "info", 2000);
+            }
+        }
+
+        function retakeRecording(questionId, type) {
+            const state = recordingStates[questionId];
+            const questionData = addedToReviewItemsData.find(q => String(q.questionId) === questionId);
+            const initialMaxRetakes = parseInt(questionData.maxRetakes) || 3;
+            
+            const customAudioPlayback = document.getElementById(`customAudioPlayback-${questionId}`);
+            const playPauseBtn = customAudioPlayback ? customAudioPlayback.querySelector('.play-pause-audio-btn') : null;
+            const playPauseIcon = playPauseBtn ? playPauseBtn.querySelector('i') : null;
+            const audioDurationSpan = customAudioPlayback ? customAudioPlayback.querySelector('.audio-duration') : null;
+
+            if (state && state.retakesRemaining > 0) {
+                state.retakesRemaining--;
+                document.getElementById(`retakesRemaining-${questionId}`).textContent = state.retakesRemaining;
+                
+                if (state.recordedBlobUrl) {
+                    URL.revokeObjectURL(state.recordedBlobUrl);
+                    state.recordedBlobUrl = null;
+                    if (type === 'video') questionData.candidateVideoUrl = null;
+                    else if (type === 'audio') questionData.candidateAudioUrl = null;
+                    saveAddedItemsToLocalStorage(addedToReviewItemsData);
+                }
+                state.recordedChunks = [];
+                
+                const mediaElement = document.getElementById(`${type}Player-${questionId}`);
+                mediaElement.src = '';
+                mediaElement.srcObject = null;
+                mediaElement.controls = false;
+                if (type === 'video') mediaElement.style.display = 'none';
+
+                let initialTimeSeconds = 0;
+                if (questionData.time) {
+                    const timeParts = questionData.time.split('-').map(p => parseInt(p, 10) || 0);
+                    initialTimeSeconds = (timeParts[0] * 60) + timeParts[1];
+                }
+                state.timeLeftSeconds = initialTimeSeconds;
+                document.getElementById(`timeLeft-${questionId}`).textContent = formatTimeFromSeconds(state.timeLeftSeconds);
+
+                if (type === 'audio' && customAudioPlayback) {
+                    customAudioPlayback.classList.remove('recording', 'recorded', 'playing');
+                    if (playPauseBtn) playPauseBtn.disabled = true;
+                    if (playPauseIcon) playPauseIcon.className = 'fas fa-play';
+                    if (audioDurationSpan) {
+                        audioDurationSpan.textContent = `${formatTimeFromSeconds(0)} / ${formatTimeFromSeconds(initialTimeSeconds)}`;
+                    }
+                }
+
+                document.getElementById(`briefAnswerText-${questionId}`).value = '';
+                state.briefAnswer = '';
+                questionData.candidateBriefAnswer = '';
+
+                document.getElementById(`startRecordingBtn-${questionId}`).disabled = false;
+                document.getElementById(`stopRecordingBtn-${questionId}`).disabled = true;
+                document.getElementById(`retakeBtn-${questionId}`).disabled = true;
+                document.getElementById(`submitBtn-${questionId}`).disabled = true;
+                document.getElementById(`briefAnswerText-${questionId}`).disabled = true; 
+
+                showCustomAlert(`Retake #${initialMaxRetakes - state.retakesRemaining} initiated.`, "info", 2000);
+            } else {
+                showCustomAlert("No retakes remaining.", "error");
+            }
+        }
+
+        function submitRecording(questionId, type) {
+            const state = recordingStates[questionId];
+            if (state && state.recordedBlobUrl) {
+                const questionIndex = addedToReviewItemsData.findIndex(q => String(q.questionId) === questionId);
+                if (questionIndex > -1) {
+                    if (type === 'video') {
+                        addedToReviewItemsData[questionIndex].candidateVideoUrl = state.recordedBlobUrl;
+                        addedToReviewItemsData[questionIndex].videoAnswerTimestamp = new Date().toISOString();
+                    } else if (type === 'audio') {
+                        addedToReviewItemsData[questionIndex].candidateAudioUrl = state.recordedBlobUrl;
+                        addedToReviewItemsData[questionIndex].audioAnswerTimestamp = new Date().toISOString();
+                    }
+                    addedToReviewItemsData[questionIndex].candidateBriefAnswer = document.getElementById(`briefAnswerText-${questionId}`).value;
+                    saveAddedItemsToLocalStorage(addedToReviewItemsData);
+                    showCustomAlert(`${type === 'video' ? 'Video' : 'Audio'} answer submitted successfully!`, "success", 3000);
+                } else {
+                    showCustomAlert("Error: Could not find question to update.", "error");
+                }
+                
+                document.getElementById(`startRecordingBtn-${questionId}`).disabled = true;
+                document.getElementById(`stopRecordingBtn-${questionId}`).disabled = true;
+                document.getElementById(`retakeBtn-${questionId}`).disabled = true;
+                document.getElementById(`submitBtn-${questionId}`).disabled = true;
+
+            } else {
+                showCustomAlert(`No ${type} recorded to submit.`, "error");
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- DOM Elements ---
+            const selectedQuestionsDisplay = document.getElementById('selected-questions-display');
+            const reviewPageTitle = document.getElementById('review-page-title');
+            const reviewPageTotalTimeDisplay = document.getElementById('review-page-total-time');
+            const backToAssessmentBtn = document.getElementById('backToAssessmentBtn');
+            const addNewQuestionBtnReview = document.getElementById('addNewQuestionBtnReview');
+            const questionLibraryBtnReview = document.getElementById('questionLibraryBtnReview');
+            const nextReviewPageBtn = document.getElementById('nextReviewPageBtn');
+            const nextActionsContainer = document.getElementById('next-actions-container');
+            const nextActionSaveAndProceed = document.getElementById('nextActionSaveAndProceed');
+            const nextActionInviteForReview = document.getElementById('nextActionInviteForReview');
+            const inviteReviewModalOverlay = document.getElementById('inviteReviewModalOverlay');
+            const inviteReviewModalCloseBtn = document.getElementById('inviteReviewModalCloseBtn');
+            const externalReviewerRadio = document.getElementById('externalReviewerRadio');
+            const teamMemberRadio = document.getElementById('teamMemberRadio');
+            const shareViaEmailBtn = document.getElementById('shareViaEmailBtn');
+            const addExternalReviewerBtn = document.getElementById('addExternalReviewerBtn');
+            const addedReviewersContainer = document.getElementById('addedReviewersContainer');
+            const externalNameInput = document.getElementById('externalName');
+            const externalEmailInput = document.getElementById('externalEmail');
+            const externalPasswordInput = document.getElementById('externalPassword');
+            const profileMenuContainer = document.getElementById('profileMenuContainer'); 
+            const profileDropdown = document.getElementById('profileDropdown'); 
+            const cartItemCountHeaderDisplay = document.getElementById('cart-item-count-display'); 
+            const cartIconTrigger = document.getElementById('cart-icon-trigger');
+            const questionListModalOverlay = document.getElementById('questionListModalOverlay');
+            const questionListModalCloseBtn = document.getElementById('questionListModalCloseBtn');
+            const questionListModalFooterCloseBtn = document.getElementById('questionListModalFooterCloseBtn');
+
+
+            let currentAssessmentName = "Untitled Assessment";
+
+            function updateCartIconCounter() { 
+                if (cartItemCountHeaderDisplay) {
+                    if (addedToReviewItemsData.length > 0) {
+                        cartItemCountHeaderDisplay.textContent = addedToReviewItemsData.length;
+                        cartItemCountHeaderDisplay.style.display = 'flex';
+                    } else {
+                        cartItemCountHeaderDisplay.style.display = 'none';
+                    }
+                }
+            }
+
+            function displaySelectedQuestions() {
+                addedToReviewItemsData = getAddedItemsFromLocalStorage(); // Always fetch the latest from storage
+                // Debug: log parsed questions and assessment name
+                try {
+                    console.log('[DEBUG] interviewer_page: parsed addedToReviewItemsData ->', addedToReviewItemsData);
+                    console.log('[DEBUG] interviewer_page: sessionStorage[assessmentName] ->', sessionStorage.getItem('assessmentName'));
+                } catch(e) {}
+                // ...existing code...
+currentAssessmentName = sessionStorage.getItem('assessmentName') || "Untitled Assessment";
+// ...existing code...
+
+                reviewPageTitle.textContent = `${currentAssessmentName}`; // Simplified title display
+
+                let totalReviewSeconds = 0;
+                addedToReviewItemsData.forEach(item => {
+                    // *** BUG FIX: Handle both ':' and '-' as time separators ***
+                    const timeString = item.time || "0:00";
+                    let parts;
+                    if (timeString.includes(':')) {
+                        parts = timeString.split(':');
+                    } else {
+                        parts = timeString.split('-');
+                    }
+                    const minutes = parseInt(parts[0], 10) || 0;
+                    const seconds = parseInt(parts[1], 10) || 0;
+                    totalReviewSeconds += (minutes * 60) + seconds;
+                });
+
+                const formattedReviewTime = formatTimeFromSeconds(totalReviewSeconds, totalReviewSeconds >= 3600);
+                reviewPageTotalTimeDisplay.textContent = `(${addedToReviewItemsData.length} Qs, ${formattedReviewTime})`;
+
+                selectedQuestionsDisplay.innerHTML = ''; // Clear previous content
+
+                if (addedToReviewItemsData.length === 0) {
+                    selectedQuestionsDisplay.innerHTML = '<p style="text-align:center; color: var(--text-color-muted); padding: 40px 0; font-size: 1.1em;">No questions selected for review. <br><br> Use the buttons below to add questions.</p>';
+                } else {
+                    addedToReviewItemsData.forEach((questionData, index) => {
+                        const questionFullText = questionData.questionTextFull || questionData.questionText || questionData.description || '';
+                        const questionType = questionData.questionType || 'N/A';
+                        const questionId = questionData.questionId;
+                        const minLines = questionData.minLines || 5; // For Essay Type
+                        
+                        let finalQuestionTextForDisplay = `Q${index + 1}: ${questionFullText}`;
+                        if(questionData.title) {
+                             finalQuestionTextForDisplay = `Q${index + 1}: ${questionData.title} <br> <p>${questionData.description || questionFullText}</p>`;
+                        }
+
+                        let optionsHTML = '';
+
+                        let initialTimeSeconds = 0;
+                        if (questionData.time) {
+                            // *** BUG FIX: Also apply the fix here for individual question timing ***
+                            const timeString = questionData.time || "0:00";
+                            let parts;
+                            if (timeString.includes(':')) {
+                                parts = timeString.split(':');
+                            } else {
+                                parts = timeString.split('-');
+                            }
+                            const minutes = parseInt(parts[0], 10) || 0;
+                            const seconds = parseInt(parts[1], 10) || 0;
+                            initialTimeSeconds = (minutes * 60) + seconds;
+                        }
+                        const initialMaxRetakes = parseInt(questionData.maxRetakes) || 3;
+
+
+                        // Initialize recordingStates for the current question
+                        if (!recordingStates[questionId]) {
+                            recordingStates[questionId] = {
+                                mediaRecorder: null, recordedChunks: [], timerInterval: null,
+                                timeLeftSeconds: initialTimeSeconds,
+                                retakesRemaining: initialMaxRetakes,
+                                currentStream: null,
+                                recordedBlobUrl: null, // This will be set below based on questionData
+                                briefAnswer: ""
+                            };
+                        }
+                        const state = recordingStates[questionId];
+
+                        // Set recordedBlobUrl and briefAnswer from questionData if they exist
+                        if (questionType === 'Video' && questionData.candidateVideoUrl) {
+                            state.recordedBlobUrl = questionData.candidateVideoUrl;
+                            state.briefAnswer = questionData.candidateBriefAnswer || "";
+                        } else if (questionType === 'Audio Recording' && questionData.candidateAudioUrl) {
+                            state.recordedBlobUrl = questionData.candidateAudioUrl;
+                            state.briefAnswer = questionData.candidateBriefAnswer || "";
+                        }
+
+                        // --- UPDATED: Handle Classification question type from real data ---
+                        if (questionType === "Classification") {
+                            const dropValues = questionData.dropValues || [];
+                            let dropValuesWithImages = questionData.dropValuesWithImages || [];
+                            const classNames = questionData.classNames || [];
+                            let correctAnswers = questionData.correctAnswers || {};
+
+                            // Debug logging
+                            console.log('Classification Debug:', {
+                                questionData: questionData,
+                                dropValues: dropValues,
+                                dropValuesWithImages: dropValuesWithImages,
+                                correctAnswers: correctAnswers
+                            });
+
+                            // If dropValuesWithImages is empty but we have dropValues, try to reconstruct from dropValues
+                            if (dropValuesWithImages.length === 0 && dropValues.length > 0) {
+                                console.log('Reconstructing dropValuesWithImages from dropValues');
+                                dropValuesWithImages = dropValues.map(item => {
+                                    if (typeof item === 'string') {
+                                        return { text: item, dataUrl: null, isImage: false };
+                                    }
+                                    return item;
+                                });
+                            }
+
+                            // Handle case where correctAnswers values might be strings instead of objects
+                            Object.keys(correctAnswers).forEach(category => {
+                                const items = correctAnswers[category];
+                                if (Array.isArray(items)) {
+                                    correctAnswers[category] = items.map(item => {
+                                        if (typeof item === 'string') {
+                                            // Check if this string corresponds to an image in dropValuesWithImages
+                                            const matchingImage = dropValuesWithImages.find(dvwi => 
+                                                dvwi.text === item && dvwi.isImage && dvwi.dataUrl
+                                            );
+                                            if (matchingImage) {
+                                                return matchingImage;
+                                            }
+                                            return { text: item, dataUrl: null, isImage: false };
+                                        }
+                                        return item;
+                                    });
+                                }
+                            });
+
+                            console.log('After processing:', {
+                                dropValuesWithImages: dropValuesWithImages,
+                                correctAnswers: correctAnswers
+                            });
+
+                            optionsHTML = `<div class="classification-container">
+                                <h5 class="classification-section-title">Items to Classify:</h5>
+                                <div class="original-items-box">`;
+
+                            // Use dropValuesWithImages if available, otherwise fallback to dropValues
+                            const itemsToDisplay = dropValuesWithImages.length > 0 ? dropValuesWithImages : dropValues.map(item => ({text: item, dataUrl: null, isImage: false}));
+                            
+                            if (itemsToDisplay.length > 0) {
+                                itemsToDisplay.forEach(item => {
+                                    console.log('Processing item:', item, 'Type:', typeof item);
+                                    
+                                    if (typeof item === 'object' && item.dataUrl && item.isImage) {
+                                        // Display image
+                                        console.log('Displaying image:', item.dataUrl);
+                                        optionsHTML += `<span class="classified-item-tag">
+                                            <img src="${item.dataUrl}" alt="${item.text}" style="max-width: 80px; max-height: 40px; object-fit: contain; vertical-align: middle; border-radius: 4px;">
+                                        </span>`;
+                                    } else {
+                                        // Display text
+                                        const displayText = typeof item === 'object' ? item.text : item;
+                                        console.log('Displaying text:', displayText);
+                                        optionsHTML += `<span class="classified-item-tag">${displayText}</span>`;
+                                    }
+                                });
+                            } else {
+                                optionsHTML += `<p style="color: var(--text-color-muted);">No items defined.</p>`;
+                            }
+
+                            optionsHTML += `</div>
+                                <h5 class="classification-section-title">Correct Classification (Answer Key):</h5>
+                                <div class="user-classification-box">`;
+
+                            if (classNames.length > 0) {
+                                classNames.forEach(category => {
+                                    const classifiedItems = correctAnswers[category] || [];
+                                    console.log(`Category ${category} items:`, classifiedItems);
+                                    optionsHTML += `<div class="classification-category">
+                                        <h6 class="classification-category-title">${category}</h6>
+                                        <div class="classification-drop-zone">`;
+
+                                    if (classifiedItems.length > 0) {
+                                        classifiedItems.forEach(item => {
+                                            console.log('Processing classified item:', item, 'Type:', typeof item);
+                                            
+                                            if (typeof item === 'object' && item.dataUrl && item.isImage) {
+                                                // Display image in classified items
+                                                console.log('Displaying classified image:', item.dataUrl);
+                                                optionsHTML += `<span class="classified-item-tag">
+                                                    <img src="${item.dataUrl}" alt="${item.text}" style="max-width: 80px; max-height: 40px; object-fit: contain; vertical-align: middle; border-radius: 4px;">
+                                                </span>`;
+                                            } else {
+                                                // Display text in classified items
+                                                const displayText = typeof item === 'object' ? item.text : item;
+                                                console.log('Displaying classified text:', displayText);
+                                                optionsHTML += `<span class="classified-item-tag">${displayText}</span>`;
+                                            }
+                                        });
+                                    }
+                                    // The :empty pseudo-element with ::after will handle the "No items" text via CSS.
+
+                                    optionsHTML += `</div></div>`;
+                                });
+                            } else {
+                                optionsHTML += `<p style="color: var(--text-color-muted);">No categories defined.</p>`;
+                            }
+
+                            optionsHTML += `</div></div>`;
+                        }
+                        else if (questionType === "Resequence") {
+                            optionsHTML = '<p><strong>Correct Order:</strong></p><ol class="review-resequence-list">';
+                            if (questionData.resequenceChoices && questionData.resequenceChoices.length > 0) {
+                                // The correct order is simply the order in resequenceChoices
+                                questionData.resequenceChoices.forEach((choice, choiceIndex) => {
+                                    optionsHTML += `<li class="review-resequence-item">
+                                        <span class="resequence-letter">${String.fromCharCode(65 + choiceIndex)}.</span>
+                                        <div class="resequence-content">`;
+                                    
+                                    if (choice.mode === 'text' || choice.mode === 'both') {
+                                        optionsHTML += `<span class="resequence-text">${choice.text}</span>`;
+                                    }
+                                    if (choice.mode === 'image' || choice.mode === 'both') {
+                                        if(choice.dataUrl) {
+                                            optionsHTML += `<img src="${choice.dataUrl}" alt="Choice Image" class="resequence-image">`;
+                                        }
+                                    }
+                                    optionsHTML += `</div></li>`;
+                                });
+                            }
+                            optionsHTML += '</ol>';
+                        }
+                        else if (questionType === "Label an Image") {
+                            const imageUrl = questionData.imageUrl || 'https://placehold.co/600x400/eef2f9/333?text=Image+Not+Found';
+                            const labels = questionData.labels || [];
+
+                            optionsHTML = `<div class="label-image-container">
+                                <img src="${imageUrl}" alt="Image for labeling" onerror="this.onerror=null;this.src='https://placehold.co/600x400/eef2f9/333?text=Image+Load+Error';">`;
+
+                            labels.forEach((label, labelIndex) => {
+                                // Position labels based on percentage coordinates (x, y)
+                                const left = label.x || 0;
+                                const top = label.y || 0;
+                                optionsHTML += `
+                                    <div class="image-label-dot" style="left: ${left}%; top: ${top}%;">
+                                        ${labelIndex + 1}
+                                        <span class="image-label-text">${label.text}</span>
+                                    </div>
+                                `;
+                            });
+
+                            optionsHTML += `</div>`;
+                        }
+                        else if (questionType === "Sentence Correction") {
+                            const options = questionData.options || [];
+                            const correctAnswers = questionData.correctAnswers || [];
+                            optionsHTML = '<ul class="review-options-list">';
+                            const inputType = correctAnswers.length > 1 ? "checkbox" : "radio"; // *** FIX: Dynamic input type
+                            options.forEach((option, optIndex) => {
+                                const isCorrect = correctAnswers.includes(optIndex);
+                                const inputName = (inputType === "radio") ? `review-sc-${questionId}` : `review-sc-${questionId}-option-${optIndex}`;
+                                optionsHTML += `
+                                    <li style="justify-content: space-between;">
+                                        <div>
+                                            <input type="${inputType}" name="${inputName}" disabled ${isCorrect ? 'checked' : ''}>
+                                            <label style="margin-left: 8px;">${option}</label>
+                                        </div>
+                                        ${isCorrect ? '<i class="fas fa-check-circle" style="color: var(--success-color);"></i>' : ''}
+                                    </li>`;
+                            });
+                            optionsHTML += '</ul>';
+                        }
+                        else if (questionType === "Text Entry") {
+                            optionsHTML = `<div class="answer-container" style="display: flex; align-items: center; gap: 0.75rem; margin-top: 1rem;">
+                        <span class="answer-label" style="font-weight: 600; color: #374151;">Answers:</span>
+                        <span style="font-size: 1rem; color: #111827;">
+                                                ${(questionData.options && questionData.options.length > 0) 
+                                                    ? questionData.options.join(', ') 
+                                                    : 'No answer provided'}
+                        </span>
+                        </div>`;
+                        }
+                        else if (questionType === "Text Drop Down") {
+                            const options = questionData.options || [];
+                            const correctAnswers = questionData.correctAnswers || [];
+                            let dropdown = `<select disabled style="padding: 5px 8px; border-radius: 4px; border: 1px solid #ccc; background-color: #fff; font-family: var(--font-family-sans); font-size: 13px; -webkit-appearance: none; -moz-appearance: none; appearance: none;">`;
+                            options.forEach((option, optIndex) => {
+                                const isCorrect = correctAnswers.includes(optIndex);
+                                dropdown += `<option value="${option}" ${isCorrect ? 'selected' : ''}>${option}</option>`;
+                            });
+                            dropdown += `</select>`;
+                            
+                            finalQuestionTextForDisplay = questionFullText.includes("...")
+                                ? `Q${index + 1}: ${questionFullText.replace("...", dropdown)}`
+                                : `Q${index + 1}: ${questionFullText} ${dropdown}`;
+                            
+                            optionsHTML = '<ul class="review-options-list">';
+                            options.forEach((option, optIndex) => {
+                                const isCorrect = correctAnswers.includes(optIndex);
+                                optionsHTML += `
+                                    <li style="justify-content: space-between;">
+                                        <div>
+                                            <input type="radio" name="review-dropdown-preview-${questionId}" disabled ${isCorrect ? 'checked' : ''}>
+                                            <label style="margin-left: 8px;">${option}</label>
+                                        </div>
+                                        ${isCorrect ? '<i class="fas fa-check-circle" style="color: var(--success-color);"></i>' : ''}
+                                    </li>`;
+                            });
+                            optionsHTML += '</ul>';
+                        }
+                        else if (questionType === "Essay Type") {
+                            optionsHTML = `<textarea placeholder="Candidate response area..." rows="${minLines}" style="width: 100%; margin-top: 10px; padding: 8px; border-radius: 4px; border: 1px solid #ccc;" disabled></textarea>`;
+                        }
+                        else if (questionType === "Typing") {
+                            const expectedAnswerParagraph = questionData.expectedAnswer || '(No expected answer provided)';
+                            optionsHTML = `
+                                <div class="review-section" style="margin-top: 15px; padding: 10px; border-top: 1px solid #eee;">
+                                    <h5 style="font-size: 14px; color: #555; margin-bottom: 8px; font-weight: 600;">Expected Answer:</h5>
+                                    <div style="background-color: #f8f9fa; border: 1px solid #e9ecef; border-radius: 6px; padding: 15px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-wrap: break-word;">${expectedAnswerParagraph}</div>
+                                </div>
+                                <div class="review-section" style="margin-top: 15px; padding: 10px;">
+                                    <h5 style="font-size: 14px; color: #555; margin-bottom: 8px; font-weight: 600;">Candidate response</h5>
+                                    <textarea placeholder="Candidate response area..." rows="8" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; resize: vertical; background-color: #fff;" disabled></textarea>
+                                </div>
+                            `;
+                        }
+                        else if (questionType === "Video") {
+                            optionsHTML = `
+                                <div class="recording-section">
+                                    <video id="videoPlayer-${questionId}" autoplay ${state.recordedBlobUrl ? 'controls' : 'muted'} style="${state.recordedBlobUrl || state.currentStream ? 'display:block;' : 'display:none;'}" src="${state.recordedBlobUrl || ''}"></video>
+                                    <div class="recording-controls">
+                                        <button id="startRecordingBtn-${questionId}" class="btn btn-record">
+                                            <i class="fas fa-video"></i> Start Recording
+                                        </button>
+                                        <button id="stopRecordingBtn-${questionId}" class="btn btn-stop" disabled>
+                                            <i class="fas fa-stop"></i> Stop
+                                        </button>
+                                        <button id="retakeBtn-${questionId}" class="btn btn-retake" disabled>
+                                            <i class="fas fa-redo"></i> Retake
+                                        </button>
+                                        <button id="submitBtn-${questionId}" class="btn btn-submit" disabled>
+                                            <i class="fas fa-paper-plane"></i> Submit
+                                        </button>
+                                    </div>
+                                    <div class="recording-status-info">
+                                        <span><i class="fas fa-clock"></i> Time Left: <span id="timeLeft-${questionId}">${formatTimeFromSeconds(state.timeLeftSeconds)}</span></span>
+                                        <span><i class="fas fa-sync-alt"></i> Retakes: <span id="retakesRemaining-${questionId}">${state.retakesRemaining}</span></span>
+                                    </div>
+                                    <textarea id="briefAnswerText-${questionId}" class="brief-answer-input" placeholder="Type brief answer here..." disabled>${state.briefAnswer}</textarea>
+                                </div>
+                            `;
+                        }
+                        else if (questionType === "Audio Recording") { 
+                            optionsHTML = `
+                                <div class="recording-section">
+                                    <audio id="audioPlayer-${questionId}" src="${state.recordedBlobUrl || ''}"></audio>
+
+                                    <div class="custom-audio-playback" id="customAudioPlayback-${questionId}">
+                                        <button class="play-pause-audio-btn" data-question-id="${questionId}" disabled>
+                                            <i class="fas fa-play"></i>
+                                        </button>
+                                        <span class="audio-waveform-icon">
+                                            <svg viewBox="0 0 100 30" preserveAspectRatio="none">
+                                                <path d="M 0,15 Q 5,30 10,15 T 20,15 Q 25,0 30,15 T 40,15 Q 45,30 50,15 T 60,15 Q 65,0 70,15 T 80,15 Q 85,30 90,15 T 100,15" stroke-width="2" fill="none"/>
+                                            </svg>
+                                            <span class="audio-duration">${formatTimeFromSeconds(0)} / ${formatTimeFromSeconds(initialTimeSeconds)}</span>
+                                        </span>
+                                    </div>
+
+                                    <div class="recording-controls">
+                                        <button id="startRecordingBtn-${questionId}" class="btn btn-record">
+                                            <i class="fas fa-microphone"></i> Start Recording
+                                        </button>
+                                        <button id="stopRecordingBtn-${questionId}" class="btn btn-stop" disabled>
+                                            <i class="fas fa-stop"></i> Stop
+                                        </button>
+                                        <button id="retakeBtn-${questionId}" class="btn btn-retake" disabled>
+                                            <i class="fas fa-redo"></i> Retake
+                                        </button>
+                                        <button id="submitBtn-${questionId}" class="btn btn-submit" disabled>
+                                            <i class="fas fa-paper-plane"></i> Submit
+                                        </button>
+                                    </div>
+                                    <div class="recording-status-info">
+                                        <span><i class="fas fa-clock"></i> Time Left: <span id="timeLeft-${questionId}">${formatTimeFromSeconds(state.timeLeftSeconds)}</span></span>
+                                        <span><i class="fas fa-sync-alt"></i> Retakes: <span id="retakesRemaining-${questionId}">${state.retakesRemaining}</span></span>
+                                    </div>
+                                    <textarea id="briefAnswerText-${questionId}" class="brief-answer-input" placeholder="Type brief answer here..." disabled>${state.briefAnswer}</textarea>
+                                </div>
+                            `;
+                        }
+                         // --- NEW: Handle Sentence Response ---
+                        else if (questionType === "Sentence Response") {
+                            const descriptionText = questionData.description || '(No description provided)';
+                            finalQuestionTextForDisplay = `Q${index + 1}: ${questionData.title || 'Sentence Response Question'}`;
+                            optionsHTML = `
+                                <div class="description-review-container">
+                                    <div class="description-review-box">
+                                        ${descriptionText}
+                                    </div>
+                                    <button class="listen-to-description-btn" data-description="${descriptionText}">
+                                        <i class="fa-solid fa-volume-high"></i> Listen to description
+                                    </button>
+                                </div>
+                            `;
+                        }
+                        else if (questionData.options && questionData.options.length > 0) {
+                            const options = questionData.options;
+                            const correctAnswers = questionData.correctAnswers || [];
+                            const isMcq = questionType.startsWith("Multiple Choice");
+                            const isMultiSelect = questionType.startsWith("Multiple Selection");
+                            const isTrueFalse = questionType.startsWith("True or False");
+
+                            if (isMcq || isMultiSelect || isTrueFalse || questionType === "Pseudo Code") {
+                                optionsHTML = '<ul class="review-options-list">';
+                                // *** CHANGE: Use checkbox if more than one correct answer is set or if type is multi-select
+                                const inputType = (isMultiSelect || correctAnswers.length > 1) ? "checkbox" : "radio";
+                                options.forEach((option, optIndex) => {
+                                    const inputName = (inputType === "radio") ? `review-question-${questionId}` : `review-question-${questionId}-option-${optIndex}`;
+                                    const isCorrect = correctAnswers.includes(optIndex);
+                                    optionsHTML += `
+                                        <li style="justify-content: space-between;">
+                                            <div>
+                                                <input type="${inputType}" name="${inputName}" id="review-${questionId}-option-${optIndex}" value="${optIndex}" ${isCorrect ? 'checked' : ''} disabled>
+                                                <label for="review-${questionId}-option-${optIndex}" style="margin-left: 8px;">${option}</label>
+                                            </div>
+                                            ${isCorrect ? '<i class="fas fa-check-circle" style="color: var(--success-color);"></i>' : ''}
+                                        </li>`;
+                                });
+                                optionsHTML += '</ul>';
+                            } else if (["Coding", "File Upload"].includes(questionType)) {
+                                optionsHTML = '<ul class="review-options-list">';
+                                options.forEach((option, optIndex) => {
+                                    let label = "Content";
+                                    if (questionType === "Coding") label = "Example Code";
+                                    else if (questionType === "File Upload") label = "File Upload Instruction";
+                                    optionsHTML += `<li><strong>${label}:</strong> <pre style="background-color: #f0f0f0; padding: 10px; border-radius: 5px; margin-top: 5px; overflow-x: auto; white-space: pre-wrap; word-break: break-all;">${option}</pre></li>`;
+                                });
+                                optionsHTML += '</ul>';
+                            }
+                        } else {
+                            optionsHTML = '<p style="color: var(--text-color-muted);">No options defined for this question type.</p>';
+                        }
+
+                        const questionHtml = `
+                            <div class="review-question-item" data-question-id="${questionId}">
+                                <div class="watermark">Face D Interview</div>
+                                <h4>${finalQuestionTextForDisplay}</h4>
+                                ${optionsHTML}
+                                <button class="delete-question-btn" data-question-id="${questionId}" title="Remove this question"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        `;
+                        selectedQuestionsDisplay.insertAdjacentHTML('beforeend', questionHtml);
+                    });
+
+                    document.querySelectorAll('.review-question-item .delete-question-btn').forEach(button => {
+                        button.addEventListener('click', (event) => {
+                            const questionIdToDelete = event.currentTarget.dataset.questionId;
+                            removeQuestionFromReviewPage(questionIdToDelete);
+                        });
+                    });
+
+                    // --- NEW: Add event listener for listen buttons ---
+                    document.querySelectorAll('.listen-to-description-btn').forEach(button => {
+                        button.addEventListener('click', (event) => {
+                            const description = event.currentTarget.dataset.description;
+                            if (description && 'speechSynthesis' in window) {
+                                window.speechSynthesis.cancel(); // Stop any previous speech
+                                const utterance = new SpeechSynthesisUtterance(description);
+                                window.speechSynthesis.speak(utterance);
+                            } else {
+                                showCustomAlert('Sorry, your browser does not support text-to-speech or there is no description.', 'error');
+                            }
+                        });
+                    });
+
+                    document.querySelectorAll('.recording-section').forEach(section => {
+                        const questionId = section.closest('.review-question-item').dataset.questionId;
+                        const questionData = addedToReviewItemsData.find(q => String(q.questionId) === questionId);
+                        if(questionData) {
+                            const questionType = questionData.questionType;
+                            const mediaType = questionType === 'Video' ? 'video' : 'audio';
+                            
+                            document.getElementById(`startRecordingBtn-${questionId}`).onclick = () => startRecording(questionId, mediaType);
+                            document.getElementById(`stopRecordingBtn-${questionId}`).onclick = () => stopRecording(questionId);
+                            document.getElementById(`retakeBtn-${questionId}`).onclick = () => retakeRecording(questionId, mediaType);
+                            document.getElementById(`submitBtn-${questionId}`).onclick = () => submitRecording(questionId, mediaType);
+
+                            // Specific audio playback logic
+                            if (questionType === "Audio Recording") {
+                                const audioPlayer = document.getElementById(`audioPlayer-${questionId}`);
+                                const playPauseBtn = document.querySelector(`#customAudioPlayback-${questionId} .play-pause-audio-btn`);
+                                const playPauseIcon = playPauseBtn.querySelector('i');
+                                const audioDurationSpan = document.querySelector(`#customAudioPlayback-${questionId} .audio-duration`);
+                                const customAudioPlaybackDiv = document.getElementById(`customAudioPlayback-${questionId}`);
+                                
+                                // Ensure initial state is correct for existing recordings
+                                if (questionData.candidateAudioUrl) {
+                                    audioPlayer.src = questionData.candidateAudioUrl;
+                                    customAudioPlaybackDiv.classList.add('recorded');
+                                    playPauseBtn.disabled = false;
+                                    playPauseIcon.className = 'fas fa-play';
+                                    
+                                    document.getElementById(`startRecordingBtn-${questionId}`).disabled = true;
+                                    document.getElementById(`stopRecordingBtn-${questionId}`).disabled = true;
+                                    document.getElementById(`retakeBtn-${questionId}`).disabled = (recordingStates[questionId].retakesRemaining <= 0);
+                                    document.getElementById(`submitBtn-${questionId}`).disabled = false;
+                                    document.getElementById(`briefAnswerText-${questionId}`).disabled = false;
+
+                                    audioPlayer.onloadedmetadata = () => {
+                                        if (audioDurationSpan) {
+                                            audioDurationSpan.textContent = `${formatTimeFromSeconds(0)} / ${formatTimeFromSeconds(audioPlayer.duration)}`;
+                                        }
+                                    };
+                                    if (audioPlayer.readyState >= 2 && audioDurationSpan) {
+                                        audioDurationSpan.textContent = `${formatTimeFromSeconds(0)} / ${formatTimeFromSeconds(audioPlayer.duration)}`;
+                                    }
+                                }
+
+                                playPauseBtn.onclick = () => {
+                                    if (audioPlayer.paused) {
+                                        audioPlayer.play();
+                                        playPauseIcon.className = 'fas fa-pause';
+                                        customAudioPlaybackDiv.classList.add('playing');
+                                    } else {
+                                        audioPlayer.pause();
+                                        playPauseIcon.className = 'fas fa-play';
+                                        customAudioPlaybackDiv.classList.remove('playing');
+                                    }
+                                };
+
+                                audioPlayer.ontimeupdate = () => {
+                                    if (audioDurationSpan && isFinite(audioPlayer.duration)) {
+                                        audioDurationSpan.textContent = `${formatTimeFromSeconds(audioPlayer.currentTime)} / ${formatTimeFromSeconds(audioPlayer.duration)}`;
+                                    }
+                                };
+
+                                audioPlayer.onended = () => {
+                                    playPauseIcon.className = 'fas fa-play';
+                                    audioPlayer.currentTime = 0;
+                                    customAudioPlaybackDiv.classList.remove('playing');
+                                    if (audioDurationSpan && isFinite(audioPlayer.duration)) {
+                                        audioDurationSpan.textContent = `${formatTimeFromSeconds(0)} / ${formatTimeFromSeconds(audioPlayer.duration)}`;
+                                    }
+                                };
+                            }
+                        }
+                    });
+                }
+                updateCartIconCounter();
+            }
+
+            function handleNextReviewPage() {
+                if (addedToReviewItemsData.length === 0) {
+                    showCustomAlert("Please add at least one question to proceed.", "info");
+                    return;
+                }
+                nextActionsContainer.classList.toggle('visible');
+            }
+            
+            // --- Event Listeners ---
+            if (profileMenuContainer && profileDropdown) {
+                profileMenuContainer.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                    profileDropdown.classList.toggle('show');
+                });
+            }
+
+            if(cartIconTrigger) {
+                cartIconTrigger.addEventListener('click', showQuestionListModal);
+            }
+
+            if(questionListModalCloseBtn) {
+                questionListModalCloseBtn.addEventListener('click', () => {
+                    questionListModalOverlay.style.display = 'none';
+                });
+            }
+            if(questionListModalFooterCloseBtn) {
+                questionListModalFooterCloseBtn.addEventListener('click', () => {
+                    questionListModalOverlay.style.display = 'none';
+                });
+            }
+            if(questionListModalOverlay){
+                 questionListModalOverlay.addEventListener('click', (e) => { 
+                     if (e.target === questionListModalOverlay) {
+                         questionListModalOverlay.style.display = 'none'; 
+                     }
+                 });
+            }
+
+            document.addEventListener('click', (event) => {
+                if (profileDropdown && profileDropdown.classList.contains('show') && !profileMenuContainer.contains(event.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+                if (nextActionsContainer && nextActionsContainer.classList.contains('visible') && !nextActionsContainer.contains(event.target) && event.target !== nextReviewPageBtn) {
+                    nextActionsContainer.classList.remove('visible');
+                }
+            });
+
+            if (backToAssessmentBtn) {
+                backToAssessmentBtn.addEventListener('click', () => {
+                    window.history.back();
+                });
+            }
+
+            if (addNewQuestionBtnReview) {
+                addNewQuestionBtnReview.onclick = () => {
+                    localStorage.setItem('openAddQuestionModal', 'true');
+                    window.location.href = "/classic_question_type/";
+                };
+            }
+
+            if (questionLibraryBtnReview) {
+                questionLibraryBtnReview.onclick = () => {
+                     window.location.href = "/question-library/";
+                };
+            }
+
+            if (nextReviewPageBtn) nextReviewPageBtn.addEventListener('click', handleNextReviewPage);
+
+            if (nextActionSaveAndProceed) {
+                nextActionSaveAndProceed.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    nextActionsContainer.classList.remove('visible');
+
+                    if (addedToReviewItemsData.length === 0) {
+                        showCustomAlert("There are no questions in the list to save.", "error");
+                        return;
+                    }
+
+                    // Prepare questions for backend
+                    const questionsForBackend = addedToReviewItemsData.map(q => ({
+                        text: q.questionTextFull || q.questionText || q.description || "",
+                        topic: q.topic || "",
+                        question_type: q.questionType || "",
+                        difficulty: q.difficulty || "",
+                        domain: q.domain || "",
+                        points: parseInt(q.points) || 0,
+                        time: q.time || "",
+                        options: q.options || [],
+                        correctAnswers: q.correctAnswers || []
+                    }));
+
+                    // Use assessment name from localStorage or fallback
+                    const assessmentName = sessionStorage.getItem('assessmentName') || "Untitled Assessment";
+
+                    fetch('/save-assessment/', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            name: assessmentName,
+                            questions: questionsForBackend
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            showCustomAlert("Assessment saved successfully! Redirecting to library...", "success", 2000);
+                            // Optionally clear local data
+                            localStorage.removeItem('selectedAssessmentQuestions');
+                            setTimeout(() => {
+                                window.location.href = "/invite-options/";
+                            }, 2000);
+                        } else {
+                            showCustomAlert("Error saving assessment.", "error");
+                        }
+                    })
+                    .catch(() => {
+                        showCustomAlert("Network error. Please try again.", "error");
+                    });
+                });
+            }
+
+            if (nextActionInviteForReview) {
+                nextActionInviteForReview.addEventListener('click', (event) => {
+                    event.stopPropagation();
+                    nextActionsContainer.classList.remove('visible');
+                    inviteReviewModalOverlay.style.display = 'flex';
+                    externalReviewerRadio.checked = true;
+                    updateInviteModalFields();
+                });
+            }
+
+            if (inviteReviewModalCloseBtn) inviteReviewModalCloseBtn.addEventListener('click', () => { inviteReviewModalOverlay.style.display = 'none'; });
+            if (inviteReviewModalOverlay) inviteReviewModalOverlay.addEventListener('click', (e) => { if (e.target === inviteReviewModalOverlay && !e.target.closest('.modal-content')) inviteReviewModalOverlay.style.display = 'none'; });
+            if (externalReviewerRadio) externalReviewerRadio.addEventListener('change', updateInviteModalFields);
+            if (teamMemberRadio) teamMemberRadio.addEventListener('change', updateInviteModalFields);
+
+            if (addExternalReviewerBtn) {
+                addExternalReviewerBtn.addEventListener('click', handleAddOrUpdateReviewer);
+            }
+
+            if (addedReviewersContainer) {
+                addedReviewersContainer.addEventListener('click', (e) => {
+                    const target = e.target;
+                    const reviewerItem = target.closest('.added-reviewer-item');
+                    if (!reviewerItem) return;
+                    
+                    const reviewerId = Number(reviewerItem.dataset.id);
+
+                    if (target.classList.contains('show-hide-password')) {
+                        const passwordSpan = reviewerItem.querySelector('.reviewer-password');
+                        const isHidden = passwordSpan.textContent === '****';
+                        if (isHidden) {
+                            passwordSpan.textContent = passwordSpan.dataset.password;
+                            target.classList.remove('fa-eye');
+                            target.classList.add('fa-eye-slash');
+                        } else {
+                            passwordSpan.textContent = '****';
+                            target.classList.remove('fa-eye-slash');
+                            target.classList.add('fa-eye');
+                        }
+                    }
+                    
+                    if (target.classList.contains('edit-reviewer')) {
+                        const reviewerToEdit = externalReviewers.find(r => r.id === reviewerId);
+                        if (reviewerToEdit) {
+                            externalNameInput.value = reviewerToEdit.name;
+                            externalEmailInput.value = reviewerToEdit.email;
+                            externalPasswordInput.value = reviewerToEdit.password;
+                            editingReviewerId = reviewerId;
+                            addExternalReviewerBtn.textContent = 'UPDATE';
+                            externalNameInput.focus();
+                        }
+                    }
+                    
+                    if (target.classList.contains('remove-reviewer')) {
+                        externalReviewers = externalReviewers.filter(r => r.id !== reviewerId);
+                        if (editingReviewerId === reviewerId) {
+                            editingReviewerId = null;
+                            addExternalReviewerBtn.textContent = 'ADD';
+                            externalNameInput.value = '';
+                            externalEmailInput.value = '';
+                            externalPasswordInput.value = '';
+                        }
+                        renderAddedReviewers();
+                    }
+                });
+            }
+
+            if (shareViaEmailBtn) {
+                shareViaEmailBtn.addEventListener('click', () => {
+                    if (externalReviewerRadio.checked) {
+                        if (externalNameInput.value || externalEmailInput.value || externalPasswordInput.value) {
+                            return showCustomAlert("You have unsaved reviewer information. Please ADD or clear the fields first.", "error");
+                        }
+                        if (externalReviewers.length === 0) {
+                            return showCustomAlert("Please add at least one external reviewer.", "error");
+                        }
+
+                        // Prepare data for backend
+                        const reviewData = {
+                            reviewers: externalReviewers,
+                            questions: addedToReviewItemsData,
+                            assessmentTitle: currentAssessmentName
+                        };
+
+                        fetch('/send-review-invite/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(reviewData)
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.status === 'success') {
+                                showCustomAlert('PDF sent to reviewers via email!', 'success');
+                            } else {
+                                showCustomAlert('Failed to send email.', 'error');
+                            }
+                        })
+                        .catch(() => {
+                            showCustomAlert('Network error. Please try again.', 'error');
+                        });
+
+                        externalReviewers = [];
+                        renderAddedReviewers();
+                        inviteReviewModalOverlay.style.display = 'none';
+
+                    } else if (teamMemberRadio.checked) {
+                        const nameEmail = document.getElementById('teamMemberNameEmail').value.trim();
+                        if (!nameEmail) {
+                            return showCustomAlert("Please enter Name/Email for Team member.", "error");
+                        }
+                        const emailPart = nameEmail.split(' ').pop();
+                        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                        if (!emailRegex.test(emailPart) || !isBusinessEmail(emailPart)) {
+                            return showCustomAlert("Please provide a valid business email address. Free email providers are not allowed.", "error");
+                        }
+
+                        // Prepare data for backend (single reviewer)
+                        const reviewData = {
+                            reviewers: [{ name: nameEmail, email: emailPart, password: "" }],
+                            questions: addedToReviewItemsData,
+                            assessmentTitle: currentAssessmentName
+                        };
+
+                        fetch('/send-review-invite/', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(reviewData)
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.status === 'success') {
+                                showCustomAlert('PDF sent to team member via email!', 'success');
+                            } else {
+                                showCustomAlert('Failed to send email.', 'error');
+                            }
+                        })
+                        .catch(() => {
+                            showCustomAlert('Network error. Please try again.', 'error');
+                        });
+
+                        inviteReviewModalOverlay.style.display = 'none';
+                    }
+                });
+            }
+
+            // Initial display call
+            displaySelectedQuestions();
+            renderAddedReviewers();
+
+        });
+    </script>
+</body>
+</html>

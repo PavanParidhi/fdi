@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Selection</title>
+    <!-- Tailwind CSS script has been removed -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* CSS variables for consistent theming */
+        :root {
+            --primary-color: #1d2686;
+            --success-color: #28a745;
+            --bg-color-page: #f9fafc;
+            --text-color-dark: #333;
+            --text-color-muted: #999;
+            --border-color-light: #eee;
+            --border-radius-md: 6px;
+        }
+
+        /* Basic Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color-page);
+            color: var(--text-color-dark);
+        }
+
+        /* === ANIMATIONS === */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === HEADER STYLES === */
+        .sticky-header {
+          position: sticky;
+          top: 0;
+          z-index: 50;
+          background-color: var(--primary-color);
+          color: #ffffff;
+          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+          width: 100%;
+        }
+
+        .header-container {
+          width: 100%;
+          padding: 0.5rem 1rem;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          max-width: 100%;
+        }
+
+        .header-right {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          flex-shrink: 0;
+        }
+        
+        .brand-title-text{
+            font-weight: 700;
+            font-size: 20px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .header-link {
+          color: #ffffff;
+          font-weight: 600;
+          text-decoration: none;
+          transition: opacity 0.2s;
+        }
+
+        .header-link:hover {
+          opacity: 0.85;
+        }
+
+        /* --- Profile Menu --- */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+ 
+        .profile-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .profile-help-icon {
+          color: #fff;
+          font-size: 20px;
+          width: 28px;
+          height: 28px;
+          border-radius: 6px;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          margin-left: 10px;
+          cursor: pointer;
+          transition: background-color 0.2s;
+        }
+
+        .profile-help-icon:hover {
+          background-color: rgba(255, 255, 255, 0.1);
+        }
+ 
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 200px;
+            display: none;
+            z-index: 100;
+            margin-top: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+ 
+        .profile-dropdown.show {
+            display: block;
+            animation: fadeInDown 0.3s ease-out;
+        }
+ 
+        .profile-dropdown-header {
+            padding: 8px 12px;
+            background-color: #f0f2f5;
+            border-bottom: 1px solid var(--border-color-light);
+            font-weight: 600;
+            color: var(--text-color-dark);
+        }
+ 
+        .profile-dropdown-header span {
+            font-size: 14px;
+        }
+ 
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px;
+        }
+ 
+        .profile-dropdown-item {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text-color-dark);
+            font-weight: 500;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+ 
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+ 
+        .profile-dropdown-item i {
+            color: var(--primary-color);
+        }
+        
+        /* --- Page Header --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 20px;
+            border-bottom: 1px solid var(--border-color-light);
+            height: 40px;
+            background-color: #fff;
+        }
+
+        .breadcrumb { display: flex; align-items: center; gap: 15px; }
+
+        .breadcrumb-link {
+            padding: 5px 10px;
+            cursor: pointer;
+            color: var(--primary-color);
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            text-decoration: none;
+        }
+
+        .breadcrumb-page-title { font-size: 18px; font-weight: 700; color: var(--text-color-dark); }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+
+        .action-btn {
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            text-decoration: none;
+        }
+
+        /* --- Main Content --- */
+        .library-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .page-heading {
+            font-size: 1.5rem; /* 24px */
+            font-weight: 700;
+            color: #1f2937; /* Equivalent to text-gray-800 */
+            margin-bottom: 1.5rem; /* 24px */
+        }
+        
+        /* Styles for the message shown when no questions are selected */
+        .empty-list-message {
+            text-align: center;
+            color: #6b7280; /* text-gray-500 */
+            padding: 2.5rem 0; /* py-10 */
+        }
+
+        .empty-list-message a {
+            color: #2563eb; /* text-blue-600 */
+            text-decoration: none;
+        }
+        .empty-list-message a:hover {
+            text-decoration: underline;
+        }
+
+        .review-section-header {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-color-dark);
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color-light);
+        }
+
+        /* --- Question Card --- */
+        .question-card {
+            background-color: #fff;
+            border: 1px solid var(--border-color-light);
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-main-content { display: flex; align-items: center; flex-grow: 1; gap: 15px; }
+        .review-selection-checkbox { width: 18px; height: 18px; accent-color: var(--primary-color); }
+        .card-icon {
+            width: 40px; height: 40px; border-radius: 50%; background-color: var(--primary-color);
+            color: white; display: flex; justify-content: center; align-items: center;
+            font-size: 18px; font-weight: bold; flex-shrink: 0;
+        }
+        .card-title-section { flex-grow: 1; }
+        .card-title { font-size: 18px; font-weight: 700; color: var(--primary-color); }
+        .card-subtitle { font-size: 12px; color: var(--text-color-muted); }
+        .card-stats { display: flex; gap: 25px; align-items: center; margin: 0 30px; flex-shrink: 0; }
+        .stat-item { font-size: 14px; color: var(--text-color-dark); text-align: center; }
+        .stat-item .stat-value { display: block; font-size: 16px; font-weight: 700; color: var(--primary-color); }
+
+        /* --- Modal Styles --- */
+        #assessmentLinkModal h2 {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: bold; /* font-bold */
+            margin-bottom: 1rem; /* mb-4 */
+        }
+    </style>
+</head>
+<body>
+
+    <header class="sticky-header">
+        <div class="header-container">
+          <span class="brand-title-text" onclick="redirectToFDI()" style="cursor: pointer;">FDI</span>
+    
+          <div class="header-right">
+            <div class="profile-menu-container" id="profileMenuContainer">
+              <div class="profile-avatar">
+                {% if employer %}{{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}{% else %}G{% endif %}
+              </div>
+              <div class="profile-dropdown" id="profileDropdown">
+                <div class="profile-dropdown-header">
+                  {% if employer %}
+                    <span>{{ employer.first_name }}</span>
+                    <small>{{ employer.email }}</small>
+                    <small>{{ employer.organization_name }}</small>
+                  {% else %}
+                    <span>Guest</span>
+                    <small>Not Logged In</small>
+                  {% endif %}
+                </div>
+                <a href="/company-profile/" class="profile-dropdown-item"><i class="fas fa-building"></i> Company Profile</a>
+                <a href="/team-members/" class="profile-dropdown-item"><i class="fas fa-users"></i> Team Members</a>
+                <a href="#" class="profile-dropdown-item"><i class="fas fa-envelope"></i> Email Templates</a>
+                <a href="/question-library/" class="profile-dropdown-item"><i class="fas fa-question-circle"></i> Connect Question Library</a>
+                <a href="#" class="profile-dropdown-item"><i class="fas fa-chart-bar"></i> Plan Usage</a>
+                <a href="/setting/" class="profile-dropdown-item"><i class="fas fa-cog"></i> Setting Options</a>
+                <a href="#" class="profile-dropdown-item"><i class="fas fa-user-circle"></i> My Account</a>
+                <a href="/logout/" class="profile-dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+    </header>
+    
+    <div class="header">
+          <div class="breadcrumb">
+            <a href="{% url 'coding_difficulty_levels' %}" id="backBtn" class="breadcrumb-link"><i class="fas fa-arrow-left"></i> Back</a>
+            <span class="breadcrumb-page-title">Review Selection</span>
+          </div>
+          <div id="headerActions" class="header-actions">
+            <button id="confirmBtn" class="action-btn" style="background-color: var(--success-color);">Confirm Selection</button>
+          </div>
+    </div>
+    
+    <main class="library-container">
+        <h1 class="page-heading">Review Your Selection</h1>
+        <div id="reviewQuestionList"></div>
+    </main>
+
+    <div id="assessmentLinkModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.3); z-index:9999; align-items:center; justify-content:center;">
+        <div style="background:#fff; padding:32px; border-radius:12px; max-width:400px; margin:auto; text-align:center;">
+            <h2>Assessment Link</h2>
+            <p>Send this link to the candidate to start the assessment:</p>
+            <input id="assessmentLinkInput" type="text" readonly style="width:100%; margin:16px 0; padding:8px; border:1px solid #ccc; border-radius:6px; font-size:15px;">
+            <button onclick="copyAssessmentLink()" style="background:#1d2686; color:#fff; padding:8px 24px; border:none; border-radius:6px; cursor:pointer;">Copy Link</button>
+            <button onclick="closeAssessmentLinkModal()" style="margin-left:10px; background:#eee; color:#333; padding:8px 24px; border:none; border-radius:6px; cursor:pointer;">Close</button>
+        </div>
+    </div>
+
+<script>
+// Modal functions
+function showAssessmentLinkModal(link) {
+    document.getElementById('assessmentLinkInput').value = link;
+    document.getElementById('assessmentLinkModal').style.display = 'flex';
+}
+function closeAssessmentLinkModal() {
+    document.getElementById('assessmentLinkModal').style.display = 'none';
+}
+function copyAssessmentLink() {
+    const input = document.getElementById('assessmentLinkInput');
+    input.select();
+    document.execCommand('copy');
+    // Consider replacing alert with a more modern notification if possible
+    alert('Link copied to clipboard!');
+}
+
+function redirectToFDI() {
+    window.location.href = '/home/';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // New Profile dropdown menu logic
+    const profileMenuContainer = document.getElementById('profileMenuContainer');
+    const profileDropdown = document.getElementById('profileDropdown');
+    
+    if (profileMenuContainer && profileDropdown) {
+      profileMenuContainer.addEventListener('click', function(event) {
+        event.stopPropagation();
+        profileDropdown.classList.toggle('show');
+      });
+      
+      document.addEventListener('click', function(event) {
+        if (!profileMenuContainer.contains(event.target)) {
+          profileDropdown.classList.remove('show');
+        }
+      });
+    }
+
+    const reviewQuestionList = document.getElementById('reviewQuestionList');
+    const backBtn = document.getElementById('backBtn');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const difficultyMap = { beginner: ['Basic', 'Novice'], intermediate: ['Intermediate'], advanced: ['Advanced', 'Expert'] };
+
+    function displayReview() {
+        let finalSelection = JSON.parse(localStorage.getItem('finalSelection')) || [];
+        
+        // Clean up any null/undefined values from finalSelection
+        finalSelection = finalSelection.filter(q => q !== null && q !== undefined);
+        
+        // Check if there's a recently created question from the backend
+        const recentQuestionJson = '{{ recent_question_json|escapejs }}';
+        if (recentQuestionJson && recentQuestionJson !== 'null') {
+            try {
+                const recentQuestion = JSON.parse(recentQuestionJson);
+                
+                // Parse the JSON strings for allowed_languages and code_stubs if needed
+                if (typeof recentQuestion.allowed_languages === 'string') {
+                    try {
+                        recentQuestion.allowed_languages = JSON.parse(recentQuestion.allowed_languages);
+                    } catch (e) {
+                        console.warn('Failed to parse allowed_languages:', e);
+                        recentQuestion.allowed_languages = [];
+                    }
+                }
+                
+                if (typeof recentQuestion.code_stubs === 'string') {
+                    try {
+                        recentQuestion.code_stubs = JSON.parse(recentQuestion.code_stubs);
+                    } catch (e) {
+                        console.warn('Failed to parse code_stubs:', e);
+                        recentQuestion.code_stubs = {};
+                    }
+                }
+                
+                // Add the recent question to the selection if it's not already there
+                const existingIndex = finalSelection.findIndex(q => q && q.id === recentQuestion.id);
+                if (existingIndex === -1) {
+                    finalSelection.push(recentQuestion);
+                    // Update localStorage with the new selection
+                    localStorage.setItem('finalSelection', JSON.stringify(finalSelection));
+                }
+            } catch (e) {
+                console.error('Error parsing recent question JSON:', e);
+            }
+        }
+        
+        reviewQuestionList.innerHTML = '';
+        if(finalSelection.length === 0) {
+            // Updated to use the new CSS class instead of Tailwind utilities
+            reviewQuestionList.innerHTML = `<p class="empty-list-message">No questions selected. <a href="{% url 'coding_difficulty_levels' %}">Go back to add some</a>.</p>`;
+            return;
+        }
+        
+        const grouped = { beginner: [], intermediate: [], advanced: [] };
+        finalSelection.forEach(q => {
+            if (q && q.difficulty) {
+                if (difficultyMap.beginner.includes(q.difficulty)) grouped.beginner.push(q);
+                else if (difficultyMap.intermediate.includes(q.difficulty)) grouped.intermediate.push(q);
+                else if (difficultyMap.advanced.includes(q.difficulty)) grouped.advanced.push(q);
+            }
+        });
+
+        const renderGroup = (title, questions) => {
+            if (questions.length > 0) {
+                const header = document.createElement('h2');
+                header.className = 'review-section-header';
+                header.textContent = title;
+                reviewQuestionList.appendChild(header);
+                questions.forEach(q => reviewQuestionList.appendChild(createQuestionCard(q)));
+            }
+        };
+
+        renderGroup('Beginner', grouped.beginner);
+        renderGroup('Intermediate', grouped.intermediate);
+        renderGroup('Advanced', grouped.advanced);
+    }
+
+    function createQuestionCard(question) {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.dataset.id = question.id;
+        card.innerHTML = `
+            <div class="card-main-content">
+                <input type="checkbox" class="review-selection-checkbox" data-id="${question.id}" checked>
+                <div class="card-icon">${question.title.charAt(0).toUpperCase()}</div>
+                <div class="card-title-section">
+                    <h2 class="card-title">${question.title}</h2>
+                    <p class="card-subtitle">Coding Question</p>
+                </div>
+            </div>
+            <div class="card-stats">
+                <div class="stat-item"><span class="stat-value">${question.difficulty}</span> Difficulty</div>
+                <div class="stat-item"><span class="stat-value">${question.time_to_answer || 'N/A'}</span> Total Time</div>
+                <div class="stat-item"><span class="stat-value">${question.points || 'N/A'}</span> Total Points</div>
+            </div>`;
+        return card;
+    }
+
+    reviewQuestionList.addEventListener('change', (e) => {
+        if (e.target.classList.contains('review-selection-checkbox') && !e.target.checked) {
+            const questionId = parseInt(e.target.dataset.id);
+            let finalSelection = JSON.parse(localStorage.getItem('finalSelection')) || [];
+            finalSelection = finalSelection.filter(q => q && q.id !== questionId);
+            localStorage.setItem('finalSelection', JSON.stringify(finalSelection));
+            displayReview();
+        }
+    });
+
+    confirmBtn.addEventListener('click', async () => {
+        let finalSelection = JSON.parse(localStorage.getItem('finalSelection')) || [];
+        // Clean up any null/undefined values
+        finalSelection = finalSelection.filter(q => q !== null && q !== undefined);
+        
+        if (finalSelection.length === 0) {
+            alert('Please select at least one question.');
+            return;
+        }
+
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Assessment...';
+
+        const questionIds = finalSelection.map(q => q.id);
+        const timer = 3600; // Default timer
+
+        try {
+            const resp = await fetch('/assessment/api/create_assessment/', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken()
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify({ question_ids: questionIds, timer })
+            });
+            
+            const data = await resp.json();
+            
+            if (resp.ok && data.assessment_id) {
+                localStorage.removeItem('finalSelection');
+                window.location.href = `/assessment/invite/${data.assessment_id}/`;
+            } else {
+                alert('Failed to create assessment. Please try again.');
+                console.error('Assessment creation failed:', data);
+            }
+        } catch (e) {
+            console.error('Error creating assessment:', e);
+            alert('Error creating assessment. Please try again.');
+        } finally {
+            confirmBtn.disabled = false;
+            confirmBtn.innerHTML = 'Confirm Selection';
+        }
+    });
+
+    function getCsrfToken() {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            const [name, value] = cookie.trim().split('=');
+            if (name === 'csrftoken') {
+                return value;
+            }
+        }
+        return '';
+    }
+
+    // Dynamically set back button URL
+    const lastLevel = localStorage.getItem('lastLevel');
+    if(lastLevel){
+        backBtn.href = `{% url 'coding_difficulty_levels' %}?level=${lastLevel}`;
+    }
+
+    displayReview();
+});
+</script>
+
+</body>
+</html>
+

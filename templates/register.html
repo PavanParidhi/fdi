@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+     {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Register</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Custom styles for the background gradient and snow overlay */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(0deg, rgba(7,37,48,1) 0%, rgba(0,0,0,1) 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        #snowverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Styling for the form containers */
+        .form-container {
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 1.5rem; /* 24px */
+            padding: 2.5rem; /* 40px */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-sizing: border-box; /* Ensure padding is included in width */
+        }
+
+        /* Input Field Styles */
+        .confirm-password-div {
+            margin-top: 50px; /* Adjust the value as needed */
+        }
+        .password-div {
+            margin-bottom: 20px; /* Adjust the value as needed */
+        }
+        .password-div + .confirm-password-div {
+            margin-top: 20px; /* This targets the confirm password div immediately following the password div */
+        }
+        .space-y-4 > * {
+             margin-bottom: 1rem;
+        }
+        .space-y-4 > *:last-child {
+             margin-bottom: 0;
+        }
+        .input-field {
+            padding-bottom: 0.25rem;
+            background-color: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 1rem 1rem; /* 12px 16px */
+            border-radius: 0.75rem; /* 12px */
+            width: 100%;
+            outline: none;
+            transition: all 0.3s ease;
+            color: #ffffff; /* Ensure text is visible */
+            box-sizing: border-box; /* Ensure padding is included in width */
+        }
+          .input-field[type="password"],
+        .input-field[type="text"] {
+            padding-right: 2.5rem; /* Make space for the icon */
+        }
+
+        
+        /* --- FIX FOR EDGE BROWSER --- */
+        /* Hides the default password reveal icon in Microsoft Edge */
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear {
+            display: none;
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .input-field:focus {
+            background-color: rgba(255, 255, 255, 0.25);
+            border-color: #6366f1; /* Indigo-500 */
+        }
+
+        /* Specific style for select elements */
+        select.input-field {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="white"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1em;
+            cursor: pointer;
+        }
+
+        select.input-field option {
+            background-color: #1a1a1a;
+            color: #ffffff;
+        }
+
+        /* Primary Button Styles */
+        .btn-primary {
+            background: linear-gradient(90deg, #6366f1, #8b5cf6); /* Indigo to Violet gradient */
+            color: white;
+            padding: 0.75rem 1.5rem; /* 12px 24px */
+            border-radius: 0.75rem; /* 12px */
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            width: 100%;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn-primary:disabled {
+            background: #5a5a5a;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Secondary Button Styles */
+        .btn-secondary {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1.5rem; /* 12px 24px */
+            border-radius: 0.75rem; /* 12px */
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Content Wrapper (Flipper Container) */
+        .main-content-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem; /* 32px */
+            justify-content: center;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 900px;
+            z-index: 10;
+            position: relative;
+            perspective: 1000px;
+            min-height: 850px; /* Increased height for validation messages */
+            transform-style: preserve-3d;
+        }
+
+        /* Flipper Face Styles */
+        .flipper-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem; /* 32px */
+            justify-content: center;
+            align-items: flex-start;
+            transition: transform 0.8s;
+        }
+
+        .front-face { transform: rotateY(0deg); }
+        .back-face { transform: rotateY(-180deg); }
+
+        /* Flipped State */
+        .main-content-wrapper.flipped .front-face { transform: rotateY(-180deg); }
+        .main-content-wrapper.flipped .back-face { transform: rotateY(0deg); }
+
+        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+        .font-bold { font-weight: 700; }
+        .mb-4 { margin-bottom: 1rem; }
+        .text-white { color: #ffffff; }
+        .text-gray-300 { color: #d1d5db; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+
+        .grid-cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .gap-4 { gap: 1rem; }
+        .block { display: block; }
+        .text-left { text-align: left; }
+        .mt-2 { margin-top: 0.5rem; }
+        .text-right { text-align: right; }
+        .red-asterisk { color: #f87171; }
+        .relative { position: relative; }
+
+        /* Validation and Error Styling */
+        .error-message {
+            color: #f87171;
+            font-size: 0.75rem;
+            text-align: left;
+            min-height: 1.2em; /* Reserve space to prevent layout shifts */
+            margin-top: 0.25rem;
+        }
+        #passErrors{
+            margin-bottom: 1rem;
+        }
+        #passErrors ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0.5rem 0 0 0;
+            text-align: left;
+            font-size: 0.75rem;
+        }
+        #passErrors li {
+            margin-bottom: 0.25rem;
+            transition: color 0.3s;
+        }
+        #passErrors li.valid { color: #4ade80; /* green-400 */ }
+        #passErrors li.invalid { color: #f87171; /* red-400 */ }
+        #passErrors li.valid::before { content: '✔ '; }
+        #passErrors li.invalid::before { content: '✖ '; }
+
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            right: 1rem;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #ffffff !important;
+            display: none; /* Hidden by default */
+        }
+
+        .input-field[type="password"]{
+            padding-right: 2.5rem; /* Space for the toggle icon */
+        }
+        /* Custom classes for layout and specific elements */
+        .flex-item-half {
+            flex: 1 1 calc(50% - 1rem);
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+
+        .hello-friend-section {
+            background: linear-gradient(to right, #6366f1, #9333ea);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .hello-friend-btn {
+            background-color: transparent !important;
+            border-color: #ffffff !important;
+            color: #ffffff !important;
+        }
+        .hello-friend-btn:hover {
+            background-color: #ffffff !important;
+            color: #4f46e5 !important;
+        }
+
+        #forgotPasswordLink {
+            display: none;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .main-content-wrapper, .flipper-face {
+                flex-direction: column;
+                align-items: center;
+                height: auto;
+                min-height: 0;
+            }
+            .form-container { padding: 2rem; }
+            .grid-cols-2 { grid-template-columns: 1fr; }
+            .flex-item-half { flex: 1 1 100%; }
+        }
+
+        /* Styles for Django Messages */
+        .alert {
+            padding: 5px 0;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .alert-error {
+            color: #f87171;
+        }
+
+        .alert-success {
+            color: #4ade80;
+        }
+
+        /* Responsive adjustments for messages */
+        @media (max-width: 768px) {
+            .alert {
+                font-size: 0.85rem;
+                padding: 8px 12px;
+            }
+        }
+        html, body {
+            overflow: auto; /* Allow scroll, but hide scrollbar */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE/Edge */
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+    </style>
+</head>
+<body>
+    <canvas id="snowverlay"></canvas>
+
+    <main class="main-content-wrapper" id="mainContentArea">
+        <div id="frontFace" class="flipper-face front-face">
+            <div class="form-container flex-item-half">
+                <h2 class="text-3xl font-bold mb-4 text-white">Sign in to Website</h2>
+                <p class="text-gray-300 mb-6">Use your email and password to log in.</p>
+                <form method="POST" action="{% url 'login' %}" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <input type="email" name="email" placeholder="Email" class="input-field" required />
+                    </div>
+                     <div class="relative">
+                        <input type="password" id="loginPassword" name="password" placeholder="Password" class="input-field" required />
+                        <i id="toggleLoginPassword" class="fas fa-eye toggle-password"></i>
+                    </div>
+
+                    <!-- Message block for Login Form -->
+                    {% if messages and not flipped %}
+                        <div class="message-area" style="margin-top: 0.5rem; text-align: center;">
+                            {% for message in messages %}
+                                <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <a href="{% url 'forgot_password' %}" id="forgotPasswordLink" class="text-sm text-gray-400 text-right mt-2 block">Forgot your password?</a>
+                    <button type="submit" class="btn-primary">SIGN IN</button>
+                </form>
+            </div>
+            <div class="form-container flex-item-half hello-friend-section">
+                <h2 class="text-3xl font-bold mb-4">Hello Friend!</h2>
+                <p class="mb-6 text-center">Enter your personal details and start your journey with us</p>
+                <button id="helloFriendSignUpButton" class="btn-secondary hello-friend-btn">SIGN UP</button>
+            </div>
+        </div>
+
+        <div id="backFace" class="flipper-face back-face">
+            <div id="welcomeBackSection" class="form-container flex-item-half hello-friend-section">
+                <h2 class="text-3xl font-bold mb-4 text-white">Welcome Back!</h2>
+                <p class="mb-6 text-center">Already have an account? Sign in to continue your journey.</p>
+                <button id="welcomeBackSignInButton" class="btn-secondary hello-friend-btn">SIGN IN</button>
+            </div>
+            <div id="createAccountSection" class="form-container flex-item-half">
+                <h2 class="text-3xl font-bold mb-4 text-white">Create Account</h2>
+                <p class="text-gray-300 mb-6">Get started with us today!</p>
+                <form id="registerForm" method="post" action="{% url 'register' %}" class="space-y-4" novalidate>
+                {% csrf_token %}
+                     {% if messages and flipped %}
+                    <div class="message-area" style="margin-top: 0.5rem; text-align: center;">
+                        {% for message in messages %}
+                            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="firstName" class="block text-left text-sm">First Name <span class="red-asterisk">*</span></label>
+                        <input type="text" name="firstName" id="firstName" placeholder="First Name" class="input-field" required maxlength="50" />
+                        <div id="firstNameError" class="error-message"></div>
+                    </div>
+                    <div>
+                        <label for="lastName" class="block text-left text-sm">Last Name</label>
+                        <input type="text" id="lastName" name="lastName" placeholder="Last Name" class="input-field" maxlength="50" />
+                        <div id="lastNameError" class="error-message"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="email" class="block text-left text-sm">Business Email <span class="red-asterisk">*</span></label>
+                    <input type="email" id="email" name="email" placeholder="Business Email" class="input-field" required maxlength="100" />
+                    <div id="emailError" class="error-message"></div>
+                </div>
+
+                <div>
+                    <label for="role" class="block text-left text-sm">Role <span class="red-asterisk">*</span></label>
+                    <select id="role" name="role" class="input-field" required>
+                        <option value="" disabled selected>Select your role</option>
+                        <option value="developer">Developer</option>
+                        <option value="designer">Designer</option>
+                        <option value="manager">Manager</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <div id="roleError" class="error-message"></div>
+                </div>
+
+                <div>
+                    <label for="organizationName" class="block text-left text-sm">Organization Name <span class="red-asterisk">*</span></label>
+                    <input type="text" id="organizationName" name="organizationName" placeholder="Organization Name" class="input-field" required maxlength="150" />
+                    <div id="orgNameError" class="error-message"></div>
+                </div>
+
+                <div class="password-div">
+                    <label for="password" class="block text-left text-sm">Password <span class="red-asterisk">*</span></label>
+                    <div class="relative">
+                        <input type="password" id="password" name="password" placeholder="Password" class="input-field" required />
+                        <i id="togglePasswordVisibility" class="fas fa-eye toggle-password"></i>
+                    </div>
+                    <div id="passErrors"></div>
+                </div>
+
+                <div class="conform-password-container" style="margin-top: 30px;">
+                    <label for="confirmPassword" class="block text-left text-sm">Confirm Password <span class="red-asterisk">*</span></label>
+                    <div class="relative">
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm Password" class="input-field" required />
+                        <i id="toggleConfirmPasswordVisibility" class="fas fa-eye toggle-password"></i>
+                    </div>
+                    <div id="confirmPassError" class="error-message"></div>
+                </div>
+
+                <!-- Message block for Registration Form -->
+                <!-- {% if messages and flipped %}
+                    <div class="message-area" style="margin-top: 0.5rem; text-align: center;">
+                        {% for message in messages %}
+                            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %} -->
+
+                <button type="submit" id="registerBtn" class="btn-primary" disabled>REGISTER</button>
+            </form>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // This script runs the snow effect and sets up form flipping.
+        window.onload = function() {
+            const canvas = document.querySelector("#snowverlay");
+            const ctx = canvas.getContext("2d");
+            if (!ctx) return;
+
+            let snowflakes = [];
+            function setCanvasSize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                snowflakes = [];
+                for (let i = 0; i < 50; i++) {
+                    snowflakes.push({
+                        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+                        size: Math.random() * 2 + 1, speed: Math.random() * 0.7 + 0.5,
+                        opacity: Math.random() * 0.7 + 0.3, drift: Math.random() * 0.5 - 0.25,
+                        update: function() {
+                            this.y += this.speed; this.x += this.drift;
+                            if (this.y > canvas.height + this.size) {
+                                this.y = -this.size; this.x = Math.random() * canvas.width;
+                            }
+                        },
+                        draw: function() {
+                            ctx.beginPath();
+                            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                            ctx.fillStyle = `rgba(173, 216, 230, ${this.opacity})`;
+                            ctx.fill();
+                        }
+                    });
+                }
+            }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                snowflakes.forEach(s => { s.update(); s.draw(); });
+                requestAnimationFrame(animate);
+            }
+            setCanvasSize(); animate();
+            window.addEventListener("resize", setCanvasSize);
+
+            const mainContentArea = document.getElementById('mainContentArea');
+            const welcomeBackSignInButton = document.getElementById('welcomeBackSignInButton');
+            const helloFriendSignUpButton = document.getElementById('helloFriendSignUpButton');
+            if(welcomeBackSignInButton) welcomeBackSignInButton.addEventListener('click', () => mainContentArea.classList.remove('flipped'));
+            if(helloFriendSignUpButton) helloFriendSignUpButton.addEventListener('click', () => mainContentArea.classList.add('flipped'));
+        };
+    </script>
+
+    <script>
+        // This script handles all the advanced, real-time form validation.
+        document.addEventListener('DOMContentLoaded', function() {
+            const registerForm = document.getElementById('registerForm');
+            if (!registerForm) return;
+
+            // --- Element References ---
+            const firstNameInput = document.getElementById('firstName');
+            const lastNameInput = document.getElementById('lastName');
+            const emailInput = document.getElementById('email');
+            const roleSelect = document.getElementById('role');
+            const orgNameInput = document.getElementById('organizationName');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+            const registerBtn = document.getElementById('registerBtn');
+
+            // Error Divs
+            const passErrorsDiv = document.getElementById('passErrors');
+            const firstNameError = document.getElementById('firstNameError');
+            const lastNameError = document.getElementById('lastNameError');
+            const emailError = document.getElementById('emailError');
+            const roleError = document.getElementById('roleError');
+            const orgNameError = document.getElementById('orgNameError');
+            const confirmPassError = document.getElementById('confirmPassError');
+
+            // Eye Icons
+            const togglePasswordVisibility = document.getElementById('togglePasswordVisibility');
+            const toggleConfirmPasswordVisibility = document.getElementById('toggleConfirmPasswordVisibility');
+
+            let roleSelectTouched = false;
+
+            const criteria = {
+                length: { valid: false, el: null },
+                uppercase: { valid: false, el: null },
+                lowercase: { valid: false, el: null },
+                number: { valid: false, el: null },
+                special: { valid: false, el: null }
+            };
+
+            // --- Validation Functions ---
+            const validateName = (input, errorDiv) => {
+                const isValid = /^[a-zA-Z\s]*$/.test(input.value);
+                if (!isValid) {
+                    errorDiv.textContent = 'Cannot contain numbers or special characters.';
+                } else {
+                    errorDiv.textContent = '';
+                }
+                return isValid;
+            };
+
+            const validateEmailFormat = (input, errorDiv) => {
+                const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value);
+                if (!isValid && input.value.trim() !== '') {
+                    errorDiv.textContent = 'Invalid email format.';
+                } else {
+                    errorDiv.textContent = '';
+                }
+                return isValid;
+            };
+
+            const validateSelect = (select, errorDiv) => {
+                const isSelected = select.value !== "";
+                if (!isSelected && roleSelectTouched) {
+                    errorDiv.textContent = 'Please select a role.';
+                } else {
+                    errorDiv.textContent = '';
+                }
+                return isSelected;
+            };
+
+            const validateTextNotEmpty = (input, errorDiv, message) => {
+                const isEmpty = input.value.trim() === "";
+                if (isEmpty) {
+                    errorDiv.textContent = message;
+                } else {
+                    if (errorDiv.textContent === message) {
+                        errorDiv.textContent = '';
+                    }
+                }
+                return !isEmpty;
+            };
+
+            const updatePasswordCriteriaUI = () => {
+                const pass = passwordInput.value;
+                criteria.length.valid = pass.length >= 8 && pass.length <= 16;
+                criteria.uppercase.valid = /[A-Z]/.test(pass);
+                criteria.lowercase.valid = /[a-z]/.test(pass);
+                criteria.number.valid = /[0-9]/.test(pass);
+                criteria.special.valid = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?`~]/.test(pass);
+
+                if (pass.length > 0 && passErrorsDiv.innerHTML === '') {
+                    passErrorsDiv.innerHTML = `<ul>
+                        <li id="crit-length">8-16 characters.</li>
+                        <li id="crit-uppercase">At least one uppercase letter.</li>
+                        <li id="crit-lowercase">At least one lowercase letter.</li>
+                        <li id="crit-number">At least one number.</li>
+                        <li id="crit-special">At least one special character.</li>
+                    </ul>`;
+                    criteria.length.el = document.getElementById('crit-length');
+                    criteria.uppercase.el = document.getElementById('crit-uppercase');
+                    criteria.lowercase.el = document.getElementById('crit-lowercase');
+                    criteria.number.el = document.getElementById('crit-number');
+                    criteria.special.el = document.getElementById('crit-special');
+                } else if (pass.length === 0) {
+                    passErrorsDiv.innerHTML = '';
+                }
+
+                for (const key in criteria) {
+                    if (criteria[key].el) {
+                        criteria[key].el.className = criteria[key].valid ? 'valid' : 'invalid';
+                    }
+                }
+            };
+
+            const validateConfirmPassword = () => {
+                const match = passwordInput.value === confirmPasswordInput.value && confirmPasswordInput.value !== '';
+                if (confirmPasswordInput.value.trim() !== '' && !match) {
+                    confirmPassError.textContent = 'Passwords do not match.';
+                } else {
+                    confirmPassError.textContent = '';
+                }
+                return match;
+            };
+
+            const checkFormValidity = () => {
+                const isFirstNameValid = validateName(firstNameInput, firstNameError);
+                const isLastNameValid = validateName(lastNameInput, lastNameError);
+                const isEmailValid = validateEmailFormat(emailInput, emailError);
+                const isRoleSelected = validateSelect(roleSelect, roleError);
+                // Org name is just checked for emptiness, not format.
+                const isOrgNameEntered = orgNameInput.value.trim() !== '';
+                const isPasswordStrong = Object.values(criteria).every(c => c.valid);
+                const doPasswordsMatch = validateConfirmPassword();
+                const allRequiredFieldsFilled = firstNameInput.value.trim() !== '' && emailInput.value.trim() !== '' && roleSelect.value !== '' && isOrgNameEntered && passwordInput.value.trim() !== '' && confirmPasswordInput.value.trim() !== '';
+
+                registerBtn.disabled = !(isFirstNameValid && isEmailValid && isRoleSelected && isPasswordStrong && doPasswordsMatch && allRequiredFieldsFilled);
+            };
+            confirmPasswordInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+        });
+
+            const setupPasswordToggle = (inputElement, toggleIcon) => {
+                toggleIcon.addEventListener('click', function() {
+                    const type = inputElement.getAttribute('type') === 'password' ? 'text' : 'password';
+                    inputElement.setAttribute('type', type);
+                    this.classList.toggle('fa-eye');
+                    this.classList.toggle('fa-eye-slash');
+                });
+                inputElement.addEventListener('input', function() {
+                    toggleIcon.style.display = this.value.length > 0 ? 'block' : 'none';
+                });
+                if (inputElement.value.length > 0) toggleIcon.style.display = 'block';
+            };
+
+            // --- Event Listeners ---
+            firstNameInput.addEventListener('input', checkFormValidity);
+            lastNameInput.addEventListener('input', checkFormValidity);
+            emailInput.addEventListener('input', checkFormValidity);
+            orgNameInput.addEventListener('input', checkFormValidity);
+            confirmPasswordInput.addEventListener('input', checkFormValidity);
+
+            // Specific blur validation for format/selection
+            firstNameInput.addEventListener('blur', () => validateName(firstNameInput, firstNameError));
+            lastNameInput.addEventListener('blur', () => validateName(lastNameInput, lastNameError));
+            emailInput.addEventListener('blur', () => {
+                validateEmailFormat(emailInput, emailError);
+                if (emailInput.value.trim() === '') {
+                    validateTextNotEmpty(emailInput, emailError, 'Business Email is required.');
+                }
+            });
+            roleSelect.addEventListener('blur', () => {
+                roleSelectTouched = true;
+                validateSelect(roleSelect, roleError);
+            });
+
+
+            passwordInput.addEventListener('input', () => {
+                updatePasswordCriteriaUI();
+                checkFormValidity();
+            });
+            passwordInput.addEventListener('blur', updatePasswordCriteriaUI);
+
+            roleSelect.addEventListener('change', checkFormValidity);
+
+            // Setup toggles
+            const loginPasswordInput = document.getElementById('loginPassword');
+            const toggleLoginPassword = document.getElementById('toggleLoginPassword');
+            if (loginPasswordInput && toggleLoginPassword) {
+                setupPasswordToggle(loginPasswordInput, toggleLoginPassword);
+            }
+            setupPasswordToggle(passwordInput, togglePasswordVisibility);
+            setupPasswordToggle(confirmPasswordInput, toggleConfirmPasswordVisibility);
+
+            checkFormValidity(); // Initial check
+        });
+    </script>
+
+    <script>
+    // Prevent back button from working after login
+    window.addEventListener('pageshow', function(event) {
+        if (event.persisted) {
+            // Page was loaded from back-forward cache
+            window.location.reload();
+        }
+    });
+    
+    // This script block handles showing the correct panel on page load
+    document.addEventListener('DOMContentLoaded', function () {
+        const mainContent = document.getElementById('mainContentArea');
+
+        // Determine if the page was reloaded by the user (e.g., F5 or refresh button)
+        const navigationEntries = performance.getEntriesByType("navigation");
+        const isReload = navigationEntries.length > 0 && navigationEntries[0].type === 'reload';
+
+        // Get the server's requested state on whether to show the register panel
+        const serverWantsFlip = {{ flipped|yesno:"true,false" }};
+
+        // If the page was reloaded, we want to default to the login page.
+        // Otherwise, we respect the server's state (e.g., show register form after a validation error).
+        if (serverWantsFlip && !isReload) {
+            mainContent.classList.add('flipped');
+        } else {
+            mainContent.classList.remove('flipped');
+        }
+
+        // Show "Forgot Password" link only if a login error message is present.
+        // This is more specific, checking for the .alert-error class which is only
+        // added for messages with the 'error' tag (i.e., wrong password).
+        const hasLoginError = document.querySelector('.alert-error') !== null;
+
+        // The `!mainContent.classList.contains('flipped')` check ensures this only runs on the login page.
+        if (hasLoginError && !mainContent.classList.contains('flipped') && !isReload) {
+            const forgotLink = document.getElementById('forgotPasswordLink');
+            if (forgotLink) {
+                forgotLink.style.display = 'block';
+            }
+        }
+    });
+    </script>
+</body>
+</html>

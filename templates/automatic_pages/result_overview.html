@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Result Overview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      background-color: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 2rem 2rem 2rem;
+    }
+
+    .wrapper {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 1rem;
+      padding: 2rem;
+      max-width: 960px;
+      width: 100%;
+      margin-top: 120px;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1f2937;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .question-card {
+      border: 1px solid #d1d5db;
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      background-color: #f9fafb;
+      margin-bottom: 1.5rem;
+    }
+
+    .question-text {
+      font-weight: bold;
+      font-size: 1.125rem;
+      margin-bottom: 0.75rem;
+      color: #111827;
+    }
+
+    .options-label {
+      font-weight: 600;
+      color: #1f2937;
+      margin-top: 0.75rem;
+    }
+
+    .options-list {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      color: #374151;
+      margin-top: 0.25rem;
+    }
+
+    .answer-details {
+      font-size: 0.875rem;
+      color: #1f2937;
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+    }
+
+    .answer-details.correct {
+      background-color: #ecfdf5;
+      border: 1px solid #bbf7d0;
+    }
+
+    .answer-details.wrong {
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    .text-green {
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    .text-red {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .no-questions {
+      text-align: center;
+      color: #6b7280;
+    }
+
+    /* Universal box-sizing for consistent layout */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+ 
+    /* Base body styles with smaller font and Inter font family */
+    body {
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f9fafc;
+      font-size: 14px; /* Reduced base font size for the entire body */
+    }
+ 
+    /* Fixed top header for consistent placement */
+    .top-header {
+      position: fixed;
+      width: 100%;
+      z-index: 10;
+      background-color: #fff;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+ 
+    /* Brand title section - dark blue bar at the very top */
+    .brand-title {
+      background-color: #1d2686;
+      color: #fff;
+      font-size: 20px; /* Reduced font size */
+      padding: 10px 12px; /* Reduced padding */
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Text within the brand title */
+    .brand-title-text {
+        color: #fff;
+        font-size: 20px; /* Reduced font size */
+        font-weight: bold;
+    }
+ 
+    /* Main header below the brand title, containing breadcrumbs and status */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px; /* Reduced padding */
+      border-bottom: 1px solid #eee;
+    }
+ 
+    /* Breadcrumb navigation */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      font-size: 12px; /* Reduced font size */
+      color: #999;
+    }
+ 
+    /* "Back" link in breadcrumb */
+    .breadcrumb-link {
+      padding: 5px 10px; /* Reduced padding */
+      cursor: pointer;
+      color: #1d2686;
+      font-size: 12px; /* Reduced font size */
+      transition: 0.2s ease;
+      margin-right: 8px; /* Reduced gap after "Back" button */
+      margin-left: -4px; /* Adjusted position */
+    }
+ 
+    /* Headings within the breadcrumb */
+    .breadcrumb-heading {
+      color: #999;
+      text-decoration: none;
+      transition: color 0.2s;
+      font-size: 12px; /* Reduced font size */
+    }
+ 
+    .breadcrumb-heading:hover {
+      color: #1d2686;
+    }
+ 
+    /* Separator icon in breadcrumb ('>') */
+    .breadcrumb-separator {
+      font-size: 16px; /* Reduced font size for the icon */
+      color: #ccc;
+      margin-left: 4px; /* Reduced margin */
+      margin-right: 4px; /* Reduced margin */
+      font-weight: normal;
+    }
+ 
+    /* Status section (Active, Candidate, Invite) */
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 15px; /* Reduced gap */
+      font-size: 13px; /* Adjusted font size for status text */
+    }
+ 
+    /* Active dot indicator */
+    .status .active-dot {
+      width: 8px; /* Reduced size */
+      height: 8px; /* Reduced size */
+      background-color: #28a745;
+      border-radius: 50%;
+      display: inline-block;
+    }
+ 
+    /* Invite button */
+    .invite-btn {
+      background-color: #28a745;
+      color: #fff;
+      border: none;
+      padding: 6px 12px; /* Reduced padding for a smaller button */
+      font-weight: 600;
+      font-size: 13px; /* Reduced font size */
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+ 
+    /* Profile Menu Container (S, dropdown arrow) */
+    .profile-menu-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px; /* Reduced gap */
+      cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* Profile avatar (the 'S' circle) */
+    .profile-avatar {
+      width: 28px; /* Reduced size */
+      height: 28px; /* Reduced size */
+      border-radius: 50%;
+      background-color: #e0e0e0;
+      color: #1d2686;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 12px; /* Reduced font size */
+      text-transform: uppercase;
+    }
+
+    /* Styles for the new question mark icon next to 'S' */
+    .profile-help-icon {
+        color: #fff; /* White color for the question mark icon */
+        font-size: 20px; /* Increased font size for visual weight to match 'S' visually */
+        width: 28px; /* Matched width with .profile-avatar */
+        height: 28px; /* Matched height with .profile-avatar */
+        border-radius: 6px; /* Slightly rounded corners for the square */
+        display: flex; /* Use flex to center the icon */
+        justify-content: center; /* Center horizontally */
+        align-items: center; /* Center vertically */
+        margin-left: 10px; /* Space it out from the profile avatar/dropdown */
+        cursor: pointer; /* Indicate it's clickable */
+    }
+
+    /* Profile dropdown menu */
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background-color: #fff;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 200px; /* Slightly reduced width */
+      display: none;
+      z-index: 100;
+      margin-top: 8px; /* Reduced gap */
+      font-family: 'Inter', sans-serif;
+    }
+
+    .profile-dropdown.show {
+      display: block;
+    }
+
+    /* Header within the dropdown (Sri, email, company) */
+    .profile-dropdown-header {
+        padding: 8px 12px; /* Reduced padding */
+        background-color: #f0f2f5;
+        border-bottom: 1px solid #eee;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .profile-dropdown-header span {
+        font-size: 14px; /* Reduced font size */
+    }
+
+    .profile-dropdown-header small {
+        color: #666;
+        font-weight: 400;
+        font-size: 11px; /* Reduced font size */
+    }
+
+    /* Individual items in the dropdown menu */
+    .profile-dropdown-item {
+      padding: 8px 12px; /* Reduced padding */
+      display: flex;
+      align-items: center;
+      gap: 8px; /* Reduced gap */
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      font-size: 12px; /* Reduced font size */
+      transition: background-color 0.2s;
+    }
+
+    .profile-dropdown-item:hover {
+      background-color: #f5f5f5;
+    }
+
+    .profile-dropdown-item i {
+        color: #1d2686;
+    }
+    .header {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      padding: 6px 12px;
+      background-color: #ffffff;
+      border-bottom: 1px solid #e5e7eb; /* light gray border */
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0px;
+      font-size: 14px;
+    }
+
+    .breadcrumb-link {
+      color: #1d2686; /* dark blue */
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 8px;
+      
+    }
+
+    
+  </style>
+</head>
+<body>
+
+  <div class="top-header">
+    <!-- Top bar with FDI and Profile -->
+    <div class="brand-title">
+        <span class="brand-title-text">FDI</span>
+        <!-- Profile Menu Section moved here -->
+        <div class="profile-menu-container" id="profileMenuContainer">
+            <div class="profile-avatar">S</div> <!-- Initial for 'Sri' -->
+            <!-- New question mark icon next to the profile avatar -->
+            <i class="fas fa-question-circle profile-help-icon" id="helpIcon"></i>
+
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="profile-dropdown-header">
+                    <span>Sri</span><br>
+                    <small>srharshak@nexnoratech.onmicros....</small><br>
+                    <small>Nexnoratech</small>
+                </div>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-building"></i> Company Profile
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-users"></i> Team Members
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-envelope"></i> Email Templates
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-question-circle"></i> Connect Question Library
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-chart-bar"></i> Plan Usage
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-cog"></i> Setting Options
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-user-circle"></i> My Account 
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="header">
+      <div class="breadcrumb">
+        <span class="breadcrumb-link" onclick="history.back()">Back</span>
+      </div>
+    </div>
+
+    <!-- Main header content below the top bar -->
+    
+  </div>
+
+
+  <div class="wrapper">
+    <h2>Assessment Details</h2>
+    <div id="questions-container">
+      {% for q in questions %}
+      <div class="question-card">
+        <!-- Question Text -->
+        <div class="question-text">
+          Q{{ forloop.counter }}: {{ q.question_text_full }}
+        </div>
+
+        <!-- Options -->
+        <div class="options-label">Options:</div>
+        <ul class="options-list">
+          {% for label, text in q.options.items %}
+          <li><strong>{{ label }}:</strong> {{ text }}</li>
+          {% endfor %}
+        </ul>
+
+        <!-- Answer Details -->
+        <div class="answer-details {% if q.result == 'Correct' %}correct{% else %}wrong{% endif %}">
+          <p>
+            Candidate Answer:
+            <span class="{% if q.result == 'Correct' %}text-green{% else %}text-red{% endif %}">
+              {{ q.candidateAnswer }}
+            </span>
+          </p>
+          <p>
+            Correct Answer:
+            <span class="text-green">{{ q.correctAnswer }}</span>
+          </p>
+          <!-- <p>
+            Is Correct:
+            <span class="{% if q.result == 'Correct' %}text-green{% else %}text-red{% endif %}">
+              {{ q.result }}
+            </span>
+          </p> -->
+        </div>
+      </div>
+      {% empty %}
+        <p class="no-questions">No questions available in the report.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <script>
+    // Function to fetch dynamically generated questions from the Gemini API
+    async function fetchQuestionsData(numberOfQuestions = 3) { // Default to 3 questions
+        const apiKey = ""; // API key is handled by the environment
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+        
+        // The prompt now dynamically includes the number of questions requested
+        const prompt = `Generate ${numberOfQuestions} unique multiple-choice questions about general world knowledge. For each question, provide four options (A, B, C, D) and indicate the correct option key.`;
+
+        // The schema defines the structure of the JSON we expect from the model
+        const schema = {
+            type: "ARRAY",
+            items: {
+                type: "OBJECT",
+                properties: {
+                    "question": { "type": "STRING" },
+                    "options": {
+                        type: "OBJECT",
+                        properties: {
+                            "A": { "type": "STRING" },
+                            "B": { "type": "STRING" },
+                            "C": { "type": "STRING" },
+                            "D": { "type": "STRING" },
+                        },
+                        required: ["A", "B", "C", "D"]
+                    },
+                    "correctOption": { "type": "STRING", "enum": ["A", "B", "C", "D"] }
+                },
+                required: ["question", "options", "correctOption"]
+            }
+        };
+
+        // Payload for the API request
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+                responseMimeType: "application/json",
+                responseSchema: schema
+            }
+        };
+
+        try {
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`API call failed with status: ${response.status}`);
+            }
+
+            const result = await response.json();
+            
+            if (result.candidates && result.candidates[0].content && result.candidates[0].content.parts[0]) {
+                const generatedQuestions = JSON.parse(result.candidates[0].content.parts[0].text);
+                
+                // Simulate a candidate's answers and check for correctness
+                return generatedQuestions.map(q => {
+                    const optionsKeys = Object.keys(q.options);
+                    // Randomly select an answer for the candidate
+                    const candidateOption = optionsKeys[Math.floor(Math.random() * optionsKeys.length)];
+                    return {
+                        ...q,
+                        candidateOption: candidateOption,
+                        isCorrect: candidateOption === q.correctOption
+                    };
+                });
+            } else {
+                 throw new Error("Invalid response structure from API.");
+            }
+
+        } catch (error) {
+            console.error("Error fetching from Gemini API:", error);
+            // Fallback to mock data if API fails
+            return [
+                { question: "Error: Could not fetch question. What is 1+1?", options: { A: "2", B: "3", C: "4", D: "5" }, candidateOption: "A", correctOption: "A", isCorrect: true },
+                { question: "Is the sky blue?", options: { A: "Yes", B: "No", C: "Maybe", D: "Sometimes" }, candidateOption: "B", correctOption: "A", isCorrect: false },
+            ];
+        }
+    }
+
+    // Function to render the questions on the page
+    function renderQuestions(questionsData) {
+      const container = document.getElementById('questionsContainer');
+      const totalQuestionsSpan = document.getElementById('combinedTotalQuestions');
+      container.innerHTML = ''; // Clear loading message
+      totalQuestionsSpan.textContent = questionsData.length;
+
+      questionsData.forEach((item, index) => {
+        const questionBlock = document.createElement('div');
+        
+        // Determine background and border color based on correctness
+        const blockBgColor = item.isCorrect ? 'bg-green-50' : 'bg-red-100';
+        const borderColor = item.isCorrect ? 'border-green-200' : 'border-red-300';
+        // Add padding, rounded corners, and the conditional background/border
+        questionBlock.className = `p-4 rounded-lg border ${borderColor} ${blockBgColor} shadow-sm mb-6`;
+
+        // Create the list of options
+        const optionsHtml = Object.values(item.options).map(value => {
+          return `<li class="text-gray-700">${value}</li>`;
+        }).join('');
+
+        // Determine text colors and labels for the answers for better contrast
+        const candidateAnswerColor = item.isCorrect ? 'text-green-700' : 'text-red-700';
+        const isCorrectLabel = item.isCorrect
+          ? `<span class="font-semibold text-green-700">Correct</span>`
+          : `<span class="font-semibold text-red-700">Wrong</span>`;
+
+        // Populate the question block with the dynamic data
+        questionBlock.innerHTML = `
+          <p class="text-lg font-semibold text-gray-900 mb-2">${index + 1}. ${item.question}</p>
+          <ul class="list-disc list-outside pl-5 mb-2 space-y-1">
+            ${optionsHtml}
+          </ul>
+          <div class="text-sm text-gray-800 space-y-1 mt-3">
+            <p>Candidate Answer: <span class="font-semibold ${candidateAnswerColor}">${item.options[item.candidateOption]}</span></p>
+            <p>Correct Answer: <span class="font-semibold text-green-700">${item.options[item.correctOption]}</span></p>
+            <p>Result: ${isCorrectLabel}</p>
+          </div>
+        `;
+
+        container.appendChild(questionBlock);
+      });
+    }
+
+    // Fetch and render questions when the page loads
+    window.onload = () => {
+      // You can change this number to generate a different number of questions
+      const numberOfQuestionsToGenerate = 5; 
+
+      fetchQuestionsData(numberOfQuestionsToGenerate)
+        .then(data => {
+          renderQuestions(data);
+        })
+        .catch(error => {
+          console.error('Error fetching questions:', error);
+          document.getElementById('questionsContainer').innerHTML = '<p class="text-center text-red-500">Failed to load questions. Please try again later.</p>';
+          document.getElementById('combinedTotalQuestions').textContent = 'Error';
+        });
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const profileMenuContainer = document.getElementById('profileMenuContainer');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const helpIcon = document.getElementById('helpIcon'); // Get the new help icon by ID
+
+        // Toggle dropdown visibility on click, but not when the help icon is clicked
+        profileMenuContainer.addEventListener('click', function(event) {
+            // Check if the clicked element is the help icon or contains it
+            if (event.target === helpIcon || helpIcon.contains(event.target)) {
+                event.stopPropagation(); // Prevent click from propagating to the container
+                // Add any specific action for the help icon here if needed
+            } else {
+                event.stopPropagation(); // Prevent click from propagating to document
+                profileDropdown.classList.toggle('show');
+            }
+        });
+
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!profileMenuContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Terminated - FDI</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23101827'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='%23ffffff' font-family='Arial'%3EFDI%3C/text%3E%3C/svg%3E">
+    <!-- Removed Tailwind CSS import -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background-color: #f3f4f6; /* bg-gray-100 */
+        }
+        
+        /* Layout container for centering */
+        .termination-container {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem; /* p-4 */
+        }
+        
+        /* Card styling */
+        .termination-card {
+            background: white;
+            border-radius: 16px; /* rounded-2xl */
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25); /* shadow-2xl */
+            max-width: 600px;
+            width: 100%; /* Changed from 90% in old style for better responsiveness */
+            overflow: hidden;
+        }
+
+        /* Responsive width for the card */
+        @media (min-width: 640px) {
+            .termination-card {
+                width: 90%;
+            }
+        }
+        
+        /* Header section */
+        .termination-header {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Header elements */
+        .header-title {
+            font-size: 1.875rem; /* text-3xl */
+            font-weight: 700; /* font-bold */
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+
+        .header-subtitle {
+            font-size: 1.125rem; /* text-lg */
+            opacity: 0.9; /* opacity-90 */
+        }
+        
+        .termination-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2.5rem;
+        }
+        
+        /* Main content padding */
+        .card-content {
+            padding: 1.5rem; /* p-6 */
+        }
+
+        /* Interview Summary styles */
+        .summary-block {
+            text-align: center; /* text-center */
+            margin-bottom: 1.5rem; /* mb-6 */
+        }
+
+        .summary-title {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600; /* font-semibold */
+            color: #1f2937; /* text-gray-800 */
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr)); /* grid-cols-2 */
+            gap: 1rem; /* gap-4 */
+            font-size: 0.875rem; /* text-sm */
+        }
+
+        .summary-label {
+            font-weight: 500; /* font-medium */
+            color: #4b5563; /* text-gray-600 */
+        }
+
+        .summary-value {
+            font-weight: 600; /* font-semibold */
+            color: #1f2937; /* text-gray-800 */
+            word-break: break-word;
+        }
+
+        .summary-id {
+            font-family: monospace; /* font-mono */
+            font-size: 0.875rem; /* text-sm */
+            color: #4b5563; /* text-gray-700 */
+        }
+        
+        /* Violation summary box */
+        .violation-summary {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem;
+        }
+
+        .violation-summary-header {
+            font-size: 1.125rem; /* text-lg */
+            font-weight: 600; /* font-semibold */
+            color: #b91c1c; /* text-red-800 */
+            margin-bottom: 1rem; /* mb-4 */
+            display: flex;
+            align-items: center; /* items-center */
+        }
+
+        .violation-summary-header i {
+            margin-right: 0.5rem; /* mr-2 */
+        }
+
+        /* Progress bar container */
+        .progress-container {
+            margin-bottom: 1rem; /* mb-4 */
+        }
+        
+        .progress-bar-label {
+            display: flex; /* flex */
+            justify-content: space-between; /* justify-between */
+            align-items: center; /* items-center */
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+
+        .progress-label-text {
+            font-weight: 500; /* font-medium */
+            color: #374151; /* text-gray-700 */
+        }
+
+        .progress-count {
+            background-color: #fee2e2; /* bg-red-100 */
+            color: #b91c1c; /* text-red-800 */
+            padding: 0.25rem 0.75rem; /* px-3 py-1 */
+            border-radius: 9999px; /* rounded-full */
+            font-weight: 700; /* font-bold */
+        }
+        
+        .progress-track {
+            width: 100%; /* w-full */
+            background-color: #e5e7eb; /* bg-gray-200 */
+            border-radius: 9999px; /* rounded-full */
+            height: 0.75rem; /* h-3 */
+        }
+
+        .progress-fill {
+            background-color: #ef4444; /* bg-red-500 */
+            height: 0.75rem; /* h-3 */
+            border-radius: 9999px; /* rounded-full */
+        }
+
+        /* Violation list item spacing */
+        .violation-list {
+            margin-top: 0.5rem; /* space-y-2 */
+        }
+
+        .violation-list > div {
+            margin-bottom: 0.5rem;
+        }
+
+        .violation-list > div:last-child {
+            margin-bottom: 0;
+        }
+        
+        .violation-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #ef4444;
+        }
+        
+        .violation-icon {
+            width: 32px;
+            height: 32px;
+            background: #fee2e2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .violation-details {
+            flex: 1; /* flex-1 */
+        }
+
+        .violation-type {
+            font-weight: 500; /* font-medium */
+            color: #1f2937; /* text-gray-800 */
+        }
+
+        .violation-timestamp {
+            font-size: 0.875rem; /* text-sm */
+            color: #4b5563; /* text-gray-600 */
+        }
+
+        /* Note block */
+        .note-block {
+            margin-top: 1rem; /* mt-4 */
+            padding: 0.75rem; /* p-3 */
+            background-color: #fffbeb; /* bg-yellow-50 */
+            border: 1px solid #fde68a; /* border border-yellow-200 */
+            border-radius: 0.5rem; /* rounded-lg */
+        }
+
+        .note-block p {
+            font-size: 0.875rem; /* text-sm */
+            color: #92400e; /* text-yellow-800 */
+        }
+
+        .note-block i {
+            margin-right: 0.25rem; /* mr-1 */
+        }
+        
+        /* Action buttons section */
+        .action-buttons {
+            padding: 2rem;
+            text-align: center;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        /* Action center alignment */
+        .action-center {
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Custom button styles are already defined below this point in the original CSS */
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+            display: inline-flex; /* To align icon and text */
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-primary i {
+            margin-right: 0.5rem; /* mr-2 */
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0.5rem;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+            transform: translateY(-2px);
+        }
+        
+        /* Timestamp footer */
+        .timestamp {
+            background: #f3f4f6;
+            color: #6b7280;
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.875rem;
+        }
+        
+        /* Animations */
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="termination-container">
+        <div class="termination-card fade-in">
+            <!-- Header Section -->
+            <div class="termination-header">
+                <div class="termination-icon pulse-animation">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <!-- Replaced Tailwind classes: text-3xl font-bold mb-2 -->
+                <h1 class="header-title">Interview Terminated</h1>
+                <!-- Replaced Tailwind classes: text-lg opacity-90 -->
+                <p class="header-subtitle">Due to Maximum Proxy Violations</p>
+            </div>
+            
+            <!-- Interview Details -->
+            <!-- Replaced Tailwind class: p-6 -->
+            <div class="card-content">
+                <!-- Replaced Tailwind class: text-center mb-6 -->
+                <div class="summary-block">
+                    <!-- Replaced Tailwind classes: text-xl font-semibold text-gray-800 mb-2 -->
+                    <h2 class="summary-title">Interview Summary</h2>
+                    <!-- Replaced Tailwind classes: grid grid-cols-2 gap-4 text-sm -->
+                    <div class="summary-grid">
+                        <div>
+                            <!-- Replaced Tailwind classes: font-medium text-gray-600 -->
+                            <span class="summary-label">Candidate:</span>
+                            <!-- Replaced Tailwind classes: font-semibold text-gray-800 -->
+                            <p class="summary-value">{{ candidate_name|default:"Unknown" }}</p>
+                        </div>
+                        <div>
+                            <!-- Replaced Tailwind classes: font-medium text-gray-600 -->
+                            <span class="summary-label">Interview Type:</span>
+                            <!-- Replaced Tailwind classes: font-semibold text-gray-800 -->
+                            <p class="summary-value">{{ interview_type|default:"Live Interview" }}</p>
+                        </div>
+                        <div>
+                            <!-- Replaced Tailwind classes: font-medium text-gray-600 -->
+                            <span class="summary-label">Session ID:</span>
+                            <!-- Replaced Tailwind classes: font-mono text-sm text-gray-700 -->
+                            <p class="summary-id">{{ session_id|default:"N/A" }}</p>
+                        </div>
+                        <div>
+                            <!-- Replaced Tailwind classes: font-medium text-gray-600 -->
+                            <span class="summary-label">Duration:</span>
+                            <!-- Replaced Tailwind classes: font-semibold text-gray-800 -->
+                            <p class="summary-value" id="interviewDuration">{{ interview_duration|default:"N/A" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Violation Summary -->
+            <div class="violation-summary">
+                <!-- Replaced Tailwind classes: text-lg font-semibold text-red-800 mb-4 flex items-center -->
+                <h3 class="violation-summary-header">
+                    <!-- Replaced Tailwind class: mr-2 -->
+                    <i class="fas fa-shield-alt" style="margin-right: 0.5rem;"></i>
+                    Proxy Violations Detected
+                </h3>
+                
+                <!-- Replaced Tailwind class: mb-4 -->
+                <div class="progress-container">
+                    <!-- Replaced Tailwind classes: flex justify-between items-center mb-2 -->
+                    <div class="progress-bar-label">
+                        <!-- Replaced Tailwind classes: font-medium text-gray-700 -->
+                        <span class="progress-label-text">Total Violations:</span>
+                        <!-- Replaced Tailwind classes: bg-red-100 text-red-800 px-3 py-1 rounded-full font-bold -->
+                        <span class="progress-count">
+                            {{ violation_count|default:"4" }}/{{ violation_limit|default:"4" }}
+                        </span>
+                    </div>
+                    <!-- Replaced Tailwind classes: w-full bg-gray-200 rounded-full h-3 -->
+                    <div class="progress-track">
+                        <!-- Replaced Tailwind classes: bg-red-500 h-3 rounded-full -->
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <!-- Violation Types -->
+                <!-- Replaced Tailwind class: space-y-2 -->
+                <div class="violation-list">
+                    {% if violations %}
+                        {% for violation in violations %}
+                        <div class="violation-item">
+                            <div class="violation-icon">
+                                {% if "Multiple people" in violation.type %}
+                                    👥
+                                {% elif "device" in violation.type %}
+                                    📱
+                                {% elif "Tab switching" in violation.type %}
+                                    🔄
+                                {% elif "No participant" in violation.type %}
+                                    👻
+                                {% elif "keyboard" in violation.type or "Right-click" in violation.type %}
+                                    ⌨️
+                                {% else %}
+                                    ⚠️
+                                {% endif %}
+                            </div>
+                            <div class="violation-details">
+                                <!-- Replaced Tailwind classes: font-medium text-gray-800 -->
+                                <p class="violation-type">{{ violation.type }}</p>
+                                <!-- Replaced Tailwind classes: text-sm text-gray-600 -->
+                                <p class="violation-timestamp">{{ violation.timestamp|date:"H:i:s" }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <!-- Default violation examples -->
+                        <div class="violation-item">
+                            <div class="violation-icon">👥</div>
+                            <div class="violation-details">
+                                <!-- Replaced Tailwind classes: font-medium text-gray-800 -->
+                                <p class="violation-type">Multiple people detected</p>
+                                <!-- Replaced Tailwind classes: text-sm text-gray-600 -->
+                                <p class="violation-timestamp">Violation limit exceeded</p>
+                            </div>
+                        </div>
+                        <div class="violation-item">
+                            <div class="violation-icon">🔄</div>
+                            <div class="violation-details">
+                                <p class="violation-type">Tab switching detected</p>
+                                <p class="violation-timestamp">Security protocol violated</p>
+                            </div>
+                        </div>
+                        <div class="violation-item">
+                            <div class="violation-icon">📱</div>
+                            <div class="violation-details">
+                                <p class="violation-type">Electronic device detected</p>
+                                <p class="violation-timestamp">Unauthorized device usage</p>
+                            </div>
+                        </div>
+                        <div class="violation-item">
+                            <div class="violation-icon">👻</div>
+                            <div class="violation-details">
+                                <p class="violation-type">No participant detected</p>
+                                <p class="violation-timestamp">Candidate left the frame</p>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Replaced Tailwind classes: mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg -->
+                <div class="note-block">
+                    <!-- Replaced Tailwind classes: text-sm text-yellow-800 -->
+                    <p>
+                        <!-- Replaced Tailwind class: mr-1 -->
+                        <i class="fas fa-info-circle" style="margin-right: 0.25rem;"></i>
+                        <strong>Note:</strong> The interview was automatically terminated when the candidate exceeded the maximum allowed violations ({{ violation_limit|default:"4" }}).
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Action Button (Only Back to Dashboard) -->
+            <div class="action-buttons">
+                <div class="action-center">
+                    <button onclick="returnToDashboard()" class="btn-primary">
+                        <!-- Replaced Tailwind class: mr-2 -->
+                        <i class="fas fa-home" style="margin-right: 0.5rem;"></i>
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Timestamp -->
+            <div class="timestamp">
+                <p>Interview terminated on {{ termination_time|default:"now"|date:"F j, Y \a\t g:i A" }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Calculate interview duration if start time is provided
+        document.addEventListener('DOMContentLoaded', function() {
+            const startTime = '{{ interview_start_time|default:"" }}';
+            if (startTime) {
+                const start = new Date(startTime);
+                const end = new Date();
+                const duration = Math.floor((end - start) / 1000 / 60); // in minutes
+                
+                if (duration > 0) {
+                    const hours = Math.floor(duration / 60);
+                    const minutes = duration % 60;
+                    const durationText = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+                    document.getElementById('interviewDuration').textContent = durationText;
+                }
+            }
+        });
+        
+        function returnToDashboard() {
+            // Return to main dashboard
+            window.location.href = '/home/';
+        }
+        
+        // Auto-refresh detection logs or real-time updates could be added here
+        // For now, this is a static termination summary page
+        
+        // Optional: Add confirmation dialogs for actions
+        document.querySelectorAll('.btn-primary, .btn-secondary').forEach(button => {
+            button.addEventListener('click', function(e) {
+                // Add subtle click animation
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

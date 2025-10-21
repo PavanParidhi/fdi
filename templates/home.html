@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  {% load static %}
+  <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FDI Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* === RESET & BASE STYLES === */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      background-color: #f3f4f6;
+      color: #1f2937;
+    }
+    
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* === CUSTOM SCROLLBAR === */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fade-in {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .animate-fade-in {
+      animation: fade-in 0.3s ease-out;
+    }
+
+    /* === HEADER STYLES === */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: #1d2686;
+      color: #ffffff;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    .header-container {
+      width: 100%;
+      padding: 0.5rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .header-title {
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 1.25rem;
+    }
+
+    .header-link {
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+
+    .header-link:hover {
+      opacity: 0.85;
+    }
+
+    /* === NAVIGATION STYLES === */
+    .sticky-nav {
+      position: sticky;
+      z-index: 40;
+      width: 100%;
+      padding: 0.5rem 1rem;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .nav-wrapper {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nav-right a {
+      color: #0284c7;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .nav-right a:hover {
+      text-decoration: underline;
+      color: #0369a1;
+    }
+
+    /* === DROPDOWN MENU STYLES === */
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-trigger {
+      color: #1f2937;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.25rem 0;
+      user-select: none;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      left: 0;
+      margin-top: 0.5rem;
+      width: 12rem;
+      background-color: #ffffff;
+      border-radius: 0.375rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      z-index: 20;
+      padding: 0.25rem 0;
+      color: #374151;
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .dropdown-menu.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      visibility: visible;
+    }
+
+    .dropdown-menu a {
+      display: block;
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      text-decoration: none;
+      color: inherit;
+      transition: background-color 0.2s;
+    }
+
+    .dropdown-menu a:hover {
+      background-color: #f3f4f6;
+    }
+
+    /* === DROPDOWN ANIMATIONS === */
+    .dropdown-menu-assessment {
+      transform-origin: top center;
+      transform: rotateX(-90deg) scale(0.95);
+    }
+
+    .dropdown-menu-assessment.is-open {
+      transform: rotateX(0deg) scale(1);
+    }
+
+    .dropdown-menu-interview {
+      transform-origin: top left;
+      transform: rotateY(90deg) scale(0.95);
+    }
+
+    .dropdown-menu-interview.is-open {
+      transform: rotateY(0deg) scale(1);
+    }
+
+    .dropdown-menu-profile {
+      transform-origin: top right;
+      transform: rotateZ(15deg) scale(0.8);
+    }
+
+    .dropdown-menu-profile.is-open {
+      transform: rotateZ(0deg) scale(1);
+    }
+
+    /* === SUBMENU STYLES === */
+    .submenu {
+      position: relative;
+    }
+
+    .submenu-trigger {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .submenu-menu {
+      position: absolute;
+      left: 100%;
+      top: 0;
+      margin-top: 0;
+      margin-left: 0.25rem;
+      z-index: 30;
+    }
+
+    /* === MAIN CONTENT AREA === */
+    .page-container {
+      max-width: 1280px;
+      margin: 2rem auto 1.5rem;
+      padding: 0 1rem;
+    }
+
+    .card-container {
+      perspective: 1200px;
+    }
+
+    /* === GRID LAYOUT === */
+    .grid-md-3 {
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .grid-md-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* === CONTENT CARDS === */
+    .content-card {
+      background-color: #ffffff;
+      padding: 1.5rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      transform: rotateY(-180deg) scale(0.8);
+      opacity: 0;
+    }
+
+    .content-card.is-visible {
+      transform: rotateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .content-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-description {
+      color: #4b5563;
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .card-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .card-link {
+      display: block;
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .card-link:hover {
+      text-decoration: underline;
+      color: #1d4ed8;
+    }
+
+    /* === MODAL STYLES === */
+    .modal-container {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+      perspective: 1200px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(17, 24, 39, 0.75);
+      transition: opacity 0.3s ease-in-out;
+    }
+
+    .modal-content {
+      position: relative;
+      background-color: #ffffff;
+      padding: 1.5rem 2rem;
+      border-radius: 0.5rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      width: 100%;
+      max-width: 42rem;
+      transform: scale(1);
+      backface-visibility: hidden;
+      transform-style: preserve-3d;
+      transition: opacity 0.4s ease-in-out, transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 1001;
+    }
+
+    .modal-content-flip {
+      transition: opacity 0.4s ease-in-out, transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .modal-container.hidden .modal-backdrop {
+      opacity: 0;
+    }
+
+    .modal-container.hidden .modal-content {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .modal-container.hidden .modal-content-flip {
+      opacity: 0;
+      transform: rotateY(-180deg) scale(0.9);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .modal-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .modal-close-btn {
+      width: 1.75rem;
+      height: 1.75rem;
+      color: #6b7280;
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .modal-close-btn:hover {
+      color: #374151;
+    }
+
+    .modal-grid {
+      display: grid;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .modal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .modal-option {
+      border: 1px solid #d1d5db;
+      border-radius: 0.5rem;
+      padding: 1.5rem;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .modal-option:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      transform: translateY(-2px);
+    }
+
+    .modal-option:hover.option-auto {
+      border-color: #3b82f6;
+    }
+
+    .modal-option:hover.option-manual {
+      border-color: #10b981;
+    }
+
+    .modal-option img {
+      width: 5rem;
+      height: 5rem;
+      margin: 0 auto 1rem;
+      border-radius: 0.375rem;
+    }
+
+    .modal-option h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 0.25rem;
+    }
+
+    .modal-option p {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+
+    .modal-footer {
+      margin-top: 1.5rem;
+      text-align: right;
+    }
+
+    /* === BUTTONS === */
+    .btn {
+      padding: 0.25rem 0.625rem;
+      border-radius: 0.375rem;
+      font-weight: 600;
+      transition: all 0.2s ease-in-out;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn-blue {
+      background-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .btn-blue:hover {
+      background-color: #2563eb;
+    }
+
+    /* === PROFILE MENU === */
+    .profile-menu-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: #e0e0e0;
+      color: #1d2686;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .profile-help-icon {
+      color: #fff;
+      font-size: 20px;
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-left: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .profile-help-icon:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background-color: #fff;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 200px;
+      display: none;
+      z-index: 100;
+      margin-top: 8px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .profile-dropdown.show {
+      display: block;
+      animation: fadeInDown 0.3s ease-out;
+    }
+
+    .profile-dropdown-header {
+      padding: 8px 12px;
+      background-color: #f0f2f5;
+      border-bottom: 1px solid #eee;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .profile-dropdown-header span {
+      font-size: 14px;
+      display: block;
+    }
+
+    .profile-dropdown-header small {
+      color: #666;
+      font-weight: 400;
+      font-size: 11px;
+      display: block;
+    }
+
+    .profile-dropdown-item {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #333;
+      font-weight: 500;
+      font-size: 12px;
+      transition: background-color 0.2s;
+    }
+
+    .profile-dropdown-item:hover {
+      background-color: #f5f5f5;
+    }
+
+    .profile-dropdown-item i {
+      color: #1d2686;
+    }
+
+    /* === CHATBOT STYLES === */
+    #chatbot-root {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 50;
+    }
+
+    #chat-toggle {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 9999px;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s;
+    }
+
+    #chat-toggle:hover {
+      transform: scale(1.05);
+    }
+
+    #chat-toggle svg {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+
+    #chat-unread-badge {
+      position: absolute;
+      top: -0.25rem;
+      right: -0.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.375rem;
+      min-width: 1.125rem;
+      height: 1.125rem;
+      font-size: 0.625rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      background-color: #dc2626;
+      border-radius: 9999px;
+    }
+
+    #chat-panel {
+      margin-top: 0.5rem;
+      width: 20rem;
+      max-width: calc(100vw - 2rem);
+      background-color: #ffffff;
+      border-radius: 0.75rem;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 26.25rem;
+    }
+
+    .chat-header {
+      padding: 0.75rem 1rem;
+      background-color: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .chat-bot-avatar {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      background-color: #2563eb;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .chat-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .chat-tab {
+      padding: 0.375rem 0.5rem;
+      border-radius: 0.375rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+      background-color: transparent;
+      color: #6b7280;
+    }
+
+    .chat-tab.active {
+      background-color: #ffffff;
+      color: #1f2937;
+    }
+
+    .chat-tab.pulse {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    .chat-badge {
+      margin-left: 0.25rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 0.25rem;
+      min-width: 1rem;
+      height: 1rem;
+      font-size: 0.625rem;
+      font-weight: 700;
+      line-height: 1;
+      color: #ffffff;
+      background-color: #dc2626;
+      border-radius: 9999px;
+    }
+
+    .chat-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .chat-action-btn {
+      font-size: 0.875rem;
+      color: #6b7280;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .chat-action-btn:hover {
+      background-color: #e5e7eb;
+      color: #1f2937;
+    }
+
+    #chat-messages {
+      flex: 1 1 0%;
+      padding: 0.75rem;
+      overflow-y: auto;
+      font-size: 0.875rem;
+      background-color: #ffffff;
+      max-height: 18.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    #chat-form {
+      padding: 0.75rem;
+      background-color: #ffffff;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    #channel-indicator {
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .indicator-assistant {
+      color: #1e40af;
+      background-color: #dbeafe;
+    }
+
+    .indicator-live {
+      color: #047857;
+      background-color: #d1fae5;
+    }
+
+    .chat-input-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    #chat-input {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid #d1d5db;
+      font-size: 0.875rem;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    #chat-input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .chat-send-btn {
+      background-color: #2563eb;
+      color: #ffffff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.2s;
+    }
+
+    .chat-send-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    /* === CHAT MESSAGES === */
+    .message {
+      margin: 12px 0;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    .message-user {
+      background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+      color: #374151;
+      padding: 10px 14px;
+      border-radius: 16px 16px 16px 4px;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      max-width: 18ch;
+      white-space: pre-wrap;
+      display: inline-block;
+    }
+
+    .message-agent {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 16px 16px 4px 16px;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      max-width: 28ch;
+      white-space: pre-wrap;
+      display: inline-block;
+    }
+
+    .message-system {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 16px;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      max-width: 18ch;
+      white-space: pre-wrap;
+      display: inline-block;
+      text-align: center;
+    }
+
+    /* === RESPONSIVE STYLES === */
+    @media (max-width: 768px) {
+      .header-container,
+      .nav-wrapper {
+        padding: 0.5rem;
+      }
+
+      .page-container {
+        margin-top: 1rem;
+        padding: 0 0.75rem;
+      }
+
+      #chatbot-root {
+        right: 0.75rem;
+        bottom: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="sticky-header">
+    <div class="header-container">
+      <div class="header-left">
+        <span class="header-title">FDI</span>
+      </div>
+
+      <div class="header-right">
+        <a href="/candidate/" class="header-link">Candidate</a>
+        <div class="profile-menu-container" id="profileMenuContainer">
+          <div class="profile-avatar">
+            {% if employer %}{{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}{% else %}G{% endif %}
+          </div>
+          <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-dropdown-header">
+              {% if employer %}
+                <span>{{ employer.first_name }}</span><br>
+                <small>{{ employer.email }}</small><br>
+                <small>{{ employer.organization_name }}</small>
+              {% else %}
+                <span>Guest</span><br>
+                <small>Not Logged In</small>
+              {% endif %}
+            </div>
+            <a href="/company-profile/" class="profile-dropdown-item">
+              <i class="fas fa-building"></i> Company Profile
+            </a>
+            <a href="/team-members/" class="profile-dropdown-item">
+              <i class="fas fa-users"></i> Team Members
+            </a>
+            <a href="#" class="profile-dropdown-item">
+              <i class="fas fa-envelope"></i> Email Templates
+            </a>
+            <a href="/question-library/" class="profile-dropdown-item">
+              <i class="fas fa-question-circle"></i> Connect Question Library
+            </a>
+            <a href="#" class="profile-dropdown-item">
+              <i class="fas fa-chart-bar"></i> Plan Usage
+            </a>
+            <a href="/setting/" class="profile-dropdown-item">
+              <i class="fas fa-cog"></i> Setting Options
+            </a>
+            <a href="#" class="profile-dropdown-item">
+              <i class="fas fa-user-circle"></i> My Account
+            </a>
+            <a href="/logout/" class="profile-dropdown-item">
+              <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+          </div>
+        </div>
+        <i class="fas fa-question-circle profile-help-icon" id="helpIcon"></i>
+      </div>
+    </div>
+  </header>
+
+  <!-- Secondary Navigation Bar -->
+  <nav class="sticky-nav">
+    <div class="nav-wrapper">
+      <div class="nav-left">
+        <!-- Assessment Dropdown -->
+        <div class="dropdown">
+          <div class="dropdown-trigger">Assessment</div>
+          <div class="dropdown-menu dropdown-menu-assessment">
+            <a href="{% url 'assessments_page' %}">Assessments</a>
+            <div class="submenu">
+              <a href="#" class="submenu-trigger">
+                Library <span style="font-size: 0.625rem; margin-left: 0.25rem;">▶</span>
+              </a>
+              <div class="submenu-menu dropdown-menu dropdown-menu-assessment">
+                <a href="{% url 'question_library' %}">Question Library</a>
+                <a href="{% url 'assessment_library' %}">Assessment Library</a>
+              </div>
+            </div>
+            <a href="#" id="openNewAssignmentHeader">New Assignment</a>
+            <a href="/coding-assessment/">Coding</a>
+          </div>
+        </div>
+
+        <!-- Interview Dropdown -->
+        <div class="dropdown">
+          <div class="dropdown-trigger">Interview</div>
+          <div class="dropdown-menu dropdown-menu-interview">
+            <a href="/liveinterview/">Live Interview</a>
+            <a href="/managetask/">Manage Task</a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="nav-right">
+        <a href="#">Check Plan</a>
+        <a href="#">Upgrade Plan</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Area -->
+  <div id="main-content-area" class="page-container card-container">
+    <div class="grid-md-3">
+      <div class="content-card">
+        <h2 class="card-title">Assessment</h2>
+        <p class="card-description">This section provides information about assessments, including how to create, manage, and evaluate them.</p>
+        <div class="card-links">
+          <a href="{% url 'assessments_page' %}" class="card-link">Assessments</a>
+          <a href="{% url 'question_library' %}" class="card-link">Question Library</a>
+          <a href="{% url 'assessment_library' %}" class="card-link">Assessment Library</a>
+          <a href="#" id="openNewAssignmentContent" class="card-link">New Assignment</a>
+        </div>
+      </div>
+      
+      <div class="content-card">
+        <h2 class="card-title">Interview</h2>
+        <p class="card-description">Learn about conducting effective interviews, different interview types, and best practices for evaluating candidates.</p>
+        <div class="card-links">
+          <a href="/liveinterview/" class="card-link">Live Interview</a>
+          <a href="/managetask/" class="card-link">Manage Task</a>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h2 class="card-title">Coding</h2>
+        <p class="card-description">Learn about conducting effective interviews, different interview types, and best practices for evaluating candidates.</p>
+        <div class="card-links">
+          <a href="/coding-assessment/" class="card-link">Coding</a>
+          <a href="/coding/difficulty-levels/" class="card-link">Coding Library</a>
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h2 class="card-title">Connect</h2>
+        <p class="card-description">Find resources and tools to connect with other professionals, share knowledge, and collaborate on projects.</p>
+        <div class="card-links">
+          <a href="mailto:support@nex.com" class="card-link">support@nex.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Assignment Modal -->
+  <div id="newAssignmentModal" class="modal-container hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title">New Assignment</h2>
+        <button id="closeNewAssignmentModal" class="modal-close-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.75rem; height: 1.75rem;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-grid">
+        <div id="automaticAssign" class="modal-option option-auto">
+          <img src="https://placehold.co/80x80/3B82F6/FFFFFF?text=Auto" alt="Automatic">
+          <h3>Automatic</h3>
+          <p>Automatically creates assignments based on predefined rules and data.</p>
+        </div>
+        <div id="customAssign" class="modal-option option-manual">
+          <img src="https://placehold.co/80x80/10B981/FFFFFF?text=Manual" alt="Custom">
+          <h3>Manual</h3>
+          <p>Manually create and customize your assignment details.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="helpModal" class="modal-container hidden">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-content-flip">
+      <div class="modal-header">
+        <h2 class="modal-title">Help & Information</h2>
+        <button id="closeHelpModal" class="modal-close-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 1.75rem; height: 1.75rem;">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p style="color: #6b7280;">This is where help information or links to a help page would go. For now, this is a placeholder modal.</p>
+      <div class="modal-footer">
+        <button id="okHelpModal" class="btn btn-blue">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chatbot Widget -->
+  <div id="chatbot-root">
+    <button id="chat-toggle" aria-label="Open chat">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M2 5a2 2 0 012-2h12a2 2 0 012 2v8a2 2 0 01-2 2H6l-4 4V5z" />
+      </svg>
+      <span id="chat-unread-badge" class="hidden">0</span>
+    </button>
+
+    <div id="chat-panel" class="hidden">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="chat-bot-avatar">Bot</div>
+          <div class="chat-tabs">
+            <button id="tab-assistant" class="chat-tab active">
+              Assistant <span id="badge-assistant" class="chat-badge hidden">0</span>
+            </button>
+            <button id="tab-live" class="chat-tab pulse">
+              Live Chat <span id="badge-live" class="chat-badge hidden">0</span>
+            </button>
+          </div>
+        </div>
+        <div class="chat-header-right">
+          <button id="chat-clear-all" aria-label="Clear chat" title="Clear chat" class="chat-action-btn">Clear</button>
+          <button id="chat-close" aria-label="Close chat" class="chat-action-btn">✕</button>
+        </div>
+      </div>
+      
+      <div id="chat-messages"></div>
+      
+      <form id="chat-form">
+        <div id="channel-indicator" class="indicator-assistant">
+          <span id="assistant-indicator">💬 Assistant Mode - General help (no ticket created)</span>
+          <span id="live-indicator" class="hidden">🎫 Live Support - Ticket will be created</span>
+        </div>
+        <div class="chat-input-group">
+          <input id="chat-input" autocomplete="off" placeholder="Ask me about assessments, plans, or support..." />
+          <button type="submit" class="chat-send-btn">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Expose minimal user info to the chat widget for personalization
+    window._fdiUser = {
+      firstName: "{% if employer.first_name %}{{ employer.first_name|escapejs }}{% else %}{% endif %}",
+      email: "{% if employer.email %}{{ employer.email|escapejs }}{% else %}{% endif %}"
+    };
+    
+    console.log('User info loaded:', window._fdiUser);
+
+    // CSRF helper
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)'));
+      return match ? match.pop() : '';
+    }
+    const CSRF_TOKEN = getCookie('csrftoken');
+
+    (function(){
+      // Database-backed chatbot
+      const toggleBtn = document.getElementById('chat-toggle');
+      const panel = document.getElementById('chat-panel');
+      const closeBtn = document.getElementById('chat-close');
+      const messagesEl = document.getElementById('chat-messages');
+      const form = document.getElementById('chat-form');
+      const input = document.getElementById('chat-input');
+
+      // Basic bot rules (personalized greetings)
+      function botReply(userText){
+        const firstName = (window._fdiUser && window._fdiUser.firstName) ? window._fdiUser.firstName.trim() : '';
+        const email = (window._fdiUser && window._fdiUser.email) ? window._fdiUser.email.trim() : '';
+        const userName = firstName || (email && email.indexOf('@') !== -1 ? email.split('@')[0] : '') || 'User';
+
+        const txt = (userText||'').toLowerCase().trim();
+        if(!txt) return `Hi ${userName}!`;
+        if(/^(hi|hello|hey|hiya)\b/.test(txt)) return `Hi ${userName}! I can help with assessments, interview setup, and account settings. For live support with an agent, switch to the "Live Chat" tab above.`;
+        if(/hello|hi|hey|good (morning|afternoon|evening)/.test(txt)) return `Hi ${userName}! I can help with assessments, interview setup, account settings, and plan info. For live support with an agent, switch to the "Live Chat" tab above. How can I help you today?`;
+        if(/assessment|assessments|create assignment|new assignment/.test(txt)) return "To create an assessment, use the 'Assessments' section. For quick creation click 'New Assignment' in the main menu. Do you want steps for automatic or manual assignment?";
+        if(/question library|question_lib|question(s)?\b|library\b/.test(txt)) return "The Question Library contains curated questions across topics — open 'Question Library' from the Assessment menu to browse categories, add, or import questions. Do you want help finding a specific topic?";
+        if(/interview|interviews|live interview|managetask|manage task|candidate preview/.test(txt)) return "The Interview section covers Live Interviews and task management. Use 'Live Interview' to run interviews and 'Manage Task' to review or assign interview tasks. Would you like steps to start a live interview?";
+        if(/automatic|auto/.test(txt)) return "Automatic assignment creates tests using predefined templates and rules — it is quick for large candidate sets. Use the 'Automatic' option in New Assignment.";
+        if(/manual|custom/.test(txt)) return "Manual lets you pick questions and configure time/attempts. It lands you on the assignment editor where you can fine-tune each question.";
+        if(/plan|upgrade|pricing|check plan/.test(txt)) return "Open 'Check Plan' or 'Upgrade Plan' links in the header to view current plan features and upgrade options.";
+        if(/login|otp|password|reset/.test(txt)) return "If you're having trouble logging in, try the 'Forgot Password' flow or check your email for the OTP; contact support if issues persist.";
+        if(/support|help|contact|live chat|ticket|issue|problem/.test(txt)) return "For live support with a support agent, please switch to the 'Live Chat' tab above. I can help with general questions about assessments, interviews, and account settings. For urgent issues, email support@nex.com.";
+        if(/thanks|thank you|thx/.test(txt)) return "You're welcome — happy to help!";
+        return "I don't have a specific answer for that yet — try asking about assessments, account settings, or plans. For live support, switch to the 'Live Chat' tab above.";
+      }
+
+      // Render messages from array
+      function renderMessages(messages){
+        console.log('renderMessages called with:', messages);
+        messagesEl.innerHTML = '';
+        (messages || []).forEach(m => {
+          const el = document.createElement('div');
+          const time = m.ts ? new Date(m.ts) : null;
+          const timeHtml = time ? `<div style='font-size:0.625rem;color:#9ca3af;margin-top:0.25rem'>${time.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>` : '';
+          const safeText = escapeHtml(m.text || '');
+
+          const localFirst = (window._fdiUser && window._fdiUser.firstName) ? window._fdiUser.firstName.trim() : '';
+          const localEmail = (window._fdiUser && window._fdiUser.email) ? window._fdiUser.email.trim() : '';
+          const localNick = localFirst || (localEmail && localEmail.indexOf('@') !== -1 ? localEmail.split('@')[0] : '') || 'You';
+
+          let isUserSide = false;
+          const role = String(m.role || '').toLowerCase();
+          
+          if (role === 'user') {
+            isUserSide = true;
+            console.log('User side: server role = user');
+          } else if (role === 'agent' || role === 'assistant') {
+            isUserSide = false;
+            console.log('User side: server role = agent/assistant');
+          } else {
+            const sender = (m.sender || m.sender_name || '').toString().trim();
+            const isEmail = sender.includes('@') && sender.includes('.');
+            if (isEmail) {
+              isUserSide = true;
+              console.log('User side: fallback - sender is email address');
+            } else {
+              console.log('User side: fallback - treating as agent message');
+            }
+          }
+          
+          console.log('Message alignment debug:', {
+            text: m.text?.substring(0, 30),
+            role: m.role,
+            sender: m.sender,
+            sender_name: m.sender_name,
+            isUserSide: isUserSide
+          });
+          
+          const isSystemMessage = m.text && (
+            m.text.includes('Ticket ID:') || 
+            m.text.includes('Your ticket ID is') ||
+            m.text.includes('Connected to support') ||
+            m.text.includes('Your ticket is closed') ||
+            m.text.includes('Connecting to live support') ||
+            m.text.includes('Sorry, live agents are not available') ||
+            m.text.includes('Welcome to Live Chat') ||
+            m.text.includes('A support agent will join shortly')
+          );
+
+          if(isUserSide && !isSystemMessage){
+            const sender = m.sender || m.sender_name || localNick;
+            const customerEmail = escapeHtml(sender || 'Customer');
+            el.innerHTML = `
+              <div class="message" style="display:flex;justify-content:flex-end;width:100%;">
+                <div style="display:flex;flex-direction:column;align-items:flex-end;max-width:70%;">
+                  <div class="message-user">${safeText}</div>
+                  <div style="font-size:0.75rem;color:#4b5563;margin-top:0.25rem;margin-right:0.5rem;">${customerEmail}</div>
+                  <div style="font-size:0.75rem;color:#6b7280;margin-top:0.25rem;margin-right:0.5rem;">${timeHtml}</div>
+                </div>
+              </div>
+            `;
+          } else if (isSystemMessage) {
+            el.innerHTML = `
+              <div class="message" style="display:flex;justify-content:center;width:100%;">
+                <div style="display:flex;flex-direction:column;align-items:center;max-width:60%;">
+                  <div class="message-system">${safeText}</div>
+                  <div style="font-size:0.75rem;color:#6b7280;margin-top:0.25rem;">${timeHtml}</div>
+                </div>
+              </div>
+            `;
+          } else {
+            const sender = (m.sender || m.sender_name || 'Agent');
+            const agentLabel = escapeHtml(sender || 'Agent');
+            el.innerHTML = `
+              <div class="message" style="display:flex;align-items:flex-start;gap:0.75rem;width:100%;">
+                <div style="flex-shrink:0;">
+                  <div style="width:2.5rem;height:2.5rem;border-radius:9999px;background:linear-gradient(135deg,#93c5fd 0%,#60a5fa 100%);color:#ffffff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.875rem;box-shadow:0 2px 4px rgba(0,0,0,0.1);">${agentLabel.charAt(0).toUpperCase()}</div>
+                </div>
+                <div style="flex:1;min-width:0;">
+                  <div class="message-agent">${safeText}</div>
+                  <div style="font-size:0.75rem;color:#2563eb;font-weight:600;margin-top:0.25rem;margin-left:0.5rem;">${agentLabel}</div>
+                  <div style="font-size:0.75rem;color:#6b7280;margin-top:0.25rem;margin-left:0.5rem;">${timeHtml}</div>
+                </div>
+              </div>
+            `;
+          }
+          console.log('Appending message element:', el.innerHTML);
+          messagesEl.appendChild(el);
+        });
+        console.log('Total messages in DOM:', messagesEl.children.length);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      function escapeHtml(str){
+        return String(str).replace(/[&<>"'`]/g, function(s){
+          return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;","`":"&#96;"}[s];
+        });
+      }
+
+      function isLocalSender(sender){
+        try{
+          if(!sender) {
+            console.log('isLocalSender: no sender provided');
+            return false;
+          }
+          const s = String(sender).trim().toLowerCase();
+          const email = (window._fdiUser && window._fdiUser.email) ? String(window._fdiUser.email).trim().toLowerCase() : '';
+          const firstName = (window._fdiUser && window._fdiUser.firstName) ? String(window._fdiUser.firstName).trim().toLowerCase() : '';
+          
+          console.log('isLocalSender check:', {
+            sender: s,
+            email: email,
+            firstName: firstName,
+            windowUser: window._fdiUser
+          });
+          
+          if(email && s === email) {
+            console.log('isLocalSender: exact email match');
+            return true;
+          }
+          
+          if(email && email.indexOf('@') !== -1){
+            const local = email.split('@')[0];
+            if(s === local) {
+              console.log('isLocalSender: local part match');
+              return true;
+            }
+            if(s.indexOf(local) !== -1 && s.length <= (local.length + 5)) {
+              console.log('isLocalSender: fuzzy match');
+              return true;
+            }
+          }
+          
+          if(firstName && s === firstName) {
+            console.log('isLocalSender: first name match');
+            return true;
+          }
+          
+          if(s === 'anonymous' || s === '' || s === 'user') {
+            console.log('isLocalSender: anonymous/user match');
+            return true;
+          }
+          
+          console.log('isLocalSender: no match found');
+          return false;
+        }catch(e){ 
+          console.log('isLocalSender: error', e);
+          return false; 
+        }
+      }
+
+      // Database-backed state management
+      let chatState = {
+        assistant: { messages: [], unread: 0 },
+        live: { messages: [], unread: 0 },
+        active: 'assistant'
+      };
+      let activeChannel = 'assistant';
+      let currentTicketId = null;
+
+      // Load chat history from database
+      async function loadChatHistory() {
+        try {
+          const response = await fetch('{% url "load_chat_history" %}', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+              'X-CSRFToken': CSRF_TOKEN
+            }
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            chatState.assistant.messages = data.history || [];
+            console.log('Loaded assistant chat history:', chatState.assistant.messages.length, 'messages');
+          } else {
+            console.log('No assistant chat history found');
+          }
+        } catch (error) {
+          console.log('Error loading chat history:', error);
+        }
+
+        const existingTicketId = localStorage.getItem('fdi_support_ticket_id');
+        if (existingTicketId) {
+          currentTicketId = existingTicketId;
+          await loadLiveChatHistory(existingTicketId);
+        } else {
+          await checkForExistingTickets();
+        }
+      }
+
+      async function checkForExistingTickets() {
+        try {
+          console.log('Checking for existing tickets for user...');
+          
+          const response = await fetch('/api/support/connect/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': CSRF_TOKEN
+            },
+            body: JSON.stringify({
+              sender: window._fdiUser && window._fdiUser.email,
+              subject: 'Live Chat',
+              role: 'user'
+            })
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            if (data && data.ticket_id) {
+              console.log('Found existing ticket:', data.ticket_id);
+              currentTicketId = data.ticket_id;
+              localStorage.setItem('fdi_support_ticket_id', data.ticket_id);
+              await loadLiveChatHistory(data.ticket_id);
+              return;
+            }
+          }
+          
+          console.log('No existing tickets found, showing welcome message');
+          chatState.live.messages = [{
+            role: 'assistant', 
+            text: '🎫 Welcome to Live Support!\n\nYour message will create a support ticket and our team will respond. You can track your ticket in the support portal.\n\nHow can we help you today?', 
+            ts: Date.now()
+          }];
+        } catch (error) {
+          console.log('Error checking for existing tickets:', error);
+          chatState.live.messages = [{
+            role: 'assistant', 
+            text: '🎫 Welcome to Live Support!\n\nYour message will create a support ticket and our team will respond. You can track your ticket in the support portal.\n\nHow can we help you today?', 
+            ts: Date.now()
+          }];
+        }
+      }
+
+      async function loadLiveChatHistory(ticketId) {
+        try {
+          const response = await fetch(`/api/support/tickets/${ticketId}/messages/`, {
+            credentials: 'same-origin',
+            headers: {
+              'X-CSRFToken': CSRF_TOKEN
+            }
+          });
+          
+          if (response.ok) {
+            const data = await response.json();
+            if (data && data.messages && data.messages.length > 0) {
+              console.log('Loading existing ticket messages:', data.messages.length);
+              const msgs = data.messages.map(m => {
+                let role = 'assistant';
+                
+                console.log('Processing live chat message:', {
+                  text: m.text?.substring(0, 30),
+                  role: m.role,
+                  sender: m.sender,
+                  sender_name: m.sender_name,
+                  localEmail: window._fdiUser?.email
+                });
+                
+                if (typeof m.role !== 'undefined' && m.role !== null) {
+                  const r = String(m.role).toLowerCase();
+                  if (r === 'user') {
+                    role = 'user';
+                    console.log('Role mapping: user -> user');
+                  } else if (r === 'agent') {
+                    role = 'assistant';
+                    console.log('Role mapping: agent -> assistant');
+                  } else {
+                    role = (isLocalSender(m.sender) ? 'user' : 'assistant');
+                    console.log('Role mapping: fallback ->', role);
+                  }
+                } else {
+                  const sender = (m.sender || '').toString().trim();
+                  const isEmail = sender.includes('@') && sender.includes('.');
+                  
+                  if (isEmail) {
+                    role = 'user';
+                    console.log('Role mapping: email sender -> user');
+                  } else {
+                    role = 'assistant';
+                    console.log('Role mapping: name sender -> assistant');
+                  }
+                }
+                
+                console.log('Final role assigned for live chat message:', role);
+                return { 
+                  role, 
+                  text: m.text, 
+                  ts: (m.created_at ? new Date(m.created_at).getTime() : Date.now()), 
+                  sender: (m.sender || null), 
+                  sender_name: (m.sender_name || m.sender || null) 
+                };
+              });
+              chatState.live.messages = msgs;
+              console.log('Loaded existing messages into live chat');
+            }
+          } else {
+            console.log('No existing ticket messages found');
+            chatState.live.messages = [{
+              role: 'assistant', 
+              text: '🎫 Welcome to Live Support!\n\nYour message will create a support ticket and our team will respond. You can track your ticket in the support portal.\n\nHow can we help you today?', 
+              ts: Date.now()
+            }];
+          }
+        } catch (error) {
+          console.log('Error loading live chat history:', error);
+          chatState.live.messages = [{
+            role: 'assistant', 
+            text: '🎫 Welcome to Live Support!\n\nYour message will create a support ticket and our team will respond. You can track your ticket in the support portal.\n\nHow can we help you today?', 
+            ts: Date.now()
+          }];
+        }
+      }
+
+      loadChatHistory().then(() => {
+        console.log('Chat initialization complete');
+      });
+
+      const badgeGlobal = document.getElementById('chat-unread-badge');
+      const badgeAssistant = document.getElementById('badge-assistant');
+      const badgeLive = document.getElementById('badge-live');
+      
+      function updateBadges(){
+        const totalUnread = (chatState.assistant.unread||0) + (chatState.live.unread||0);
+        if(badgeGlobal){ 
+          if(totalUnread>0){ 
+            badgeGlobal.textContent = (totalUnread>99?'99+':String(totalUnread)); 
+            badgeGlobal.classList.remove('hidden'); 
+          } else badgeGlobal.classList.add('hidden'); 
+        }
+        if(badgeAssistant){ 
+          const n = chatState.assistant.unread||0; 
+          if(n>0){ 
+            badgeAssistant.textContent = (n>99?'99+':String(n)); 
+            badgeAssistant.classList.remove('hidden'); 
+          } else badgeAssistant.classList.add('hidden'); 
+        }
+        if(badgeLive){ 
+          const n = chatState.live.unread||0; 
+          if(n>0){ 
+            badgeLive.textContent = (n>99?'99+':String(n)); 
+            badgeLive.classList.remove('hidden'); 
+          } else badgeLive.classList.add('hidden'); 
+        }
+      }
+      updateBadges();
+
+      function openChat(){
+        panel.classList.remove('hidden');
+        chatState[activeChannel].unread = 0;
+        updateBadges();
+        renderMessages(chatState[activeChannel].messages);
+        input.focus();
+      }
+      
+      function closeChat(){ 
+        panel.classList.add('hidden'); 
+      }
+
+      toggleBtn.addEventListener('click', () => { 
+        if(panel.classList.contains('hidden')) openChat(); 
+        else closeChat(); 
+      });
+      
+      closeBtn.addEventListener('click', closeChat);
+
+      const tabAssistant = document.getElementById('tab-assistant');
+      const tabLive = document.getElementById('tab-live');
+      const assistantIndicator = document.getElementById('assistant-indicator');
+      const liveIndicator = document.getElementById('live-indicator');
+      const channelIndicator = document.getElementById('channel-indicator');
+      
+      function setActiveChannel(ch){
+        activeChannel = ch;
+        chatState.active = ch;
+        console.log('Setting active channel to:', ch);
+        
+        if (assistantIndicator && liveIndicator) {
+          if (ch === 'assistant') {
+            assistantIndicator.classList.remove('hidden');
+            liveIndicator.classList.add('hidden');
+            channelIndicator.classList.remove('indicator-live');
+            channelIndicator.classList.add('indicator-assistant');
+          } else {
+            assistantIndicator.classList.add('hidden');
+            liveIndicator.classList.remove('hidden');
+            channelIndicator.classList.remove('indicator-assistant');
+            channelIndicator.classList.add('indicator-live');
+          }
+        }
+        
+        if(tabAssistant) {
+          if (ch === 'assistant') {
+            tabAssistant.classList.add('active');
+            tabAssistant.classList.remove('pulse');
+          } else {
+            tabAssistant.classList.remove('active');
+          }
+        }
+        
+        if(tabLive) {
+          if (ch === 'live') {
+            tabLive.classList.add('active');
+            tabLive.classList.remove('pulse');
+          } else {
+            tabLive.classList.remove('active');
+            tabLive.classList.add('pulse');
+          }
+        }
+        
+        const chatInputEl = document.getElementById('chat-input');
+        if (chatInputEl) {
+          if (ch === 'assistant') {
+            chatInputEl.placeholder = 'Ask me about assessments, plans, or support...';
+          } else {
+            chatInputEl.placeholder = 'Describe your issue - A ticket will be created...';
+          }
+        }
+        
+        renderMessages(chatState[activeChannel].messages);
+        
+        if (ch === 'live') {
+          const existingTicketId = localStorage.getItem('fdi_support_ticket_id');
+          if (existingTicketId && chatState.live.messages.length <= 1) {
+            console.log('Live channel active, loading existing messages...');
+            loadLiveChatHistory(existingTicketId).then(() => {
+              renderMessages(chatState.live.messages);
+              updateBadges();
+            });
+          } else if (!existingTicketId && chatState.live.messages.length <= 1) {
+            console.log('Live channel active, checking for existing tickets...');
+            checkForExistingTickets().then(() => {
+              renderMessages(chatState.live.messages);
+              updateBadges();
+            });
+          }
+        }
+      }
+      
+      if(tabAssistant) tabAssistant.addEventListener('click', () => setActiveChannel('assistant'));
+      if(tabLive) tabLive.addEventListener('click', () => setActiveChannel('live'));
+      
+      setActiveChannel(chatState.active);
+
+      document.addEventListener('click', function(e){
+        try{
+          if(panel.classList.contains('hidden')) return;
+          const target = e.target;
+          if(!panel.contains(target) && !toggleBtn.contains(target)){
+            closeChat();
+          }
+        }catch(err){ /* ignore */ }
+      });
+
+      const clearBtn = document.getElementById('chat-clear-all');
+      if(clearBtn){
+        clearBtn.addEventListener('click', () => {
+          if (activeChannel === 'assistant') {
+            fetch('{% url "chatbot_api" %}', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF_TOKEN },
+              body: JSON.stringify({ action: 'clear' })
+            }).then(() => {
+              loadChatHistory().then(() => {
+                renderMessages(chatState[activeChannel].messages);
+                updateBadges();
+              });
+            }).catch(() => {
+              chatState[activeChannel].messages = [{
+                role: 'assistant', 
+                text: 'Hi! I am your assistant. Ask me about assessments, interview setup, or account options.', 
+                ts: Date.now()
+              }];
+              chatState[activeChannel].unread = 0;
+              renderMessages(chatState[activeChannel].messages);
+              updateBadges();
+            });
+          } else {
+            chatState[activeChannel].messages = [{
+              role: 'assistant', 
+              text: 'Welcome to Live Chat. Connect to an agent or leave a message and we will follow up.', 
+              ts: Date.now()
+            }];
+            chatState[activeChannel].unread = 0;
+            renderMessages(chatState[activeChannel].messages);
+            updateBadges();
+          }
+        });
+      }
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const text = input.value.trim();
+        if(!text) return;
+        
+        input.value = '';
+
+        if(activeChannel !== 'live') {
+          const userMsg = {role:'user', text:text, ts: Date.now()};
+          chatState[activeChannel].messages.push(userMsg);
+          renderMessages(chatState[activeChannel].messages);
+        }
+
+        const typing = {role:'assistant', text:'...', ts: Date.now(), _temp: true};
+        chatState[activeChannel].messages.push(typing);
+        renderMessages(chatState[activeChannel].messages);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        console.log('Active channel:', activeChannel);
+        if(activeChannel === 'assistant'){
+          console.log('Sending to chatbot API:', text);
+          fetch('{% url "chatbot_api" %}', {
+            method: 'POST', 
+            headers: { 
+              'Content-Type': 'application/json',
+              'X-CSRFToken': CSRF_TOKEN
+            }, 
+            body: JSON.stringify({ message: text })
+          }).then(resp => {
+            console.log('Chatbot API response status:', resp.status);
+            return resp.json();
+          }).then(data => {
+            console.log('Chatbot API response data:', data);
+            chatState[activeChannel].messages = chatState[activeChannel].messages.filter(m => !m._temp);
+            const replyText = (data && (data.reply || data.message)) ? (data.reply || data.message) : botReply(text);
+            chatState[activeChannel].messages.push({ role: 'assistant', text: replyText, ts: Date.now() });
+            if(panel.classList.contains('hidden')) chatState[activeChannel].unread = (chatState[activeChannel].unread || 0) + 1;
+            renderMessages(chatState[activeChannel].messages); 
+            updateBadges();
+          }).catch(error => {
+            console.error('Chatbot API error:', error);
+            chatState[activeChannel].messages = chatState[activeChannel].messages.filter(m => !m._temp);
+            const reply = botReply(text);
+            chatState[activeChannel].messages.push({role:'assistant', text: reply, ts: Date.now()});
+            if(panel.classList.contains('hidden')) chatState[activeChannel].unread = (chatState[activeChannel].unread || 0) + 1;
+            renderMessages(chatState[activeChannel].messages); 
+            updateBadges();
+          });
+        } else {
+          const localTicket = localStorage.getItem('fdi_support_ticket_id');
+          const csrftoken = CSRF_TOKEN;
+
+          async function fetchMessages(ticketId){
+            try{
+              const res = await fetch(`/api/support/tickets/${ticketId}/messages/`, { credentials: 'same-origin' });
+              if(!res.ok) return;
+              const data = await res.json();
+              const msgs = data.messages.map(m => {
+                console.log('Processing message from server:', {
+                  text: m.text?.substring(0, 30),
+                  role: m.role,
+                  sender: m.sender,
+                  localEmail: window._fdiUser?.email
+                });
+                
+                let role = 'assistant';
+                if (typeof m.role !== 'undefined' && m.role !== null) {
+                  const r = String(m.role).toLowerCase();
+                  if (r === 'user') role = 'user';
+                  else if (r === 'agent') role = 'assistant';
+                  else {
+                    role = (isLocalSender(m.sender) ? 'user' : 'assistant');
+                  }
+                } else {
+                  const sender = (m.sender || '').toString().trim();
+                  const isEmail = sender.includes('@') && sender.includes('.');
+                  
+                  if (isEmail) {
+                    role = 'user';
+                  } else {
+                    role = 'assistant';
+                  }
+                }
+                
+                console.log('Final role assigned:', role);
+                return { role, text: m.text, ts: (m.created_at ? new Date(m.created_at).getTime() : Date.now()), sender: (m.sender || null), sender_name: (m.sender_name || m.sender || null) };
+              });
+
+              const closedMsg = msgs.find(m => m.text && m.text.toLowerCase().includes('your ticket is closed'));
+              if (closedMsg) {
+                if (!document.getElementById('ticket-closed-banner')) {
+                  const banner = document.createElement('div');
+                  banner.id = 'ticket-closed-banner';
+                  banner.className = 'bg-red-100 text-red-700 px-3 py-2 rounded mb-2 text-center font-semibold';
+                  banner.textContent = 'Your ticket is closed. You cannot send new messages.';
+                  messagesEl.parentNode.insertBefore(banner, messagesEl);
+                }
+                input.disabled = true;
+                form.querySelector('button[type="submit"]').disabled = true;
+              } else {
+                const banner = document.getElementById('ticket-closed-banner');
+                if (banner) banner.remove();
+                input.disabled = false;
+                form.querySelector('button[type="submit"]').disabled = false;
+              }
+
+              console.log('Using server messages directly, total messages:', msgs.length);
+              
+              chatState[activeChannel].messages = msgs;
+              renderMessages(chatState[activeChannel].messages);
+              updateBadges();
+            }catch(e){ /* ignore */ }
+          }
+
+          const requestData = {
+            sender: window._fdiUser && window._fdiUser.email,
+            subject: 'Live Chat',
+            role: 'user',
+            ticket_id: localTicket
+          };
+          
+          console.log('Sending support_connect request:', requestData);
+          fetch('/api/support/connect/', {
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+            body: JSON.stringify(requestData)
+          }).then(r => r.json()).then(async data => {
+            chatState[activeChannel].messages = chatState[activeChannel].messages.filter(m => !m._temp);
+            console.log('Live chat response:', data);
+            if(data && data.ticket_id){
+              console.debug('live chat: using ticket', data.ticket_id, data);
+              
+              const isNewTicket = !localStorage.getItem('fdi_support_ticket_id');
+              
+              localStorage.setItem('fdi_support_ticket_id', data.ticket_id);
+             
+              if (isNewTicket) {
+                const notification = document.createElement('div');
+                notification.className = 'animate-fade-in';
+                notification.style.cssText = 'position:fixed;top:1rem;right:1rem;background-color:#d1fae5;border-left:4px solid #10b981;color:#047857;padding:1rem;border-radius:0.5rem;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);z-index:9999;';
+                notification.innerHTML = `
+                  <div style="display:flex;align-items:center;">
+                    <i class="fas fa-ticket-alt" style="margin-right:0.5rem;color:#059669;"></i>
+                    <div>
+                      <p style="font-weight:700;">Support Ticket Created!</p>
+                      <p style="font-size:0.875rem;">Ticket #${data.ticket_id} - We'll respond soon.</p>
+                    </div>
+                  </div>
+                `;
+                document.body.appendChild(notification);
+                setTimeout(() => {
+                  if (notification.parentNode) {
+                    notification.style.opacity = '0';
+                    notification.style.transition = 'opacity 0.5s';
+                    setTimeout(() => notification.remove(), 500);
+                  }
+                }, 5000);
+              }
+              
+              console.log('Ticket ID message will be fetched from server');
+              
+              await fetchMessages(data.ticket_id);
+              
+              try {
+                const messageResponse = await fetch(`/api/support/tickets/${data.ticket_id}/messages/`, {
+                  method: 'POST', 
+                  credentials: 'same-origin', 
+                  headers: { 
+                    'Content-Type': 'application/json', 
+                    'X-CSRFToken': csrftoken 
+                  },
+                  body: JSON.stringify({ 
+                    text, 
+                    sender: window._fdiUser && window._fdiUser.email, 
+                    role: 'user' 
+                  })
+                });
+                
+                if (!messageResponse.ok) {
+                  throw new Error(`Message POST failed: ${messageResponse.status}`);
+                }
+                
+                await fetchMessages(data.ticket_id);
+              } catch (messageError) {
+                console.error('Failed to send message:', messageError);
+                chatState[activeChannel].messages.push({role:'assistant', text: 'Failed to send message. Please try again.', ts: Date.now()});
+              }
+            } else {
+              console.error('No ticket_id received from support_connect:', data);
+              chatState[activeChannel].messages.push({role:'assistant', text: 'Failed to connect to support. Please try again.', ts: Date.now()});
+            }
+            renderMessages(chatState[activeChannel].messages); 
+            updateBadges();
+          }).catch(error => {
+            console.error('Live chat error:', error);
+            chatState[activeChannel].messages = chatState[activeChannel].messages.filter(m => !m._temp);
+            const reply = botReply(text);
+            chatState[activeChannel].messages.push({role:'assistant', text: reply, ts: Date.now()});
+            renderMessages(chatState[activeChannel].messages); 
+            updateBadges();
+          });
+        }
+      });
+
+      let pollRetryCount = 0;
+      const MAX_POLL_RETRIES = 3;
+      
+      function pollMessages() {
+        try{
+          const ticketId = localStorage.getItem('fdi_support_ticket_id');
+          if(!ticketId) return;
+          if(activeChannel === 'live' || !panel.classList.contains('hidden')) {
+            fetch(`/api/support/tickets/${ticketId}/messages/`, { 
+              credentials: 'same-origin',
+              headers: {
+                'X-CSRFToken': CSRF_TOKEN
+              }
+            })
+            .then(r => {
+              if (!r.ok) {
+                throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+              }
+              return r.json();
+            })
+            .then(data => {
+              if(!data) return;
+              console.debug('live chat: poll response', ticketId, data);
+              const msgs = data.messages.map(m => {
+                let role = 'assistant';
+                if (typeof m.role !== 'undefined' && m.role !== null) {
+                  const r = String(m.role).toLowerCase();
+                  console.log('Poll: Message role from server:', r, 'sender:', m.sender);
+                  if (r === 'user') role = 'user';
+                  else if (r === 'agent') role = 'assistant';
+                  else role = (isLocalSender(m.sender) ? 'user' : 'assistant');
+                } else {
+                  console.log('Poll: No role provided, checking sender type for:', m.sender);
+                  const sender = (m.sender || '').toString().trim();
+                  const isEmail = sender.includes('@') && sender.includes('.');
+                  
+                  if (isEmail) {
+                    role = 'user';
+                  } else {
+                    role = 'assistant';
+                  }
+                }
+                return { role, text: m.text, ts: (m.created_at ? new Date(m.created_at).getTime() : Date.now()), sender: (m.sender || null), sender_name: (m.sender_name || m.sender || null) };
+              });
+              if(JSON.stringify(msgs) !== JSON.stringify(chatState['live'].messages)){
+                chatState['live'].messages = msgs; 
+                if(activeChannel === 'live') {
+                  renderMessages(msgs);
+                }
+                updateBadges();
+              }
+              pollRetryCount = 0;
+            })
+            .catch(error => {
+              console.error('Polling error:', error);
+              pollRetryCount++;
+              if (pollRetryCount >= MAX_POLL_RETRIES) {
+                console.error('Max polling retries reached, stopping poll');
+                if (activeChannel === 'live') {
+                  chatState[activeChannel].messages.push({
+                    role: 'assistant', 
+                    text: 'Connection lost. Please refresh the page to reconnect.', 
+                    ts: Date.now()
+                  });
+                  renderMessages(chatState[activeChannel].messages);
+                }
+              }
+            });
+          }
+        }catch(e){
+          console.error('Polling exception:', e);
+        }
+      }
+      
+      setInterval(pollMessages, 3000);
+
+      window._fdiChat = {open: openChat, close: closeChat, state: chatState};
+    })();
+  </script>
+
+  <!-- Main JavaScript -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      const header = document.querySelector('.sticky-header');
+      const nav = document.querySelector('.sticky-nav');
+      
+      if (header && nav) {
+        const setNavTop = () => {
+          nav.style.top = `${header.offsetHeight}px`;
+        };
+        setNavTop();
+        window.addEventListener('resize', setNavTop);
+      }
+
+      // Card flip-in animation on page load
+      const cards = document.querySelectorAll('.content-card');
+      cards.forEach((card, index) => {
+        setTimeout(() => {
+          card.classList.add('is-visible');
+        }, 200 * (index + 1));
+      });
+
+      // Modal functions
+      const openModal = (modal) => {
+        if (modal) {
+          modal.classList.remove("hidden");
+          document.body.classList.add("modal-open");
+        }
+      };
+
+      const closeModal = (modal) => {
+        if (modal) {
+          modal.classList.add("hidden");
+          document.body.classList.remove("modal-open");
+        }
+      };
+
+      // New Assignment Modal
+      const openNewAssignmentHeaderBtn = document.getElementById("openNewAssignmentHeader");
+      const openNewAssignmentContentBtn = document.getElementById("openNewAssignmentContent");
+      const newAssignmentModal = document.getElementById("newAssignmentModal");
+      const closeNewAssignmentModalBtn = document.getElementById("closeNewAssignmentModal");
+      const automaticAssignBtn = document.getElementById("automaticAssign");
+      const customAssignBtn = document.getElementById("customAssign");
+
+      if (openNewAssignmentHeaderBtn) {
+        openNewAssignmentHeaderBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          openModal(newAssignmentModal);
+        });
+      }
+      
+      if (openNewAssignmentContentBtn) {
+        openNewAssignmentContentBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          openModal(newAssignmentModal);
+        });
+      }
+      
+      if (closeNewAssignmentModalBtn) {
+        closeNewAssignmentModalBtn.addEventListener("click", () => closeModal(newAssignmentModal));
+      }
+      
+      if (automaticAssignBtn) {
+        automaticAssignBtn.addEventListener("click", () => {
+          closeModal(newAssignmentModal);
+          window.location.href = "{% url 'automatic' %}";
+        });
+      }
+      
+      if (customAssignBtn) {
+        customAssignBtn.addEventListener("click", () => {
+          closeModal(newAssignmentModal);
+          window.location.href = "{% url 'assessment_summary' %}";
+        });
+      }
+
+      // Help Modal
+      const helpModal = document.getElementById("helpModal");
+      const closeHelpModalBtn = document.getElementById("closeHelpModal");
+      const okHelpModalBtn = document.getElementById("okHelpModal");
+      const helpIcon = document.getElementById("helpIcon");
+
+      window.showHelpModal = () => openModal(helpModal);
+      
+      if (helpIcon) {
+        helpIcon.addEventListener('click', () => openModal(helpModal));
+      }
+      
+      if (closeHelpModalBtn) {
+        closeHelpModalBtn.addEventListener("click", () => closeModal(helpModal));
+      }
+      
+      if (okHelpModalBtn) {
+        okHelpModalBtn.addEventListener("click", () => closeModal(helpModal));
+      }
+      
+      if (helpModal) {
+        helpModal.addEventListener('click', (event) => {
+          if (event.target === helpModal) {
+            closeModal(helpModal);
+          }
+        });
+      }
+
+      // Dropdown and Submenu interaction logic
+      document.querySelectorAll('.dropdown').forEach(function(dropdown) {
+        const menu = dropdown.querySelector('.dropdown-menu');
+        let closeTimeout;
+
+        const openMenu = () => {
+          clearTimeout(closeTimeout);
+          menu.classList.add('is-open');
+        };
+
+        const closeMenu = () => {
+          closeTimeout = setTimeout(() => {
+            menu.classList.remove('is-open');
+          }, 150);
+        };
+
+        dropdown.addEventListener('mouseenter', openMenu);
+        dropdown.addEventListener('mouseleave', closeMenu);
+
+        dropdown.addEventListener('click', function(event) {
+          event.stopPropagation();
+          const isCurrentlyOpen = menu.classList.contains('is-open');
+          document.querySelectorAll('.dropdown-menu.is-open').forEach(m => {
+            if(m !== menu) m.classList.remove('is-open');
+          });
+          if (!isCurrentlyOpen) {
+            openMenu();
+          } else {
+            menu.classList.remove('is-open');
+          }
+        });
+      });
+
+      document.addEventListener('click', function() {
+        document.querySelectorAll('.dropdown-menu.is-open').forEach(menu => {
+          menu.classList.remove('is-open');
+        });
+      });
+
+      document.querySelectorAll('.submenu').forEach(function(submenu) {
+        const submenuMenu = submenu.querySelector('.submenu-menu');
+        submenu.addEventListener('mouseenter', () => submenuMenu.classList.add('is-open'));
+        submenu.addEventListener('mouseleave', () => submenuMenu.classList.remove('is-open'));
+      });
+
+      // Profile dropdown toggle
+      const profileMenuContainer = document.getElementById('profileMenuContainer');
+      const profileDropdown = document.getElementById('profileDropdown');
+      
+      if (profileMenuContainer && profileDropdown) {
+        profileMenuContainer.addEventListener('click', function(event) {
+          event.stopPropagation();
+          profileDropdown.classList.toggle('show');
+        });
+        
+        document.addEventListener('click', function(event) {
+          if (!profileMenuContainer.contains(event.target)) {
+            profileDropdown.classList.remove('show');
+          }
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

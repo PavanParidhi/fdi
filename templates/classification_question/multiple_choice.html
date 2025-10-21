@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html>
+<head>
+     {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <title>Multiple Choice Question Form</title>
+    <!-- Add Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Link to Google Fonts for Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Universal box-sizing for consistent layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Base html and body styles for full height and flex layout */
+        html, body {
+            height: 100%; /* Ensures html and body take full height */
+            margin: 0;
+            padding: 0; /* Remove body padding as container will handle offset */
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Prioritize Inter font */
+            background-color: #f9fafc; /* Background color from header.html body */
+            font-size: 14px; /* Ensured base font size for consistency */
+            overflow: hidden; /* IMPORTANT: Prevent scrolling on html/body itself */
+            display: flex; /* Make body a flex container */
+            flex-direction: column; /* Stack children vertically */
+        }
+
+        /* Animation Keyframes */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Initially hide elements that will be animated */
+        .main-content-scrollable > * {
+            opacity: 0;
+        }
+
+        /* Fixed top header for consistent placement */
+        .top-header {
+            position: fixed; /* Keep header fixed at the top */
+            width: 100%; /* Ensure header spans full width */
+            z-index: 10; /* Ensure header stays on top of other content */
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            top: 0; /* Ensure it's explicitly at the very top */
+            left: 0; /* Ensure it starts from the left edge */
+        }
+
+        /* Brand title section - dark blue bar at the very top */
+        .brand-title {
+            background-color: #1d2686;
+            color: #fff;
+            font-size: 20px; /* Reduced font size */
+            padding: 10px 12px; /* Reduced padding */
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Text within the brand title */
+        .brand-title-text {
+            color: #fff;
+            font-size: 20px; /* Reduced font size */
+            font-weight: bold;
+        }
+
+        /* Main header below the brand title, containing breadcrumbs and status */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px; /* Reduced padding */
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Breadcrumb navigation */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            font-size: 12px; /* Reduced font size */
+            color: #999;
+        }
+
+        /* "Back" link in breadcrumb */
+        .breadcrumb-link {
+            padding: 5px 10px; /* Reduced padding */
+            cursor: pointer;
+            color: #1d2686;
+            font-size: 12px; /* Reduced font size */
+            transition: 0.2s ease;
+            margin-right: 8px; /* Reduced gap after "Back" button */
+            margin-left: -4px; /* Adjusted position */
+        }
+
+        /* Headings within the breadcrumb */
+        .breadcrumb-heading {
+            color: #999;
+            text-decoration: none;
+            transition: color 0.2s;
+            font-size: 12px; /* Reduced font size */
+        }
+
+        .breadcrumb-heading:hover {
+            color: #1d2686;
+        }
+
+        /* Separator icon in breadcrumb ('>') */
+        .breadcrumb-separator {
+            font-size: 16px; /* Reduced font size for the icon */
+            color: #ccc;
+            margin-left: 4px; /* Reduced margin */
+            margin-right: 4px; /* Reduced margin */
+            font-weight: normal;
+        }
+
+        /* Status section (Active, Candidate, Invite) */
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Reduced gap */
+            font-size: 13px; /* Adjusted font size for status text */
+        }
+
+        /* Active dot indicator */
+        .status .active-dot {
+            width: 8px; /* Reduced size */
+            height: 8px; /* Reduced size */
+            background-color: #28a745;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* Invite button */
+        .invite-btn {
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            padding: 6px 12px; /* Reduced padding for a smaller button */
+            font-weight: 600;
+            font-size: 13px; /* Reduced font size */
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Profile Menu Container (S, dropdown arrow) */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px; /* Reduced gap */
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* Profile avatar (the 'S' circle) */
+        .profile-avatar {
+            width: 28px; /* Reduced size */
+            height: 28px; /* Reduced size */
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #1d2686;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px; /* Reduced font size */
+            text-transform: uppercase;
+        }
+
+        /* Styles for the new question mark icon next to 'S' */
+        .profile-help-icon {
+            color: #fff; /* White color for the question mark icon */
+            font-size: 20px; /* Increased font size for visual weight to match 'S' visually */
+            width: 28px; /* Matched width with .profile-avatar */
+            height: 28px; /* Matched height with .profile-avatar */
+            border-radius: 6px; /* Slightly rounded corners for the square */
+            display: flex; /* Use flex to center the icon */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            margin-left: 10px; /* Space it out from the profile avatar/dropdown */
+            cursor: pointer; /* Indicate it's clickable */
+        }
+
+        /* Profile dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 200px; /* Slightly reduced width */
+            display: none;
+            z-index: 100;
+            margin-top: 8px; /* Reduced gap */
+            font-family: 'Inter', sans-serif;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        /* Header within the dropdown (Sri, email, company) */
+        .profile-dropdown-header {
+            padding: 8px 12px; /* Reduced padding */
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-dropdown-header span {
+            font-size: 14px; /* Reduced font size */
+        }
+
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px; /* Reduced font size */
+        }
+
+        /* Individual items in the dropdown menu */
+        .profile-dropdown-item {
+            padding: 8px 12px; /* Reduced padding */
+            display: flex;
+            align-items: center;
+            gap: 8px; /* Reduced gap */
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 12px; /* Reduced font size */
+            transition: background-color 0.2s;
+        }
+
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .profile-dropdown-item i {
+            color: #1d2686;
+        }
+
+        /* Main container for the entire page content (header + form) */
+        .container {
+            width: 100%; /* Takes full width of the viewport */
+            max-width: 100%; /* Ensure it spans full width like the header */
+            margin: 0 auto; /* Centering for when inner content is smaller than max-width */
+            padding: 0; /* Padding will now be applied to the scrollable content area */
+            border-radius: 0; /* No border-radius on container itself */
+            box-shadow: none; /* No box-shadow on container itself */
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1; /* Allow container to grow and fill available space */
+            margin-top: 65px; /* Adjust this value to match the exact height of the fixed header */
+            overflow: hidden; /* Important for contained scrolling */
+        }
+        
+        /* New wrapper for the scrollable content area */
+        .main-content-scrollable {
+            flex-grow: 1; /* Allows this section to take all remaining vertical space */
+            overflow-y: auto; /* Enables vertical scrolling for this section only */
+            padding: 30px; /* Apply original container's internal padding here (was 15px 30px 30px) */
+            background-color: #fff; /* Ensure this section has a white background */
+            border-radius: 10px; /* Apply original container's border-radius here */
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08); /* Apply original container's box-shadow here */
+        }
+
+        /* Specific style for the question type heading */
+        h1.question-type-heading { /* Changed from h2 to h1 for semantic correctness, if it's the main type heading */
+            margin-top: 0; /* Align perfectly with text-entry form */
+            font-size: 1.5em; /* Example: adjust as needed */
+            color: #333; /* Example: adjust as needed */
+        }
+
+        .status-and-actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+            gap: 10px; /* Add some space between items when wrapped */
+        }
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap; /* Allow buttons to wrap */
+            gap: 10px; /* Space between buttons */
+        }
+        .action-buttons button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+            transition: background-color 0.2s ease;
+        }
+
+        .action-buttons .preview-question,
+        .action-buttons .save-proceed {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .action-buttons .preview-question:hover,
+        .action-buttons .save-proceed:hover {
+            background-color: #0056b3;
+        }
+
+        .action-buttons .cancel {
+            background-color: #e9ecef;
+            color: #343a40;
+            border: 1px solid #ced4da;
+        }
+
+        .action-buttons .cancel:hover {
+            background-color: #dee2e6;
+        }
+
+        /* Style for red required stars */
+        .required-star {
+            color: red;
+            margin-left: 2px;
+        }
+
+        label {
+            font-weight: 600;
+            margin-top: 18px;
+            display: block;
+        }
+        input[type="text"],
+        input[type="number"],
+        /* input[type="time"], Removed to avoid conflict with specific time input styling */
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box; /* Added for better width calculation */
+            background-color: #fafafa;
+        }
+        /* Specific styling for time input to avoid full width if not desired */
+        input#time {
+            width: auto; /* Or a specific width like 100px */
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fafafa;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+        .answer-option {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Style for the custom label wrapper */
+        .custom-radio-checkbox-label {
+            display: flex; /* Make it a flex container to align input and visual */
+            align-items: center;
+            cursor: pointer;
+            margin-right: 10px; /* Space between the custom control and text input */
+            position: relative; /* Needed for absolute positioning of hidden input */
+        }
+
+        /* Hide the actual radio/checkbox input */
+        .custom-radio-checkbox-label input[type="radio"],
+        .custom-radio-checkbox-label input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none; /* Ensure clicks go through to the visual div */
+        }
+
+        /* Style for the visual A/B/C/D circle/square */
+        .option-circle {
+            min-width: 28px;
+            height: 28px;
+            background-color: #fff; /* White background for unchecked */
+            color: #007bff; /* Blue text for label */
+            border: 2px solid #ccc; /* Grey border for unchecked */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+            border-radius: 50%; /* Always round for the main option circles */
+        }
+
+        /* Checked state for radio (using the hidden input's checked state) */
+        .custom-radio-checkbox-label input[type="radio"]:checked + .option-circle {
+            background-color: #007bff; /* Blue background for checked */
+            border-color: #007bff;
+            color: white; /* White text for checked */
+        }
+
+        /* Checked state for checkbox (using the hidden input's checked state) */
+        .custom-radio-checkbox-label input[type="checkbox"]:checked + .option-circle {
+            background-color: #007bff; /* Blue background for checked */
+            border-color: #007bff;
+            color: white; /* White text for checked */
+        }
+
+
+        .answer-option input[type="text"] { /* This targets the text input for answer choice text */
+            flex: 1;
+            padding: 8px;
+            margin-left: 5px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fafafa;
+            width: auto; /* Overriding the global 100% width for this specific input */
+        }
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            margin-left: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px; /* Added padding for easier click */
+        }
+        .top-options {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+
+        .info-box { /* This class was in the HTML but not CSS, adding basic style */
+            margin-top: 8px;
+            padding: 12px;
+            background: #eef1f5;
+            border-left: 4px solid #17a2b8;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #333;
+        }
+        .info-box i {
+            margin-right: 6px;
+            color: #17a2b8;
+        }
+        .add-choice-button,
+        .add-topic-button {
+            margin-top: 10px;
+            background: none;
+            color: #007bff;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 5px 0;
+        }
+        .inline-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .inline-fields > div {
+            flex: 1;
+            min-width: 160px;
+        }
+        /* Ensure inputs within inline-fields take full width of their container */
+        .inline-fields > div input,
+        .inline-fields > div select {
+            width: 100%;
+        }
+
+
+        .checkbox-group {
+            margin-top: 10px;
+            margin-bottom: 15px;
+            /* Changed to flex column for vertical stacking */
+            display: flex;
+            flex-direction: column;
+            gap: 5px; /* Add some space between items */
+        }
+
+        .checkbox-group label {
+            font-weight: normal;
+            /* Removed margin-right to prevent horizontal spacing */
+            margin-right: 0; 
+            display: inline-flex; /* Keep inline-flex for content alignment within label */
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .checkbox-group input[type="checkbox"],
+        .checkbox-group input[type="radio"] {
+            margin-right: 8px;
+            width: auto; /* Override global input style */
+            height: auto; /* Override global input style */
+        }
+
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow: auto;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #fff;
+            margin: 8% auto;
+            padding: 20px 25px;
+            border-radius: 10px;
+            width: 600px;
+            max-width: 90%;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        /* Style for the red left edge in validation error modal */
+        #validationErrorModal .modal-content {
+            border-left: 8px solid #dc3545; /* Red edge */
+            padding-left: 17px; /* Adjust padding to accommodate the border */
+        }
+        /* Ensure the modal content box has a small red icon too for validation error */
+        #validationErrorModal .modal-content h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #dc3545; /* Specific red for validation error modal title */
+        }
+        #validationErrorModal .modal-content h3 i {
+            color: #dc3545; /* Red color for the icon */
+            font-size: 20px; /* Adjust size as needed */
+        }
+
+        /* Styling for the validation error content text colors */
+        #validationErrorContent .intro-text {
+            color: black; /* "Please address the following issues:" to black */
+            font-weight: 500; /* Slightly bold for emphasis */
+        }
+        #validationErrorContent ul {
+            list-style-type: disc; /* Ensure bullet points are visible */
+            margin-left: 20px; /* Indent bullet points */
+            padding: 0;
+        }
+        #validationErrorContent li {
+            color: #666; /* Light grey for the bullet points */
+            margin-bottom: 5px; /* Space between list items */
+        }
+
+
+        /* Generic modal h3 style - now black by default */
+        .modal-content h3 {
+            margin-top: 0;
+            font-size: 18px;
+            color: black; /* Changed to black */
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+        }
+        .close:hover,
+        .close:focus {
+            color: #333;
+            text-decoration: none;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .modal-footer button {
+            padding: 10px 20px;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            min-width: 100px;
+            transition: background-color 0.2s ease;
+        }
+
+        /* Specific buttons in modal footer */
+        .modal-footer button:nth-child(1) { /* Typically the primary action, e.g., "Save" or "OK" */
+            background-color: #007bff;
+        }
+        .modal-footer button:nth-child(1):hover {
+            background-color: #0056b3;
+        }
+        .modal-footer button:nth-child(2) { /* Typically the secondary action, e.g., "Cancel" or "Close" */
+            background-color: #6c757d;
+        }
+        .modal-footer button:nth-child(2):hover {
+            background-color: #5a6268;
+        }
+        /* If only one button, e.g. in validation modal */
+        #validationErrorModal .modal-footer button {
+            background-color: #007bff;
+        }
+        #validationErrorModal .modal-footer button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Specific styling for Preview Modal Footer buttons to match screenshot */
+        #previewModal .modal-footer {
+            justify-content: space-between; /* Space between the two buttons */
+            align-items: center; /* Vertically align them */
+            margin-top: 20px;
+        }
+
+        #previewModal .modal-footer button {
+            min-width: 180px; /* Adjust width as needed */
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 6px; /* Slightly more rounded */
+            font-weight: 500;
+            display: flex; /* Use flex to center icon and text */
+            align-items: center;
+            justify-content: center;
+            gap: 8px; /* Space between icon and text */
+        }
+
+        #previewModal .modal-footer button:first-child { /* "Show Candidate Question Preview" button */
+            background-color: #e9ecef; /* Light gray */
+            color: #343a40; /* Dark gray text */
+            border: 1px solid #ced4da; /* Light border */
+        }
+
+        #previewModal .modal-footer button:first-child:hover {
+            background-color: #dee2e6;
+        }
+
+        #previewModal .modal-footer button:last-child { /* "Close" button */
+            background-color: #007bff; /* Blue */
+            color: #fff; /* White text */
+        }
+
+        #previewModal .modal-footer button:last-child:hover {
+            background-color: #0056b3;
+        }
+
+
+        .tag-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+        }
+
+        .tag {
+            background-color: #17a2b8;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .tooltip-container {
+            position: relative;
+            display: inline-block; /* Changed from inline to inline-block for better positioning control */
+            vertical-align: middle; /* Align with adjacent text/icons */
+        }
+
+        .tooltip-box {
+            display: none;
+            position: absolute;
+            bottom: 130%; /* Position above the icon, increased spacing */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            background-color: #333;
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            font-size: 12px;
+            z-index: 1000;
+            line-height: 1.6;
+        }
+        .tooltip-box::after { /* Arrow for the tooltip */
+            content: "";
+            position: absolute;
+            top: 100%; /* Arrow at the bottom of the tooltip box */
+            left: 50%;
+            margin-left: -5px; /* Center the arrow */
+            border-width: 5px;
+            border-style: solid;
+            border-color: #333 transparent transparent transparent; /* Points downwards */
+        }
+
+
+        .tooltip-container:hover .tooltip-box {
+            display: block;
+        }
+
+        .tooltip-box ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .tooltip-box li {
+            margin-bottom: 5px;
+        }
+
+        .variant-checkbox {
+            margin-left: 10px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .variant-checkbox input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 5px;
+            appearance: none;
+            background-color: #fff;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .variant-checkbox input[type="checkbox"]:checked {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+
+        .variant-checkbox input[type="checkbox"]:checked::after {
+            content: "✔";
+            color: white;
+            font-size: 12px;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 10px;
+            }
+            .breadcrumb {
+                margin-bottom: 10px;
+            }
+            .status {
+                width: 100%;
+                justify-content: space-around;
+            }
+            .container {
+                margin-top: 120px; /* More space for header on smaller screens */
+                padding: 0;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .main-content-scrollable {
+                padding: 20px;
+                border-radius: 0 0 10px 10px;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            }
+            /* Stack elements for answer rows on small screens */
+            .answer-option {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            .custom-radio-checkbox-label {
+                margin-right: 0; /* Remove margin when stacked */
+            }
+            .answer-option input[type="text"] {
+                margin-left: 0; /* Remove margin when stacked */
+                width: 100%; /* Take full width */
+            }
+            .remove-btn {
+                align-self: flex-end; /* Push remove button to the end */
+            }
+        }
+        @media (max-width: 480px) {
+            .brand-title {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .profile-menu-container {
+                margin-top: 10px;
+            }
+            .inline-fields {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .inline-fields > div {
+                min-width: 100%;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .action-buttons button {
+                width: 100%;
+            }
+            .main-content-scrollable {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-header">
+        <!-- Top bar with FDI and Profile -->
+        <div class="brand-title" onclick="redirect()">
+        <span class="brand-title-text" onclick="redirectToFDI()" style="cursor: pointer;">FDI</span>
+            <!-- Profile Menu Section moved here -->
+            <div class="profile-menu-container" id="profileMenuContainer">
+                <div class="profile-avatar">{% if employer %}
+                  {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+               {% else %}
+                   G
+               {% endif %}
+        </div>
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="profile-dropdown-header">
+                    {% if employer %}
+                        <span>{{ employer.first_name }}</span><br>
+                        <small>{{ employer.email }}</small><br>
+                        <small>{{ employer.organization_name }}</small>
+                    {% else %}
+                        <span>Guest</span><br>
+                        <small>Not Logged In</small>
+                    {% endif %}
+                </div>
+                    <a href="/company-profile/" class="profile-dropdown-item">
+                        <i class="fas fa-building"></i> Company Profile
+                    </a>
+                    <a href="/team-members/" class="profile-dropdown-item">
+                        <i class="fas fa-users"></i> Team Members
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-envelope"></i> Email Templates
+                    </a>
+                    <a href="/question-library/" class="profile-dropdown-item">
+                        <i class="fas fa-question-circle"></i> Connect Question Library
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-chart-bar"></i> Plan Usage
+                    </a>
+                    <a href="/setting/" class="profile-dropdown-item">
+                        <i class="fas fa-cog"></i> Setting Options
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-user-circle"></i> My Account
+                    </a>
+                    <a href="/logout/" class="profile-dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main header content below the top bar -->
+        <div class="header">
+            <div class="breadcrumb">
+                <span class="breadcrumb-link" onclick="history.back()">Back</span>
+                <!-- SUMMARY text is now clickable and non-highlighted -->
+                <a href="/assessment-summary/" class="breadcrumb-heading">SUMMARY</a>
+                <!-- Changed to Font Awesome fa-greater-than icon for precise control -->
+                <i class="fa-solid fa-greater-than breadcrumb-separator"></i>
+                <!-- QUESTION text is now highlighted and not clickable -->
+                <span style="font-weight: bold; color: #1d2686;">QUESTION</span>
+                <i class="fa-solid fa-greater-than breadcrumb-separator"></i>
+                <a href="/invite-options/" class="breadcrumb-heading">INVITE OPTIONS</a>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- New wrapper for the scrollable content area -->
+        <div class="main-content-scrollable">
+            <div class="status-and-actions-bar">
+                <div class="question-info">
+                    <h1 class="question-type-heading">Question type: Multiple Choice</h1>
+                </div>
+                <div class="action-buttons">
+                    <button class="preview-question" onclick="showPreview()"><i class="fa-solid fa-eye"></i></button>
+                    <button class="cancel" onclick="clearFormFields()">Cancel</button>
+                    <button class="save-proceed" onclick="saveAndProceed()">Save & Proceed</button>
+                </div>
+            </div>
+
+            <label for="description">Description <span class="required-star">*</span></label>
+            <textarea id="description" rows="4" placeholder="Enter Question Description"></textarea>
+
+            <label for="questionType"><strong>Question Type</strong><span class="required-star">*</span></label>
+            <select id="questionType" name="questionType">
+                <option value="">Select Question Type</option> <!-- Added a default "Select" option -->
+                <option value="single">Single Answer</option>
+                <option value="multiple">Multiple Answers</option>
+            </select>
+
+            <label><strong>Answer Choices</strong><span class="required-star">*</span></label>
+            <div id="answerChoices">
+                <div class="answer-option" style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <label class="custom-radio-checkbox-label">
+                        <input type="radio" name="answer" id="answerA" value="A">
+                        <div class="option-circle">A</div>
+                    </label>
+                    <input type="text" placeholder="Enter answer choice" style="flex: 1;">
+                    <div class="variant-checkbox" style="display: none;">
+                    </div>
+                    <button type="button" class="remove-btn" onclick="removeAnswerChoice(this)" style="background: none; border: none; cursor: pointer;">
+                        <i class="fa fa-trash-alt" style="font-size: 16px; color: #c00;"></i>
+                    </button>
+                </div>
+
+                <div class="answer-option" style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <label class="custom-radio-checkbox-label">
+                        <input type="radio" name="answer" id="answerB" value="B">
+                        <div class="option-circle">B</div>
+                    </label>
+                    <input type="text" placeholder="Enter answer choice" style="flex: 1;">
+                    <div class="variant-checkbox" style="display: none;">
+                    </div>
+                    <button type="button" class="remove-btn" onclick="removeAnswerChoice(this)" style="background: none; border: none; cursor: pointer;">
+                        <i class="fa fa-trash-alt" style="font-size: 16px; color: #c00;"></i>
+                    </button>
+                </div>
+                <div class="answer-option" style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <label class="custom-radio-checkbox-label">
+                        <input type="radio" name="answer" id="answerC" value="C">
+                        <div class="option-circle">C</div>
+                    </label>
+                    <input type="text" placeholder="Enter answer choice" style="flex: 1;">
+                    <div class="variant-checkbox" style="display: none;">
+                    </div>
+                    <button type="button" class="remove-btn" onclick="removeAnswerChoice(this)" style="background: none; border: none; cursor: pointer;">
+                        <i class="fa fa-trash-alt" style="font-size: 16px; color: #c00;"></i>
+                    </button>
+                </div>
+                <div class="answer-option" style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                    <label class="custom-radio-checkbox-label">
+                        <input type="radio" name="answer" id="answerD" value="D">
+                        <div class="option-circle">D</div>
+                    </label>
+                    <input type="text" placeholder="Enter answer choice" style="flex: 1;">
+                    <div class="variant-checkbox" style="display: none;">
+                    </div>
+                    <button type="button" class="remove-btn" onclick="removeAnswerChoice(this)" style="background: none; border: none; cursor: pointer;">
+                        <i class="fa fa-trash-alt" style="font-size: 16px; color: #c00;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="button" class="add-choice-button" onclick="addAnswerChoice()">+ Add new answer choice</button>
+
+            <div class="checkbox-group">
+                <label><input type="checkbox" id="shuffleChoices" onchange="shuffleAnswerChoices()"> Shuffle answer choices</label>
+                <label><input type="checkbox" id="interview" onchange="updateTagsForInterview()"> Make this question available in Interview area</label>
+                <label><input type="checkbox" id="fullscreen"> Deliver question in full screen</label>
+            </div>
+
+
+           
+            <button type="button" class="add-topic-button" onclick="openTopicModal()">+ Add Topics (0 topics selected)</button>
+
+            <div class="inline-fields">
+                <div>
+                    <label for="difficulty">Difficulty<span class="required-star">*</span></label>
+                    <select id="difficulty">
+                        <option value="">Select Difficulty Level</option>
+                        <option>Basic</option>
+                        <option>Novice</option>
+                        <option>Intermedite</option>
+                        <option>Advanced</option>
+                        <option>Expert</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="dok">Depth of Knowledge<span class="required-star">*</span></label>
+                    <select id="dok">
+                        <option value="">Select DOK</option>
+                        <option>Recall & Reproduction</option>
+                        <option>Skill/Concepts</option>
+                        <option>Strategic Thinking</option>
+                        <option>Extended Thinking</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="points">Points<span class="required-star">*</span></label>
+                    <input type="number" id="points" min="0" value="1" required>
+                </div>
+                <div>
+                    <label for="time">Time to answer</label>
+                    <input type="text" id="time" placeholder="mm:ss" inputmode="numeric" pattern="\d*" oninput="allowOnlyDigits(this); formatTimeInputRealTime(this);" onblur="formatTimeInput(this)" maxlength="5">
+                    <div id="timeError" style="color: red; font-size: 12px; margin-top: 5px; display: none;">Invalid time - maximum allowed is 59:59</div>
+                </div>
+            </div>
+
+            <div>
+                <label>Domain<span class="required-star">*</span></label>
+                <div class="checkbox-group" id="domainRadioGroup">
+                    <label><input type="radio" name="domain" value="Tech"> Tech</label>
+                    <label><input type="radio" name="domain" value="Non-Tech"> Non-Tech</label>
+                </div>
+            </div>
+
+            <label for="tags">Tags</label>
+            <textarea id="tags" name="tags" class="form-control" rows="2" placeholder="Enter tags here…"></textarea>
+
+            <label for="solution">Solution</label>
+            <textarea id="solution" rows="4" placeholder="Enter Solution for the Question"></textarea>
+
+            <label for="hint">Hint</label>
+            <textarea id="hint" rows="4" placeholder="Enter Hint for the Question (optional)"></textarea>
+
+            <label for="instructions">Instructions</label>
+            <textarea id="instructions" rows="4" placeholder="Enter any special instructions (optional)"></textarea>
+        </div>
+    </div>
+
+    <div id="topicModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTopicModal()">&times;</span>
+            <h3>Select topics for this question</h3>
+            <label for="assessmentArea">Assessment Area</label>
+            <select id="assessmentArea" onchange="populateSkills()">
+                <option>Default</option>
+                <option>Programming</option>
+                <option>Personality</option>
+                <option>Aptitude</option>
+                <option>General</option>
+                <option>CEFR</option>
+            </select>
+            <label for="skills">Skills</label>
+            <select id="skills">
+                <option>Select skill</option>
+            </select>
+            <div class="modal-footer">
+                <button onclick="saveTopics()">Save Topics</button>
+                <button onclick="closeTopicModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="previewModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePreviewModal()">&times;</span>
+            <h3>Preview Question</h3>
+            <div id="previewContent"></div>
+            <div class="modal-footer">
+                <button onclick="openCandidatePreview()">
+                    <i class="fa-solid fa-file-lines"></i> Show Candidate Question Preview
+                </button>
+                <button onclick="closePreviewModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="validationErrorModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeValidationErrorModal()">&times;</span>
+            <h3><i class="fa-solid fa-triangle-exclamation"></i> Validation Error</h3> <!-- Changed text and added icon -->
+            <div id="validationErrorContent"></div>
+            <div class="modal-footer">
+                <button onclick="closeValidationErrorModal()">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+ function redirectToFDI() {
+window.location.href = '/home/'; // Replace this with your URL
+  }
+        function redirect() {
+        window.location.href="/home/";
+    }
+        // --- Global State ---
+        let selectedAssessmentArea = "";
+        let selectedSkill = "";
+
+        // --- Helper Functions ---
+
+        /**
+         * Displays a temporary success message at the top of the screen.
+         * @param {string} message The message to display.
+         */
+        function showTemporaryMessage(message) {
+            const messageBox = document.createElement('div');
+            messageBox.style.cssText = `
+                position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+                background-color: #4CAF50; color: white; padding: 15px 20px;
+                border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+                z-index: 1001; opacity: 0; transition: opacity 0.5s ease-in-out;
+                font-weight: bold;
+            `;
+            messageBox.textContent = message;
+            document.body.appendChild(messageBox);
+
+            setTimeout(() => { messageBox.style.opacity = 1; }, 10);
+            setTimeout(() => {
+                messageBox.style.opacity = 0;
+                messageBox.addEventListener('transitionend', () => messageBox.remove());
+            }, 3000);
+        }
+
+        // --- Core Logic: Save and Proceed ---
+        
+        /**
+         * Validates the form, creates a question object, saves it to localStorage,
+         * and redirects to the assessment page.
+         */
+        function saveAndProceed() {
+            if (!validateForm()) {
+                return; // Stop if validation fails.
+            }
+
+            // 1. Gather form data into an object.
+            const questionType = document.getElementById('questionType').value;
+            const answerRows = document.querySelectorAll('#answerChoices .answer-option');
+            const options = Array.from(answerRows)
+                .map(row => row.querySelector("input[type='text']").value.trim())
+                .filter(text => text !== ''); // Only include non-empty options
+
+            const correctAnswers = Array.from(answerRows)
+                .map((row, index) => {
+                    const input = row.querySelector('.custom-radio-checkbox-label input');
+                    return (input && input.checked) ? index : -1;
+                })
+                .filter(index => index !== -1);
+            
+            const domainRadio = document.querySelector('input[name="domain"]:checked');
+
+            const questionData = {
+                questionId: `mcq-${Date.now()}`,
+                questionText: document.getElementById('description').value.trim(),
+                // Use a more descriptive type for the python page to distinguish
+                questionType: questionType === 'multiple' ? "Multiple Choice (Multiple Answers)" : "Multiple Choice (Single Answer)",
+                difficulty: document.getElementById('difficulty').value,
+                depthOfKnowledge: document.getElementById('dok').value,
+                domain: domainRadio ? domainRadio.value.toUpperCase() : 'N/A',
+                points: document.getElementById('points').value,
+                time: document.getElementById('time').value.replace(':', '-') || '1-00',
+                topic: selectedSkill || selectedAssessmentArea || 'General',
+                options: options,
+                correctAnswers: correctAnswers,
+                tags: document.getElementById('tags').value.trim(),
+                solution: document.getElementById('solution').value.trim(),
+                hint: document.getElementById('hint').value.trim(),
+                instructions: document.getElementById('instructions').value.trim(),
+                shuffle: document.getElementById('shuffleChoices').checked,
+            };
+
+            // Debug: Log the question data being saved
+            console.log('Question data being saved:', questionData);
+            console.log('Description field value:', document.getElementById('description').value.trim());
+
+            // 2. Save to localStorage and redirect.
+            const LOCAL_STORAGE_KEY = "selectedAssessmentQuestions";
+            try {
+                const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
+                let allQuestions = storedItems ? JSON.parse(storedItems) : [];
+                if (!Array.isArray(allQuestions)) allQuestions = [];
+
+                allQuestions.push(questionData);
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allQuestions));
+                
+                sessionStorage.setItem('redirectToReview', 'true');
+
+                // Clear all form fields immediately after saving data
+                clearFormFields();
+
+                showTemporaryMessage("Question saved! Proceeding to review page...");
+                setTimeout(() => {
+                  window.location.href = "/interviewer_review_page/";
+                }, 1500);
+
+            } catch (e) {
+                console.error("Error saving to local storage:", e);
+                showValidationError(["Could not save the question. Please check browser permissions."]);
+            }
+        }
+
+
+        // --- Form Validation ---
+
+        /**
+         * Validates all form fields and displays errors if any are found.
+         * @returns {boolean} - True if the form is valid, false otherwise.
+         */
+        function validateForm() {
+            const errors = [];
+            const descriptionField = document.getElementById("description");
+            const difficultyField = document.getElementById("difficulty");
+            const dokField = document.getElementById("dok");
+            const pointsField = document.getElementById("points");
+            const questionTypeField = document.getElementById("questionType");
+
+            // Validate description
+            if (descriptionField && descriptionField.value.trim() === "") {
+                errors.push("Description is required.");
+            }
+
+            // Validate that at least one answer choice has text
+            const answerOptions = document.querySelectorAll("#answerChoices .answer-option");
+            let hasValidAnswerChoice = false;
+            if (answerOptions.length > 0) {
+                answerOptions.forEach(option => {
+                    const textInput = option.querySelector("input[type='text']");
+                    if (textInput && textInput.value.trim() !== "") {
+                        hasValidAnswerChoice = true;
+                    }
+                });
+            }
+            if (!hasValidAnswerChoice) {
+                errors.push("At least one answer choice must be provided.");
+            }
+
+            // Validate question type and correct answer selection based on type
+            if (questionTypeField && (questionTypeField.value === "" || questionTypeField.value === "Select Question Type")) {
+                errors.push("Question Type is required.");
+            } else {
+                const questionType = questionTypeField.value;
+                const checkedAnswers = document.querySelectorAll("#answerChoices .custom-radio-checkbox-label input:checked");
+
+                if (questionType === 'multiple') {
+                    if (checkedAnswers.length < 2) {
+                        errors.push("For 'Multiple Answers' type, you must select at least two correct answers.");
+                    }
+                } else if (questionType === 'single') {
+                    if (checkedAnswers.length === 0) {
+                        errors.push("At least one correct answer must be selected for 'Single Answer' type.");
+                    }
+                }
+            }
+            
+            // Validate difficulty
+            if (difficultyField && (difficultyField.value === "" || difficultyField.value === "Select Difficulty Level")) {
+                errors.push("Difficulty level is required.");
+            }
+
+            // Validate DOK
+            if (dokField && (dokField.value === "" || dokField.value === "Select DOK")) {
+                errors.push("Depth of Knowledge (DOK) is required.");
+            }
+
+            // Validate points
+            if (pointsField && (pointsField.value.trim() === "" || parseInt(pointsField.value) <= 0)) {
+                errors.push("Points must be a positive number.");
+            }
+
+            // Validate domain
+            if (!document.querySelector('input[name="domain"]:checked')) {
+                errors.push("Domain (Tech/Non-Tech) is required.");
+            }
+
+            // If there are errors, show them and return false
+            if (errors.length > 0) {
+                showValidationError(errors);
+                return false;
+            }
+            // Otherwise, return true
+            return true;
+        }
+
+        function showValidationError(errors) {
+            const errorContentDiv = document.getElementById("validationErrorContent");
+            const validationModal = document.getElementById("validationErrorModal");
+            if (errorContentDiv && validationModal) {
+                errorContentDiv.innerHTML = "<span class='intro-text'>Please address the following issues:</span><ul>" +
+                    errors.map(error => `<li>${error}</li>`).join("") +
+                    "</ul>";
+                validationModal.style.display = "block";
+            }
+        }
+
+        function closeValidationErrorModal() {
+            const validationModal = document.getElementById("validationErrorModal");
+            if (validationModal) {
+                validationModal.style.display = "none";
+            }
+        }
+
+
+        // --- UI and Form Manipulation ---
+
+        function showPreview() {
+            if (!validateForm()) {
+                return;
+            }
+
+            const previewContentEl = document.getElementById("previewContent");
+            const previewModalEl = document.getElementById("previewModal");
+
+            if (!previewContentEl || !previewModalEl) {
+                console.error("Preview modal elements not found.");
+                return;
+            }
+
+            let previewHTML = `<strong>Description:</strong> ${document.getElementById("description")?.value.trim().replace(/\n/g, '<br>') || '(No description provided)'}<br>`;
+            const questionTypeSelect = document.getElementById("questionType");
+            previewHTML += `<strong>Question Type:</strong> ${questionTypeSelect ? questionTypeSelect.options[questionTypeSelect.selectedIndex].text : '(Not set)'}<br>`;
+
+            previewHTML += `<strong>Answer Choices:</strong><ul>`;
+            document.querySelectorAll("#answerChoices .answer-option").forEach(option => {
+                const textInput = option.querySelector("input[type='text']");
+                const mainInput = option.querySelector(".custom-radio-checkbox-label input");
+                let isCorrect = mainInput && mainInput.checked;
+                const choiceText = textInput ? textInput.value.trim() : '';
+                if (choiceText) {
+                    previewHTML += `<li>${choiceText}${isCorrect ? ' (Correct)' : ''}</li>`;
+                }
+            });
+            previewHTML += `</ul>`;
+
+            previewHTML += `<strong>Shuffle Answer Choices:</strong> ${document.getElementById("shuffleChoices")?.checked ? 'Yes' : 'No'}<br>`;
+            previewHTML += `<strong>Interview Area:</strong> ${document.getElementById("interview")?.checked ? 'Yes' : 'No'}<br>`;
+            previewHTML += `<strong>Full Screen:</strong> ${document.getElementById("fullscreen")?.checked ? 'Yes' : 'No'}<br>`;
+            previewHTML += `<strong>Assessment Area:</strong> ${selectedAssessmentArea || '(None selected)'}<br>`;
+            previewHTML += `<strong>Skill:</strong> ${selectedSkill || '(None selected)'}<br>`;
+            previewHTML += `<strong>Difficulty:</strong> ${document.getElementById("difficulty")?.value || '(Not set)'}<br>`;
+            previewHTML += `<strong>DOK:</strong> ${document.getElementById("dok")?.value || '(Not set)'}<br>`;
+            previewHTML += `<strong>Points:</strong> ${document.getElementById("points")?.value || '0'}<br>`;
+            previewHTML += `<strong>Time:</strong> ${document.getElementById("time")?.value || '(Not set)'}<br>`;
+            const domainRadio = document.querySelector('input[name="domain"]:checked');
+            previewHTML += `<strong>Domain:</strong> ${domainRadio ? domainRadio.value : '(None selected)'}<br>`;
+            previewHTML += `<strong>Tags:</strong> ${document.getElementById("tags")?.value.trim() || '(None)'}<br>`;
+            previewHTML += `<strong>Solution:</strong> ${document.getElementById("solution")?.value.trim().replace(/\n/g, '<br>') || '(None)'}<br>`;
+            previewHTML += `<strong>Hint:</strong> ${document.getElementById("hint")?.value.trim().replace(/\n/g, '<br>') || '(None)'}<br>`;
+            previewHTML += `<strong>Instructions:</strong> ${document.getElementById("instructions")?.value.trim().replace(/\n/g, '<br>') || '(None)'}<br>`;
+
+            previewContentEl.innerHTML = previewHTML;
+            previewModalEl.style.display = "block";
+        }
+
+        function updateAnswerInputType() {
+            const questionTypeSelect = document.getElementById('questionType');
+            if (!questionTypeSelect) return;
+
+            const isMultipleAnswer = questionTypeSelect.value === 'multiple';
+            const newType = isMultipleAnswer ? 'checkbox' : 'radio';
+
+            document.querySelectorAll("#answerChoices .answer-option").forEach(optionElement => {
+                const currentInput = optionElement.querySelector(".custom-radio-checkbox-label input");
+                if (currentInput && currentInput.type !== newType) {
+                    const oldId = currentInput.id;
+                    const oldValue = currentInput.value;
+                    const parentLabel = currentInput.parentNode;
+                    const newInput = document.createElement('input');
+                    newInput.type = newType;
+                    newInput.id = oldId;
+                    newInput.value = oldValue;
+                    newInput.name = (newType === 'radio') ? 'answer' : `answer_${oldId}`;
+                    parentLabel.replaceChild(newInput, currentInput);
+                }
+            });
+        }
+
+        function addAnswerChoice() {
+            const answerChoicesContainer = document.getElementById("answerChoices");
+            if (!answerChoicesContainer) return;
+
+            const existingLabels = Array.from(answerChoicesContainer.querySelectorAll(".option-circle")).map(div => div.textContent.trim());
+            let newLabelChar = 'A';
+            for (let i = 0; i < 26; i++) {
+                const currentLabel = String.fromCharCode(65 + i);
+                if (!existingLabels.includes(currentLabel)) {
+                    newLabelChar = currentLabel;
+                    break;
+                }
+            }
+
+            const newChoiceDiv = document.createElement("div");
+            newChoiceDiv.className = "answer-option";
+            newChoiceDiv.style.cssText = "display: flex; align-items: center; gap: 10px; margin-bottom: 10px;";
+
+            const questionTypeSelect = document.getElementById('questionType');
+            const inputType = questionTypeSelect && questionTypeSelect.value === 'multiple' ? 'checkbox' : 'radio';
+            const inputName = inputType === 'radio' ? 'answer' : `answer_answer${newLabelChar}`;
+
+            newChoiceDiv.innerHTML = `
+                <label class="custom-radio-checkbox-label">
+                    <input type="${inputType}" name="${inputName}" id="answer${newLabelChar}" value="${newLabelChar}">
+                    <div class="option-circle">${newLabelChar}</div>
+                </label>
+                <input type="text" placeholder="Enter answer choice" style="flex: 1;">
+                <button type="button" class="remove-btn" onclick="removeAnswerChoice(this)" style="background: none; border: none; cursor: pointer;">
+                    <i class="fa fa-trash-alt" style="font-size: 16px; color: #c00;"></i>
+                </button>
+            `;
+            answerChoicesContainer.appendChild(newChoiceDiv);
+        }
+
+        function removeAnswerChoice(buttonElement) {
+            const choiceDiv = buttonElement.closest(".answer-option");
+            if (choiceDiv) {
+                choiceDiv.remove();
+                const answerOptions = document.querySelectorAll("#answerChoices .answer-option");
+                answerOptions.forEach((option, index) => {
+                    const newLabelChar = String.fromCharCode(65 + index);
+                    const optionCircle = option.querySelector(".option-circle");
+                    const input = option.querySelector(".custom-radio-checkbox-label input");
+                    if (optionCircle) optionCircle.textContent = newLabelChar;
+                    if (input) {
+                        input.id = `answer${newLabelChar}`;
+                        input.value = newLabelChar;
+                        input.name = (input.type === 'radio') ? 'answer' : `answer_${input.id}`;
+                    }
+                });
+            }
+        }
+
+        function openTopicModal() {
+            document.getElementById("topicModal").style.display = "block";
+            populateSkills();
+        }
+
+        function closeTopicModal() {
+            document.getElementById("topicModal").style.display = "none";
+        }
+
+        function closePreviewModal() {
+            document.getElementById("previewModal").style.display = "none";
+        }
+
+        function populateSkills() {
+            const assessmentAreaSelect = document.getElementById("assessmentArea");
+            const skillsSelect = document.getElementById("skills");
+            if (!assessmentAreaSelect || !skillsSelect) return;
+            const selectedArea = assessmentAreaSelect.value;
+            skillsSelect.innerHTML = "<option value=''>Select skill</option>";
+            const skillsMap = {
+                "Programming": ["C++", "Java", "JavaScript", "MySQL", "Python", "C", "C#", "HTML", "CSS", "React", "Angular", "Node.js", "DevOps"],
+                "Aptitude": ["Numerical Reasoning", "Verbal Reasoning", "Logical Reasoning", "Creative Thinking", "Problem Solving", "Data Interpretation"],
+                "Personality": ["Leadership", "Communication", "Teamwork", "Adaptability", "Integrity", "Stress Management"],
+                "General": ["Time Management", "Creativity", "Active Listening"],
+                "CEFR": ["Listening", "Reading", "Writing", "Speaking"]
+            };
+            const skillOptions = skillsMap[selectedArea] || [];
+            skillOptions.forEach(skill => {
+                const optionElement = document.createElement("option");
+                optionElement.textContent = skill;
+                optionElement.value = skill;
+                skillsSelect.appendChild(optionElement);
+            });
+        }
+
+        function saveTopics() {
+            selectedAssessmentArea = document.getElementById("assessmentArea").value;
+            selectedSkill = document.getElementById("skills").value;
+            let topicsSelectedCount = 0;
+            if (selectedAssessmentArea && selectedAssessmentArea !== "Default") topicsSelectedCount++;
+            if (selectedSkill) topicsSelectedCount++;
+            document.querySelector(".add-topic-button").textContent = `+ Add Topics (${topicsSelectedCount} topic${topicsSelectedCount !== 1 ? 's' : ''} selected)`;
+            closeTopicModal();
+        }
+        
+        /**
+         * Allows only digits in the input field.
+         * @param {HTMLInputElement} input - The input element to format.
+         */
+        function allowOnlyDigits(input) {
+            // This line replaces any character that is not a digit (\D) with an empty string.
+            input.value = input.value.replace(/\D/g, '');
+        }
+
+        function formatTimeInputRealTime(input) {
+            let digits = input.value.replace(/\D/g, '');
+            const errorDiv = document.getElementById('timeError');
+            
+            if (digits.length === 0) {
+                input.value = '';
+                errorDiv.style.display = 'none';
+                input.style.borderColor = '#ccc';
+                return;
+            }
+
+            // Auto-format when user types 4 digits (like 1111 -> 11:11)
+            if (digits.length === 4) {
+                let minutes = parseInt(digits.slice(0, 2), 10);
+                let seconds = parseInt(digits.slice(2, 4), 10);
+                
+                // Check if time exceeds 59:59
+                if (minutes > 59 || seconds > 59) {
+                    errorDiv.style.display = 'block';
+                    input.style.borderColor = 'red';
+                    // Cap at maximum allowed time
+                    if (minutes > 59) minutes = 59;
+                    if (seconds > 59) seconds = 59;
+                } else {
+                    errorDiv.style.display = 'none';
+                    input.style.borderColor = '#ccc';
+                }
+                
+                input.value = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }
+        
+        function formatTimeInput(input) {
+            // Remove non-digit characters
+            let digits = input.value.replace(/\D/g, '');
+            const errorDiv = document.getElementById('timeError');
+            
+            if (digits.length === 0) {
+                input.value = '';
+                errorDiv.style.display = 'none';
+                input.style.borderColor = '#ccc';
+                return;
+            }
+
+            let minutes = 0;
+            let seconds = 0;
+
+            if (digits.length <= 2) {
+                // If 2 or fewer digits, treat the whole number as seconds
+                seconds = parseInt(digits, 10);
+            } else {
+                // If more than 2 digits, the last two are seconds, the rest are minutes
+                minutes = parseInt(digits.slice(0, digits.length - 2), 10);
+                seconds = parseInt(digits.slice(-2), 10);
+            }
+
+            // Correctly handle carry-over from seconds to minutes
+            // For example, 90 seconds becomes 1 minute and 30 seconds
+            minutes += Math.floor(seconds / 60);
+            seconds = seconds % 60;
+
+            // Check if time exceeds 59:59
+            if (minutes > 59) {
+                errorDiv.style.display = 'block';
+                input.style.borderColor = 'red';
+                minutes = 59;
+                seconds = 59;
+            } else {
+                errorDiv.style.display = 'none';
+                input.style.borderColor = '#ccc';
+            }
+
+            // Format as MM:SS
+            input.value = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        window.onclick = function(event) {
+            const topicModal = document.getElementById("topicModal");
+            const previewModal = document.getElementById("previewModal");
+            const validationErrorModal = document.getElementById("validationErrorModal");
+            if (event.target === topicModal) closeTopicModal();
+            if (event.target === previewModal) closePreviewModal();
+            if (event.target === validationErrorModal) closeValidationErrorModal();
+        };
+
+        function updateTagsForInterview() {
+            const interviewCheckbox = document.getElementById("interview");
+            const tagsTextarea = document.getElementById("tags");
+            if (!interviewCheckbox || !tagsTextarea) return;
+            let currentTags = tagsTextarea.value.split(',').map(tag => tag.trim()).filter(tag => tag.length > 0);
+            const interviewTag = "Interview";
+            if (interviewCheckbox.checked) {
+                if (!currentTags.some(tag => tag.toLowerCase() === interviewTag.toLowerCase())) {
+                    currentTags.push(interviewTag);
+                }
+            } else {
+                currentTags = currentTags.filter(tag => tag.toLowerCase() !== interviewTag.toLowerCase());
+            }
+            tagsTextarea.value = currentTags.join(", ");
+        }
+
+        function shuffleAnswerChoices() {
+            const shuffleCheckbox = document.getElementById("shuffleChoices");
+            if (!shuffleCheckbox || !shuffleCheckbox.checked) return;
+            const answerContainer = document.getElementById("answerChoices");
+            if (!answerContainer) return;
+            const answerOptions = Array.from(answerContainer.querySelectorAll(".answer-option"));
+            if (answerOptions.length < 2) return;
+            for (let i = answerOptions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [answerOptions[i], answerOptions[j]] = [answerOptions[j], answerOptions[i]];
+            }
+            answerContainer.innerHTML = '';
+            answerOptions.forEach((option, index) => {
+                answerContainer.appendChild(option);
+                const newLabelChar = String.fromCharCode(65 + index);
+                const optionCircle = option.querySelector(".option-circle");
+                const input = option.querySelector(".custom-radio-checkbox-label input");
+                if (optionCircle) optionCircle.textContent = newLabelChar;
+                if (input) {
+                    input.id = `answer${newLabelChar}`;
+                    input.value = newLabelChar;
+                    input.name = (input.type === 'checkbox') ? `answer_${input.id}` : 'answer';
+                }
+            });
+        }
+
+        function openCandidatePreview() {
+            if (!validateForm()) return;
+            const description = document.getElementById("description")?.value.trim() || '(No Description)';
+            const questionType = document.getElementById("questionType")?.value || 'single';
+            let answerChoicesText = [];
+            let correctAnswersForPreview = [];
+            document.querySelectorAll("#answerChoices .answer-option").forEach((optionDiv) => {
+                const textInput = optionDiv.querySelector("input[type='text']");
+                const answerValue = textInput?.value.trim();
+                if (answerValue) {
+                    answerChoicesText.push(answerValue);
+                    const mainFormInput = optionDiv.querySelector(".custom-radio-checkbox-label input");
+                    if (mainFormInput && mainFormInput.checked) {
+                        correctAnswersForPreview.push(answerValue);
+                    }
+                }
+            });
+            const questionData = {
+                description: description,
+                questionType: questionType,
+                answerChoices: answerChoicesText,
+                correctAnswers: correctAnswersForPreview
+            };
+            const dataString = encodeURIComponent(JSON.stringify(questionData));
+            const previewUrl = `multiple_choice_preview.html?data=${dataString}`;
+            const previewWindow = window.open(previewUrl, '_blank');
+            if (!previewWindow) {
+                showValidationError(["Popup blocked! Please allow popups for this site to see the candidate preview."]);
+            }
+            closePreviewModal();
+        }
+
+        function clearFormFields() {
+            // Clear all text inputs and textareas
+            document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+                el.value = '';
+                el.style.borderColor = '#ccc'; // Reset border color
+            });
+            
+            // Reset all select elements to first option
+            document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+            
+            // Uncheck all radio buttons and checkboxes
+            document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => el.checked = false);
+            
+            // Reset points to default value
+            document.getElementById('points').value = '1';
+            
+            // Clear answer choices and reset to default state
+            const answerOptionsContainer = document.getElementById("answerChoices");
+            if (answerOptionsContainer) {
+                const initialAnswerOptions = answerOptionsContainer.querySelectorAll(".answer-option");
+                initialAnswerOptions.forEach((option) => {
+                    const textInput = option.querySelector("input[type='text']");
+                    if (textInput) textInput.value = "";
+                    const mainInput = option.querySelector(".custom-radio-checkbox-label input");
+                    if (mainInput) mainInput.checked = false;
+                });
+            }
+            
+            // Reset topic selection state
+            selectedAssessmentArea = "";
+            selectedSkill = "";
+            document.querySelector(".add-topic-button").textContent = "+ Add Topics (0 topics selected)";
+            
+            // Hide any error messages
+            const timeError = document.getElementById('timeError');
+            if (timeError) {
+                timeError.style.display = 'none';
+            }
+            
+            // Update answer input type and tags
+            updateAnswerInputType();
+            updateTagsForInterview();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const formElements = document.querySelectorAll('.main-content-scrollable > *');
+            formElements.forEach((el, index) => {
+                el.style.animation = `fadeInUp 0.5s ease-out ${index * 0.07}s forwards`;
+            });
+            updateAnswerInputType();
+            populateSkills();
+            const questionTypeSelect = document.getElementById('questionType');
+            if (questionTypeSelect) {
+                questionTypeSelect.addEventListener('change', updateAnswerInputType);
+            }
+            const profileMenuContainer = document.getElementById('profileMenuContainer');
+            const profileDropdown = document.getElementById('profileDropdown');
+            const helpIcon = document.getElementById('helpIcon');
+            if (profileMenuContainer) {
+                profileMenuContainer.addEventListener('click', function(event) {
+                    if (event.target === helpIcon || (helpIcon && helpIcon.contains(event.target))) {
+                        event.stopPropagation();
+                    } else {
+                        event.stopPropagation();
+                        if (profileDropdown) profileDropdown.classList.toggle('show');
+                    }
+                });
+            }
+            document.addEventListener('click', function(event) {
+                if (profileMenuContainer && !profileMenuContainer.contains(event.target)) {
+                    if (profileDropdown) profileDropdown.classList.remove('show');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

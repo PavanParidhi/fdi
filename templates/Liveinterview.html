@@ -1,0 +1,2838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% csrf_token %}
+    
+   {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invite Candidates UI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Base Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            height: 100vh; /* Changed to height */
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* Prevent body scrollbar */
+        }
+        /* Custom scrollbar for the content area */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+        /* Layout & Positioning */
+        .flex-grow { flex-grow: 1; }
+        .hidden { display: none; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .z-index-10 { z-index: 10; }
+        .z-index-20 { z-index: 20; }
+        .z-index-50 { z-index: 50; }
+        .z-index-1000 { z-index: 1000; }
+        .flex-container { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-end { justify-content: flex-end; }
+        .grid-container { display: grid; }
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .inline-block { display: inline-block; }
+        .align-middle { vertical-align: middle; }
+        .full-width { width: 100%; }
+        .min-full-width { min-width: 100%; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-x-auto { overflow-x: auto; }
+        .no-wrap { white-space: nowrap; }
+        .sticky-top { position: sticky; top: 0; }
+
+        /* Spacing */
+        .padding-4 { padding: 1rem; }
+        .padding-y-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .padding-x-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+        .padding-y-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .padding-x-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .padding-y-1-5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .padding-bottom-4 { padding-bottom: 1rem; }
+        .margin-bottom-2 { margin-bottom: 0.5rem; }
+        .margin-x-px { margin-left: 1px; margin-right: 1px; }
+        .margin-top-0 { margin-top: 0; }
+        .margin-bottom-0-5 { margin-bottom: 0.125rem; }
+        .margin-bottom-3 { margin-bottom: 0.75rem; }
+        .margin-bottom-4 { margin-bottom: 1rem; }
+        .margin-bottom-6 { margin-bottom: 1.5rem; }
+        .margin-bottom-8 { margin-bottom: 2rem; }
+        .margin-top-2 { margin-top: 0.5rem; }
+        .margin-top-4 { margin-top: 1rem; }
+        .margin-right-1 { margin-right: 0.25rem; }
+        .margin-left-1 { margin-left: 0.25rem; }
+        .margin-right-2 { margin-right: 0.5rem; }
+        .margin-x-2 { margin-left: 0.5rem; margin-right: 0.5rem; }
+        .padding-right-1 { padding-right: 0.25rem; }
+        .gap-x-6 > *:not(:first-child) { margin-left: 1.5rem; }
+        .gap-x-4 > *:not(:first-child) { margin-left: 1rem; }
+        .gap-x-8 > *:not(:first-child) { margin-left: 2rem; }
+        .gap-large { gap: 1.5rem; }
+        .label-spacing { margin-bottom: 0.5rem; }
+
+        /* New spacing classes */
+        .padding-y-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .padding-x-4 { padding-left: 1rem; padding-right: 1rem; }
+        .space-x-2 > *:not(:first-child) { margin-left: 0.5rem; }
+        .margin-bottom-2 { margin-bottom: 0.5rem; }
+        .margin-top-2 { margin-top: 0.5rem; }
+        .margin-left-1 { margin-left: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .margin-y-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
+        .margin-left-2 { margin-left: 0.5rem; } /* Added for consistent spacing */
+
+
+        /* Colors & Backgrounds */
+        .nav-background { background-color: #212121; }
+        .text-white { color: #fff; }
+        .body-background { background-color: #f0f2f5; }
+        .background-white { background-color: #fff; }
+        .text-gray-300 { color: #d1d5db; }
+        .text-gray-400 { color: #9ca3af; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-700 { color: #374151; }
+        .text-gray-800 { color: #1f2937; }
+        .text-gray-900 { color: #111827; }
+        .text-blue-600 { color: #2563eb; }
+        .background-blue-600 { background-color: #2563eb; }
+        .background-red-500 { background-color: #ef4444; }
+        .background-green-500 { background-color: #22c55e; }
+        .background-red-100 { background-color: #fee2e2; }
+        .text-red-700 { color: #b91c1c; }
+        .background-orange-100 { background-color: #fff7ed; }
+        .text-orange-700 { color: #c2410c; }
+        .background-blue-50 { background-color: #eff6ff; }
+        .background-gray-50 { background-color: #f9fafb; }
+        .background-gray-300 { background-color: #d1d5db; }
+        .header-background { 
+            background-color: #010000ff; 
+            padding: 0.5rem 1.5rem;
+        } /* This is used for the header of "Invite Candidates" section */
+        .header-text { color: #ffffff; }
+        .required-star { color: #ef4444; }
+
+        /* New color classes */
+        .background-blue-500 { background-color: #3b82f6; }
+        .border-blue-300 { border-color: #93c5fd; }
+        .background-sky-100 { background-color: #e0f2fe; }
+        .background-sky-500 { background-color: #0ea5e9; }
+        .hover-background-sky-600:hover { background-color: #0284c7; }
+        .border-sky-600 { border-color: #0284c7; }
+        .hover-background-gray-100:hover { background-color: #f3f4f6; }
+        .background-black { background-color: #000; } /* This will be changed for main-header */
+
+
+        /* Typography */
+        .text-extra-large { font-size: 1.25rem; }
+        .text-large { font-size: 1.125rem; }
+        .text-base { font-size: 1rem; }
+        .font-bold { font-weight: 700; }
+        .tracking-wide { letter-spacing: 0.05em; }
+        .text-small { font-size: 0.875rem; }
+        .font-medium { font-weight: 500; }
+        .text-extra-small { font-size: 0.75rem; }
+        .font-semibold { font-weight: 600; }
+        .text-align-left { text-align: left; }
+        .text-align-right { text-align: right; }
+
+        /* Borders & Shadows */
+        .shadow-medium { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+        .shadow-small { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+        .border { border-width: 1px; border-style: solid; }
+        .border-bottom { border-bottom-width: 1px; border-bottom-style: solid; }
+        .border-top { border-top-width: 1px; border-top-style: solid; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .border-blue-600 { border-color: #2563eb; }
+        .border-transparent { border-color: transparent; }
+        .border-gray-300 { border-color: #d1d5db; }
+        .border-red-200 { border-color: #fecaca; }
+        .border-orange-200 { border-color: #fed7aa; }
+        .border-right { border-right-width: 1px; border-right-style: solid; }
+        .border-y-divider > *:not(:first-child) { border-top-width: 1px; border-color: #e5e7eb; }
+
+        /* Interaction */
+        .cursor-pointer { cursor: pointer; }
+        .transition-all { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+        .hover-text-gray-300:hover { color: #d1d5db; }
+        .hover-text-gray-700:hover { color: #374151; }
+        .hover-border-gray-300:hover { border-color: #d1d5db; }
+        .hover-background-red-200:hover { background-color: #fecaca; }
+        .hover-background-orange-200:hover { background-color: #fed7aa; }
+        .hover-background-blue-700:hover { background-color: #1d4ed8; }
+        .hover-background-blue-100:hover { background-color: #dbeafe; }
+        .transition-background-color { transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out; }
+        .transition-shadow { transition: shadow 0.2s ease-in-out; }
+
+
+        /* Form Element Styles */
+        .input-field {
+            padding: 0.375rem;
+            font-size: 0.875rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            width: 100%;
+            outline: none;
+        }
+        .input-field:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+        .input-field.invalid {
+            border-color: #ef4444;
+        }
+
+        /* Specific Component Styles */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.625rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border-radius: 9999px;
+        }
+        .badge.status-ready {
+            background-color: #dcfce7; /* green-100 */
+            color: #166534; /* green-800 */
+        }
+        .badge.status-invited {
+            background-color: #dbeafe; /* blue-100 */
+            color: #1e40af; /* blue-800 */
+        }
+        .badge.status-duplicate {
+            background-color: #ffedd5; /* orange-100 */
+            color: #9a3412; /* orange-800 */
+        }
+        .badge.status-invalid {
+            background-color: #fee2e2; /* red-100 */
+            color: #991b1b; /* red-800 */
+        }
+
+        .tab-button {
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            padding-left: 0.25rem;
+            padding-right: 0.25rem;
+            border-bottom-width: 2px;
+            font-weight: 500;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            cursor: pointer;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: #010000ff;
+        }
+        .tab-active {
+            border-color: #2563eb;
+        }
+        .tab-inactive {
+            border-color: transparent;
+        }
+        .tab-inactive:hover {
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        /* Phone Input specific styling */
+        .phone-group {
+            display: flex;
+            align-items: center;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .phone-country-code {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            color: #4b5563;
+            background-color: #f3f4f6;
+            border-right: 1px solid #d1d5db;
+        }
+
+        .phone-group input {
+            flex-grow: 1;
+            border: none;
+            outline: none;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            color: #4a5568;
+        }
+        .phone-group input::placeholder {
+            color: #a0aec0;
+        }
+
+        /* Drag and drop area */
+        .drop-zone {
+            border: 2px dashed #cbd5e0;
+            background-color: #f7fafc;
+            padding: 2.5rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: #718096;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .drop-zone.highlight {
+            border-color: #4299e1;
+            background-color: #ebf8ff;
+        }
+        .drop-zone input[type="file"] {
+            display: none;
+        }
+
+        /* Button Styles */
+        .action-button {
+            padding: 0.25rem 0.625rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, border-color 0.2s ease-in-out;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+        .action-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .header-icon-button {
+            padding: 0.25rem; /* Decreased padding */
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+            border: 1px solid transparent;
+            width: 2.5rem; /* Adjusted width */
+            height: 2.5rem; /* Adjusted height */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background-color: transparent;
+            color: #fff;
+            border-color: transparent;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .panel-button {
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .delete-button {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+        .delete-button:hover { background-color: #fecaca; }
+        .all-button {
+            background-color: #fff7ed;
+            color: #c2410c;
+            border-color: #fed7aa;
+        }
+        .all-button:hover { background-color: #fed7aa; }
+        .select-button {
+            background-color: #2563eb;
+            color: #fff;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            border: none;
+        }
+        .select-button:hover { background-color: #1d4ed8; }
+        .phone-button {
+            background-color: #eff6ff;
+            color: #2563eb;
+            padding: 0.5rem 0.75rem;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .phone-button:hover {
+            background-color: #22c55e;
+            color: #fff;
+        }
+        .checkbox-field {
+            border-radius: 0.25rem;
+            border: 1px solid #d1d5db;
+            color: #2563eb;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+        .checkbox-field:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25), 0 0 0 1px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Table Specific Styles */
+        .table-header-cell {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            text-align: left;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6b7280;
+        }
+        .table-data-cell {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+            padding-top: 0.5rem;
+            padding-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+            vertical-align: middle;
+        }
+        .table-email-cell {
+            color: #3b82f6;
+            display: flex; /* Make it a flex container */
+            align-items: center; /* Vertically align items */
+            gap: 0.25rem; /* Adjusted gap to match margin-right-1 for consistent spacing */
+        }
+        /* Style for the new SVG icon */
+        .user-profile-svg { /* Renamed from user-list-svg for clarity */
+            width: 1.5em; /* Increased size */
+            height: 1.5em; /* Increased size */
+            vertical-align: middle; /* Align with text */
+            fill: #3b82f6; /* Set to blue */
+            cursor: pointer; /* Add cursor pointer */
+        }
+        .user-profile-svg:hover {
+            fill: #2563eb; /* Darker blue on hover */
+        }
+
+        /* Styles for the rich text editor toolbar icons */
+        .rte-toolbar {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.25rem;
+            padding: 0.5rem;
+            background-color: #f9fafb;
+        }
+
+        .rte-toolbar .icon-button {
+            background: none;
+            border: none;
+            padding: 0.25rem;
+            border-radius: 0.125rem;
+            cursor: pointer;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .rte-toolbar .icon-button:hover {
+            background-color: #e5e7eb;
+        }
+
+        .rte-toolbar .icon-button.active {
+            background-color: #dbeafe;
+            color: #2563eb;
+        }
+
+        .table-actions-cell {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1rem;
+            padding-right: 0.75rem;
+        }
+
+        .candidate-info-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .user-icon {
+            color: #2563eb;
+            font-size: 0.9rem;
+        }
+
+        /* Styles for the combined user and list icon */
+        .combined-user-list-icon { /* This is the three dots icon */
+            display: inline-flex;
+            align-items: center;
+            color: #6b7280; /* Changed color for better visibility */
+            font-size: 1rem; /* Slightly larger */
+            vertical-align: middle;
+            cursor: pointer; /* Add cursor pointer */
+        }
+        .combined-user-list-icon:hover {
+            color: #2563eb; /* Add hover effect */
+        }
+
+        /* Dropdown specific styles */
+        .dropdown-menu {
+          position: absolute;
+          margin-top: 0.5rem;
+          width: 12rem; /* Default width for other dropdowns */
+          background-color: #fff;
+          border-radius: 0.375rem;
+          box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+          z-index: 20;
+          padding-top: 0.25rem;
+          padding-bottom: 0.25rem;
+          color: #374151;
+        }
+
+        /* UPDATED Dropdown Link Styles */
+        .dropdown-menu a {
+          display: block;
+          padding: 0.5rem 1rem;
+          font-size: 0.875rem;
+          color: #374151;
+          text-decoration: none;
+        }
+        .dropdown-menu a:hover {
+          background-color: #f3f4f6;
+          text-decoration: none;
+        }
+        /* END UPDATED Dropdown Link Styles */
+
+        /* Specific positioning for left-aligned dropdowns */
+        .dropdown-menu.left-aligned {
+            left: 0;
+            right: auto;
+        }
+
+        /* Specific positioning for right-aligned dropdowns */
+        .dropdown-menu.right-aligned {
+            left: auto;
+            right: 0;
+        }
+
+        .submenu-menu {
+          position: absolute;
+          left: 100%;
+          top: 0;
+          margin-top: 0;
+          width: 12rem;
+          background-color: #fff;
+          border-radius: 0.375rem;
+          box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+          z-index: 30;
+          padding-top: 0.25rem;
+          padding-bottom: 0.25rem;
+          margin-left: 0.25rem;
+        }
+        .submenu-menu a {
+          display: block;
+          padding: 0.5rem 1rem;
+          font-size: 0.875rem;
+          color: inherit;
+          text-decoration: none;
+        }
+        .submenu-menu a:hover {
+          background-color: #f3f4f6;
+        }
+
+        /* UPDATED PROFILE DROPDOWN STYLES */
+        #profile-dropdown-menu {
+            width: 16rem; /* DECREASED width from 18rem */
+            padding-top: 0;
+            padding-bottom: 0.5rem;
+        }
+
+        #profile-dropdown-menu .truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        #profile-dropdown-menu p {
+            margin: 0;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 0.65rem 1rem;
+            font-size: 0.875rem;
+            color: #374151;
+            text-decoration: none;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f3f4f6;
+        }
+
+        .dropdown-item-icon {
+            width: 1.5rem;
+            margin-right: 0.75rem;
+            color: #1A237E; /* Dark blue to match header and image */
+            font-size: 1rem;
+            text-align: center;
+        }
+        /* END UPDATED PROFILE DROPDOWN STYLES */
+
+
+        /* Utility for small circle elements */
+        .width-6 { width: 1.5rem; }
+        .height-6 { height: 1.5rem; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-medium { border-radius: 0.375rem; }
+        .rounded-small { border-radius: 0.125rem; }
+
+        /* Modal specific styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', sans-serif; /* Ensure modal content uses Inter font */
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-header h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .modal-close-button {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+        .modal-close-button:hover {
+            color: #374151;
+        }
+
+        .modal-body {
+            flex-grow: 1;
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            color: #374151;
+            line-height: 1.5;
+        }
+
+        .modal-body p, .modal-body ul {
+            margin-bottom: 0.75rem;
+        }
+
+        .modal-body ul {
+            list-style-type: disc;
+            padding-left: 1.25rem;
+        }
+        .modal-body ul li {
+            margin-bottom: 0.25rem;
+        }
+
+        .modal-footer {
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+            text-align: right;
+        }
+
+        .email-subject-input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .email-template-section {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .email-template-section label {
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        .email-template-section select {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        /* Rich text editor content area */
+        .email-content-area {
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            padding: 1rem;
+            min-height: 200px;
+            margin-bottom: 1rem;
+            background-color: #f9fafb; /* Light grey background to indicate non-editable */
+            overflow-y: auto;
+            /* Changed font to Open Sans */
+            font-family: 'Open Sans', sans-serif;
+            font-size: 0.9rem; /* Slightly larger font for content */
+            line-height: 1.6; /* Improved line height for readability */
+            color: #333; /* Darker text color for better contrast */
+        }
+
+        /* Success Message Box */
+        .success-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #22c55e;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1001;
+            font-weight: 500;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .success-message.show {
+            opacity: 1;
+        }
+
+        .success-message .close-icon {
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-left: 10px;
+        }
+
+        /* Ensure content doesn't push body scrollbar when modal is open */
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        /* Media Queries for Responsiveness */
+        @media (min-width: 768px) {
+            .medium-screen-flex { display: flex; }
+            .medium-screen-show { display: block; }
+            .medium-screen-grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .medium-screen-gap-4 { gap: 1rem; }
+            .small-screen-margin-bottom-0 { margin-bottom: 0; }
+        }
+        @media (min-width: 1024px) {
+            .large-screen-grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .large-screen-grid-col-span-4 { grid-column: span 4 / span 4; }
+        }
+
+        /* NEW STYLES - Refactored Header */
+        .main-header {
+            background-color: #1d2686; /* MODIFIED: Exact color from image */
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            color: #fff;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.25rem 1.5rem;
+        }
+
+        .header-app-name {
+            color: #fff;
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+
+        .header-button {
+            padding: 0.25rem 1rem;
+            
+            display: inline-flex;
+            align-items: center;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease-in-out;
+            border: 1px solid transparent;
+            cursor: pointer;
+            background-color: transparent;
+            color: #fff;
+            text-decoration: none;
+            font-size: 0.875rem;
+        }
+
+        .header-right-section {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 1.5rem;
+        }
+
+        /* Profile Menu Container (S, dropdown arrow) */
+        .profile-menu-container { position: relative; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #fff; font-weight: bold; }
+.profile-avatar { width: 28px; height: 28px; border-radius: 50%; background-color: #e0e0e0; color: #1d2686; display: flex; justify-content: center; align-items: center; font-size: 12px; text-transform: uppercase; }
+.profile-dropdown { position: absolute; top: 100%; right: 0; background-color: #fff; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); border-radius: 8px; overflow: hidden; min-width: 200px; display: none; z-index: 100; margin-top: 8px; font-family: 'Inter', sans-serif; }
+.profile-dropdown.show { display: block; }
+.profile-dropdown-header { padding: 8px 12px; background-color: #f0f2f5; border-bottom: 1px solid #eee; font-weight: 600; color: #333; }
+.profile-dropdown-header span { font-size: 14px; }
+.profile-dropdown-header small { color: #666; font-weight: 400; font-size: 11px; }
+.profile-dropdown-item { padding: 8px 12px; display: flex; align-items: center; gap: 8px; text-decoration: none; color: #333; font-weight: 500; font-size: 12px; transition: background-color 0.2s; }
+.profile-dropdown-item:hover { background-color: #f5f5f5; }
+.profile-dropdown-item i { color: #1d2686; }
+
+
+        /* UPDATED Profile Side Panel Styles */
+        .profile-side-panel {
+            position: fixed;
+            top: 0;
+            right: -320px; /* Start off-screen */
+            width: 300px;
+            height: 100%;
+            background-color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: right 0.3s ease-in-out;
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .profile-side-panel.show {
+            right: 0; /* Slide into view */
+        }
+
+        .profile-initials-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 9999px;
+            background-color: #6a0dad;
+            color: #fff;
+            font-size: 2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem auto;
+        }
+
+        .profile-name-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .profile-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0;
+        }
+
+        .profile-edit-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #6b7280;
+            padding: 0.25rem;
+        }
+        .profile-edit-icon:hover {
+            color: #1f2937;
+        }
+
+        .profile-email {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .profile-email-icon {
+            color: #6b7280;
+        }
+
+        .profile-close-icon {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        [contenteditable="true"] {
+            outline: 1px solid #3b82f6;
+            background-color: #f9fafb;
+            padding: 0.1rem 0.25rem;
+            border-radius: 0.25rem;
+        }
+
+        /* Error message style */
+        .error-message {
+            color: #ef4444; /* Red color for error */
+            font-size: 0.75rem; /* text-extra-small */
+            margin-top: 0.25rem; /* Small margin top */
+            display: none; /* Hidden by default */
+        }
+        .error-message.visible {
+            display: block;
+        }
+
+        /* Styles for candidate initials display in modal */
+        .candidate-initials-container {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap; /* Allow wrapping for many initials */
+            gap: 0.5rem; /* Space between initial circles */
+            padding: 0.5rem; /* Add some padding around the initials */
+            border: 1px solid #e5e7eb; /* Subtle border */
+            border-radius: 0.375rem; /* Rounded corners */
+            background-color: #f9fafb; /* Light background */
+            flex-grow: 1; /* Allow it to take available space */
+        }
+
+        .candidate-initials-circle {
+            width: 1.75rem; /* Slightly larger circle for initials in modal */
+            height: 1.75rem;
+            border-radius: 9999px;
+            background-color: #2563eb; /* Blue color for initials */
+            color: #fff;
+            font-size: 0.875rem; /* Smaller font size for initials */
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0; /* Prevent shrinking */
+        }
+
+        .delete-row-btn, .delete-row-btn-csv {
+            color: #ef4444;
+            cursor: pointer;
+        }
+
+        /* Styles for the new Help & Information Modal */
+        #help-info-modal .modal-content {
+            max-width: 400px; /* Smaller width for this specific modal */
+            text-align: center;
+        }
+        #help-info-modal .modal-header {
+            justify-content: center; /* Center the title */
+            border-bottom: none; /* Remove border from header */
+            padding-bottom: 0;
+            margin-bottom: 0.5rem;
+            position: relative; /* For positioning the close button */
+        }
+        #help-info-modal .modal-header h2 {
+            font-size: 1.25rem; /* Larger font for title */
+            font-weight: 700; /* Bolder title */
+        }
+        #help-info-modal .modal-close-button {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            font-size: 1.2rem;
+        }
+        #help-info-modal .modal-body {
+            font-size: 0.9rem;
+            color: #4b5563;
+            margin-bottom: 1.5rem; /* More space before the button */
+        }
+        #help-info-modal .modal-footer {
+            border-top: none; /* Remove border from footer */
+            padding-top: 0;
+        }
+        #help-info-modal .modal-footer button {
+            background-color: #3b82f6; /* Blue button */
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 1px 2px 0 rgba(0,0,0,0.05);
+            transition: background-color 0.2s ease-in-out;
+        }
+        #help-info-modal .modal-footer button:hover {
+            background-color: #2563eb;
+        }
+
+        /* NEW STYLES FOR INTERVIEW DETAILS SECTION */
+        #interview-details-section {
+            padding: 0; /* MODIFIED: Removed padding */
+            background-color: #f0f2f5; 
+        }
+
+        .interview-details-container {
+            border: 1px solid #e5e7eb; /* border-gray-200 */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 1rem; /* p-4 */
+            background-color: #fff; /* bg-white */
+        }
+
+        .interview-details-header {
+            font-size: 1.125rem; /* text-lg */
+            font-weight: 600; /* font-semibold */
+            color: #1f2937; /* text-gray-800 */
+            margin-bottom: 1rem; /* mb-4 */
+            display: flex;
+            align-items: center;
+        }
+
+        .interview-details-step-icon {
+            background-color: #2563eb; /* bg-blue-600 */
+            color: #fff; /* text-white */
+            border-radius: 9999px; /* rounded-full */
+            width: 1.5rem; /* w-6 */
+            height: 1.5rem; /* h-6 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem; /* text-xs */
+            margin-right: 0.5rem; /* mr-2 */
+        }
+
+        .interview-details-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1rem; /* gap-4 */
+        }
+
+        @media (min-width: 768px) {
+            .interview-details-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        .interview-details-grid > div > label {
+            display: block;
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 500; /* font-medium */
+            color: #374151; /* text-gray-700 */
+            margin-bottom: 0.25rem; /* mb-1 */
+        }
+
+        .interview-details-grid > div > select {
+            width: 100%;
+            border: 1px solid #d1d5db; /* border-gray-300 */
+            border-radius: 0.375rem; /* rounded-md */
+            padding: 0.5rem; /* p-2 */
+            font-size: 0.875rem; /* text-sm */
+        }
+
+        .interview-details-grid > div > select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+            border-color: #2563eb;
+        }
+
+    </style>
+</head>
+<body class="body-background">
+
+    <header class="main-header">
+        <div class="header-left-section">
+            <span class="header-app-name" onclick="redirectToFDI()" style="cursor: pointer;">FDI</span>
+            <a href="#" id="assessment-btn" class="header-button">Assessment</a>
+            <a href="#" id="interview-btn" class="header-button">Interview</a>
+        </div>
+        <div class="header-right-section">
+            <a href="/candidate/" class="header-button">Candidate</a>
+            
+            <div class="profile-menu-container" id="profileMenuContainer">
+                <div class="profile-avatar">{% if employer %}
+                  {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+               {% else %}
+                   G
+               {% endif %}
+        </div>
+            <i id="helpIcon"></i>
+
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="profile-dropdown-header">
+                    {% if employer %}
+                        <span>{{ employer.first_name }}</span><br>
+                        <small>{{ employer.email }}</small><br>
+                        <small>{{ employer.organization_name }}</small>
+                    {% else %}
+                        <span>Guest</span><br>
+                        <small>Not Logged In</small>
+                    {% endif %}
+                </div>
+                    <a href="#" class="profile-dropdown-item"><i class="fas fa-building"></i> Company Profile</a>
+                    <a href="#" class="profile-dropdown-item"><i class="fas fa-users"></i> Team Members</a>
+                    <a href="#" class="profile-dropdown-item"><i class="fas fa-envelope"></i> Email Templates</a>
+                    <a href="#" class="profile-dropdown-item"><i class="fas fa-question-circle"></i> Connect Question Library</a>
+                    <a href="#" class="profile-dropdown-item"><i class="fas fa-chart-bar"></i> Plan Usage</a>
+                    <a href="#" class="profile-dropdown-item"><i class="fas fa-cog"></i> Setting Options</a>
+                    <a href="#" class="profile-dropdown-item"><i class="fas fa-user-circle"></i> My Account</a>
+                    <a href="#" class="profile-dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="header-background">
+        <div class="flex-container items-center header-text">
+            <h1 class="text-extra-large font-semibold header-text">{{assessment_name}}</h1>
+            <h1 class="text-extra-large font-semibold header-text">Invite Candidates</h1>
+        </div>
+        <div>
+            <nav class="flex-container gap-x-8" aria-label="Tabs">
+                <a href="#" id="add-manually-tab" class="tab-button tab-active">ADD MANUALLY</a>
+                <a href="#" id="upload-csv-tab" class="tab-button tab-inactive">UPLOAD CSV FILE</a>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="flex-grow body-background" style="overflow-y: auto;">
+        <div id="interview-details-section">
+            <div class="interview-details-container">
+                <h3 class="interview-details-header">
+                    <span class="interview-details-step-icon">1</span>
+                    Interview Details
+                </h3>
+                <div class="interview-details-grid">
+                    <!-- Interview Type -->
+<div>
+    <label for="interviewType">Interview Type <span class="required-star">*</span></label>
+    <select id="interviewType" class="input-field">
+        <option value="">Please Select</option>
+        <option>Live Interview</option>
+    </select>
+    <span id="interview-type-error" class="error-message">Please select interview type.</span>
+</div>
+<!-- Feedback Template -->
+<div>
+    <label for="feedbackTemplate">Feedback Template <span class="required-star">*</span></label>
+    <select id="feedbackTemplate" class="input-field">
+        <option value="">Please Select</option>
+        <option>FDI - Default</option>
+    </select>
+    <span id="feedback-template-error" class="error-message">Please select feedback template.</span>
+</div>
+<!-- Time Zone -->
+<div>
+    <label for="timeZone">Time Zone <span class="required-star">*</span></label>
+    <select id="timeZone" class="input-field">
+        <option value="Asia/Calcutta (IST)">INDIA (Asia/Calcutta, IST)</option>
+        <option value="America/New_York (EST)">US (America/New_York, EST)</option>
+        <option value="Europe/London (GMT)" selected>UK (Europe/London, GMT)</option>
+        <option value="America/Toronto (EST)">Canada (America/Toronto, EST)</option>
+        <option value="Australia/Sydney (AEST)">Australia (Australia/Sydney, AEST)</option>
+    </select>
+    <span id="time-zone-error" class="error-message">Please select time zone.</span>
+</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="success-message" class="success-message hidden">
+            Invitation sent successfully!
+            <i class="fas fa-times close-icon"></i>
+        </div>
+
+        <div id="add-manually-content" class="background-white shadow-medium">
+            <div class="padding-4">
+                <div class="flex-container justify-between items-center margin-bottom-3">
+                    <div>
+                        <button class="action-button delete-button margin-right-2" id="delete-btn" disabled>
+                            DELETE
+                        </button>
+                        <button class="action-button all-button" id="invite-all-btn">
+                            INVITE ALL CANDIDATES
+                        </button>
+                    </div>
+                    <button class="action-button select-button" id="invite-selected-btn" disabled>
+                        INVITE SELECTED
+                    </button>
+                </div>
+
+                <div class="grid-container grid-cols-1 medium-screen-grid-cols-2 large-screen-grid-cols-4 gap-large margin-bottom-4">
+                    <div>
+                        <label for="candidate-name-input" class="inline-block text-extra-small font-weight-medium text-gray-700 label-spacing">
+                            Candidate Name <span class="required-star">*</span>
+                        </label>
+                        <input type="text" id="candidate-name-input" name="name" class="input-field" placeholder="Enter candidate name">
+                        <span id="name-error" class="error-message">Please enter a valid name (letters and spaces only).</span>
+                    </div>
+                    <!-- Start Interview Time -->
+                    <div>
+                        <label for="interview-start-time-input" class="inline-block text-extra-small font-weight-medium text-gray-700 label-spacing">
+                            Interview Start Time <span class="required-star">*</span>
+                        </label>
+                        <input type="datetime-local" id="interview-start-time-input" name="start_time" class="input-field">
+                        <span id="start-time-error" class="error-message">Please select a start time.</span>
+                    </div>
+                    <div>
+                        <label for="interview-end-time-input" class="inline-block text-extra-small font-weight-medium text-gray-700 label-spacing">
+                            Interview End Time <span class="required-star">*</span>
+                        </label>
+                        <input type="datetime-local" id="interview-end-time-input" name="end_time" class="input-field">
+                        <span id="end-time-error" class="error-message">Please select an end time.</span>
+                    </div>
+                    <!-- Remove Candidate Assessment field (delete the following block) -->
+                    <!--
+                    <div>
+                        <label for="candidate-assessment-input" class="inline-block text-extra-small font-weight-medium text-gray-700 label-spacing">
+                            Candidate Assessment <span class="required-star">*</span>
+                        </label>
+                        <select id="candidate-assessment-input" name="assessment" class="input-field">
+                            <option value="">Select assessment</option>
+                            <option value="Assessment 1">Assessment 1</option>
+                            <option value="Assessment 2">Assessment 2</option>
+                        </select>
+                        <span id="assessment-error" class="error-message">Please select an assessment.</span>
+                    </div>
+                    -->
+                    <div>
+                        <label for="candidate-email-input" class="inline-block text-extra-small font-weight-medium text-gray-700 label-spacing">
+                            Candidate Email <span class="required-star">*</span>
+                        </label>
+                        <input type="email" id="candidate-email-input" name="email" class="input-field" placeholder="Enter candidate email">
+                        <span id="email-error" class="error-message">Please enter a valid email address.</span>
+                    </div>
+                    <div>
+                        <label for="pan-number-input" class="inline-block text-extra-small font-weight-medium text-gray-700 label-spacing">PAN Num <span class="required-star">*</span></label>
+                        <input type="text" id="pan-number-input" name="pan" class="input-field" placeholder="Enter PAN number" maxlength="10">
+                         <span id="pan-error" class="error-message">Please enter a valid PAN format (e.g., ABCDE1234F).</span>
+                    </div>
+                    <div>
+                        <label for="phone-number-input" class="inline-block text-extra-small font-weight-medium text-gray-700 label-spacing">Phone Number</label>
+                        <div class="phone-group">
+                            <span class="phone-country-code">+91</span>
+                            <input type="tel" id="phone-number-input" name="phone" class="input-field" placeholder="Enter 10-digit number" maxlength="10">
+                            <button id="add-candidate-btn" class="phone-button">
+                                <i class="fas fa-plus text-extra-small"></i> Add
+                            </button>
+                        </div>
+                        <span id="phone-error" class="error-message">Please enter a valid 10-digit phone number.</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <div class="min-full-width inline-block align-middle">
+                        <div class="overflow-hidden border border-gray-200" style="border-radius: 0.5rem;">
+                            <table class="min-full-width border-y-divider">
+                                <thead class="background-gray-50">
+                                    <tr>
+                                        <th scope="col" class="padding-y-2 padding-x-3 text-align-left">
+                                            <input type="checkbox" class="checkbox-field" id="select-all-checkbox">
+                                        </th>
+                                        <th scope="col" class="table-header-cell">Name</th>
+                                        <th scope="col" class="table-header-cell">PAN</th>
+                                        <th scope="col" class="table-header-cell">Contact</th>
+<th scope="col" class="table-header-cell">Start Time</th>
+<th scope="col" class="table-header-cell">End Time</th>
+<th scope="col" class="table-header-cell">Status</th>
+                                        <th scope="col" class="table-header-cell text-align-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="candidate-table-body" class="border-y-divider background-white">
+                                    <!-- Dynamic rows will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="upload-csv-content" class="background-white shadow-medium hidden">
+            <div class="padding-4">
+                <div class="flex-container justify-between items-center margin-bottom-3">
+                    <div>
+                        <button class="action-button delete-button margin-right-2" id="delete-btn-csv" disabled>DELETE</button>
+                        <button class="action-button all-button" id="invite-all-btn-csv" disabled>INVITE ALL CANDIDATES</button>
+                    </div>
+                     <div class="flex-container items-center">
+                        <button class="action-button select-button" id="invite-selected-btn-csv" disabled>INVITE SELECTED</button>
+                    </div>
+                </div>
+
+                <div class="flex-container items-center justify-center gap-x-8 margin-bottom-8 text-gray-500 text-small font-medium">
+                    <div id="step-1" class="flex-container items-center">
+                        <span id="step-1-indicator" class="width-6 height-6 rounded-full background-blue-600 text-white flex-container items-center justify-center text-extra-small margin-right-2">1</span>
+                        <a href="#" id="step-1-text" class="text-blue-600 hover-underline">Download CSV template</a>
+                    </div>
+                    <div id="step-2" class="flex-container items-center">
+                        <span id="step-2-indicator" class="width-6 height-6 rounded-full background-gray-300 text-white flex-container items-center justify-center text-extra-small margin-right-2">2</span>
+                        <span id="step-2-text">Upload CSV File</span>
+                    </div>
+                    <div id="step-3" class="flex-container items-center">
+                        <span id="step-3-indicator" class="width-6 height-6 rounded-full background-gray-300 text-white flex-container items-center justify-center text-extra-small margin-right-2">3</span>
+                        <span id="step-3-text">Invite Candidates</span>
+                    </div>
+                </div>
+
+                <div id="drag-drop-area" class="drop-zone margin-bottom-6">
+                    Drag & Drop or <span class="text-blue-600 hover-underline">Browse CSV file</span>
+                    <input type="file" id="csv-file-input" accept=".csv">
+                    <p id="file-name-display" class="margin-top-2 text-gray-700"></p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <div class="min-full-width inline-block align-middle">
+                        <div class="overflow-hidden border border-gray-200" style="border-radius: 0.5rem;">
+                            <table class="min-full-width border-y-divider">
+                                <thead class="background-gray-50">
+                                    <tr>
+                                        <th scope="col" class="padding-y-2 padding-x-3 text-align-left">
+                                            <input type="checkbox" class="checkbox-field" id="select-all-csv-checkbox">
+                                        </th>
+                                        <th scope="col" class="table-header-cell">Name</th>
+                                        <th scope="col" class="table-header-cell">Email</th>
+                                        <th scope="col" class="table-header-cell">PAN</th>
+                                        <th scope="col" class="table-header-cell">Phone</th>
+                                        <th scope="col" class="table-header-cell">Start Interview</th>
+                                        <th scope="col" class="table-header-cell">End Interview</th>
+                                        <th scope="col" class="table-header-cell">Processing Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="csv-candidate-table-body" class="border-y-divider background-white">
+                                    <!-- CSV candidate rows will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                 <div class="flex-container justify-between margin-top-4">
+                    <button class="action-button" id="add-row-btn-csv" style="background-color: #22c55e; color: white;">ADD ROW</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="review-email-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Review Invitation Email</h2>
+                <button class="modal-close-button" id="close-modal-btn">&times;</button>
+            </div>
+            <div class="flex-container items-center gap-large margin-bottom-3">
+                <span class="text-small font-medium text-gray-700">To</span>
+                <div id="candidate-initials-display" class="candidate-initials-container"></div>
+            </div>
+            <div class="email-template-section">
+                <label for="template-select">Template</label>
+                <select id="template-select" class="input-field">
+                    <option value="assessment-invite">Interview Invite</option>
+                    <option value="custom-template">Custom Template</option>
+                </select>
+            </div>
+            <div class="modal-body">
+                <input type="text" class="email-subject-input" value="Subject: {{company_name}} invitation for interview" readonly>
+                <div class="email-content-area" id="email-content-editor"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="action-button select-button" id="send-invite-btn">SEND INVITE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="help-info-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Help & Information</h2>
+                <button class="modal-close-button" id="close-help-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>This is a placeholder for help information.</p>
+            </div>
+            <div class="modal-footer">
+                <button id="help-modal-ok-btn">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="email-template" style="display: none;">
+        <p>Hi {{candidate_name}},</p>
+        <p>{{company_name}} has invited you to take an interview. The details are below-</p>
+        <ul>
+            {% comment %} <li>Assessment Name: {{assessment_name}}</li> {% endcomment %}
+            <li>Interview type: {{interview_type}}</li>
+            <li>Start Date: {{start_time}}</li>
+            <li>End Date: {{end_time}}</li>
+            <li>Time zone: {{time_zone}}</li>
+        </ul>
+        <p>If you are unable to attempt the interview within the due date, you can request an <span style="color: #2563eb; text-decoration: underline; cursor: pointer;">extension</span> before you start the interview.</p>
+        <p>To get acquainted with the environment, you can refer to <span style="color: #2563eb; text-decoration: underline; cursor: pointer;">Platform Help</span> and also check out <span style="color: #2563eb; text-decoration: underline; cursor: pointer;">System Requirements</span>.</p>
+        <p style="text-align: center; margin-top: 1.5rem; margin-bottom: 1.5rem;">
+            <a href="https://vm.facedinterview.com/start-interview/?token={{ token }}" style="background-color: #2563eb; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">Start Interview</a>
+        </p>
+        <p>General Instructions:</p>
+        <ul>
+            <li>{{id_proof_instruction}}</li>
+            <li>Make sure that you have a stable internet connection. We recommend using Chrome or Firefox browser.</li>
+            <li>Please close all programs that upload or download files in the background (eg. Dropbox, Google Drive, torrent etc).</li>
+            <li>To avoid any distractions, you should close all chat windows, screen-saver etc. before starting the test.</li>
+            <li>If you encounter any issues during the test or have questions about your experience, please contact the FaceDInterview support team at <span style="color: #2563eb; text-decoration: underline; cursor: pointer;">{{contact_us_email}}</span>.</li>
+            <li>They'll be happy to assist you promptly.</li>
+        </ul>
+        <p>Good Luck!</p>
+        <p style="text-align: right; margin-top: 2rem;">For any help, please send email to <span style="color: #2563eb; text-decoration: underline; cursor: pointer;">{{contact_us_email}}</span></p>
+        <p style="text-align: right;">Powered by FaceDInterview</p>
+    </div>
+
+    <script>
+
+function redirectToFDI() {
+    window.location.href = '/home/';
+}
+
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Utility function to get CSRF token
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // --- Header Dropdown & Nav Logic ---
+            const profileMenuContainer = document.getElementById('profileMenuContainer');
+            const profileDropdown = document.getElementById('profileDropdown');
+            const helpIcon = document.getElementById('helpIcon');
+            const helpInfoModal = document.getElementById('help-info-modal');
+            const closeHelpModalBtn = document.getElementById('close-help-modal-btn');
+            const helpModalOkBtn = document.getElementById('help-modal-ok-btn');
+            const assessmentBtn = document.getElementById('assessment-btn');
+            const interviewBtn = document.getElementById('interview-btn');
+            const headerButtons = [assessmentBtn, interviewBtn];
+
+            function handleNavHighlight(clickedBtn) {
+                headerButtons.forEach(button => {
+                    button.classList.remove('active');
+                });
+                clickedBtn.classList.add('active');
+            }
+
+            headerButtons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    handleNavHighlight(button);
+                });
+            });
+
+            window.addEventListener("DOMContentLoaded", function () {
+                function setCurrentDateTime(id) {
+                let now = new Date();
+
+                // Convert to YYYY-MM-DDTHH:MM for datetime-local input
+                let year = now.getFullYear();
+                let month = String(now.getMonth() + 1).padStart(2, "0");
+                let day = String(now.getDate()).padStart(2, "0");
+                let hours = String(now.getHours()).padStart(2, "0");
+                let minutes = String(now.getMinutes()).padStart(2, "0");
+
+                let formatted = `${year}-${month}-${day}T${hours}:${minutes}`;
+                document.getElementById(id).value = formatted;
+                }
+
+                // Set current date & time for start interview time
+                setCurrentDateTime("startInterviewTime");
+            });
+
+            
+            // Set Interview as active by default on this page
+            interviewBtn.classList.add('active');
+
+            profileMenuContainer.addEventListener('click', function(event) {
+                event.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+
+            helpIcon.addEventListener('click', function(event) {
+                event.stopPropagation();
+                helpInfoModal.style.display = 'flex';
+            });
+            
+            closeHelpModalBtn.addEventListener('click', () => helpInfoModal.style.display = 'none');
+            helpModalOkBtn.addEventListener('click', () => helpInfoModal.style.display = 'none');
+
+            document.addEventListener('click', function(event) {
+                if (!profileMenuContainer.contains(event.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+                if (helpInfoModal.style.display === 'flex' && !helpInfoModal.querySelector('.modal-content').contains(event.target)) {
+                    helpInfoModal.style.display = 'none';
+                }
+            });
+
+            // --- Page specific logic ---
+            const assessmentName = "{{ assessment_name|escapejs }}";
+            const addManuallyTab = document.getElementById('add-manually-tab');
+            const uploadCsvTab = document.getElementById('upload-csv-tab');
+            const addManuallyContent = document.getElementById('add-manually-content');
+            const uploadCsvContent = document.getElementById('upload-csv-content');
+            const candidateTableBody = document.getElementById('candidate-table-body');
+            const addCandidateBtn = document.getElementById('add-candidate-btn');
+            const inviteSelectedBtn = document.getElementById('invite-selected-btn');
+            const deleteBtn = document.getElementById('delete-btn');
+            const inviteAllBtn = document.getElementById('invite-all-btn');
+            const selectAllCheckbox = document.getElementById('select-all-checkbox');
+            const nameInput = document.getElementById('candidate-name-input');
+            const emailInput = document.getElementById('candidate-email-input');
+            const panInput = document.getElementById('pan-number-input');
+            const phoneInput = document.getElementById('phone-number-input');
+            const startTimeInput = document.getElementById('interview-start-time-input');
+            const endTimeInput = document.getElementById('interview-end-time-input');
+            const nameError = document.getElementById('name-error');
+            const startTimeError = document.getElementById('start-time-error');
+            const endTimeError = document.getElementById('end-time-error');
+            const emailError = document.getElementById('email-error');
+            const panError = document.getElementById('pan-error');
+            const phoneError = document.getElementById('phone-error');
+            const csvFileInput = document.getElementById('csv-file-input');
+            const dragDropArea = document.getElementById('drag-drop-area');
+            const fileNameDisplay = document.getElementById('file-name-display');
+            const csvCandidateTableBody = document.getElementById('csv-candidate-table-body');
+            const downloadCsvLink = document.getElementById('step-1-text');
+            const addRowBtnCsv = document.getElementById('add-row-btn-csv');
+            const deleteBtnCsv = document.getElementById('delete-btn-csv');
+            const inviteAllBtnCsv = document.getElementById('invite-all-btn-csv');
+            const inviteSelectedBtnCsv = document.getElementById('invite-selected-btn-csv');
+            const selectAllCsvCheckbox = document.getElementById('select-all-csv-checkbox');
+            const step1Indicator = document.getElementById('step-1-indicator');
+            const step1Text = document.getElementById('step-1-text');
+            const step2Indicator = document.getElementById('step-2-indicator');
+            const step2TextElement = document.getElementById('step-2-text');
+            const step3Indicator = document.getElementById('step-3-indicator');
+            const step3Text = document.getElementById('step-3-text');
+            const reviewEmailModal = document.getElementById('review-email-modal');
+            const sendInviteBtn = document.getElementById('send-invite-btn');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const emailContentEditor = document.getElementById('email-content-editor');
+            const emailTemplate = document.getElementById('email-template');
+            const candidateInitialsDisplay = document.getElementById('candidate-initials-display');
+            const successMessage = document.getElementById('success-message');
+            const interviewDetailsSection = document.getElementById('interview-details-section');
+
+            let selectedCandidatesForInvite = [];
+            let uploadedCsvData = [];
+            let messageTimeout;
+
+            // --- Dynamic Time Initialization ---
+            function initializeDynamicTimes() {
+                // Get the selected timezone
+                const timeZoneSelect = document.getElementById('timeZone');
+                const selectedTimeZone = timeZoneSelect ? timeZoneSelect.value : 'Europe/London (GMT)';
+                
+                // Extract timezone identifier from the selected value
+                const timezoneId = selectedTimeZone.split(' ')[0]; // e.g., "Europe/London" from "Europe/London (GMT)"
+                
+                // Set current time as default for start time (in selected timezone)
+                const now = new Date();
+                
+                // Convert to the selected timezone
+                const timeInSelectedZone = new Date(now.toLocaleString("en-US", {timeZone: timezoneId}));
+                
+                // Format the date and time for datetime-local input
+                const year = timeInSelectedZone.getFullYear();
+                const month = String(timeInSelectedZone.getMonth() + 1).padStart(2, '0');
+                const day = String(timeInSelectedZone.getDate()).padStart(2, '0');
+                const hours = String(timeInSelectedZone.getHours()).padStart(2, '0');
+                const minutes = String(timeInSelectedZone.getMinutes()).padStart(2, '0');
+                
+                const currentDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+                startTimeInput.value = currentDateTime;
+                
+                // Set end time to 1 hour from start time (in selected timezone)
+                const endTime = new Date(timeInSelectedZone.getTime() + (60 * 60000)); // Add 1 hour
+                const endYear = endTime.getFullYear();
+                const endMonth = String(endTime.getMonth() + 1).padStart(2, '0');
+                const endDay = String(endTime.getDate()).padStart(2, '0');
+                const endHours = String(endTime.getHours()).padStart(2, '0');
+                const endMinutes = String(endTime.getMinutes()).padStart(2, '0');
+                
+                const endDateTime = `${endYear}-${endMonth}-${endDay}T${endHours}:${endMinutes}`;
+                endTimeInput.value = endDateTime;
+            }
+
+            // Auto-update end time when start time changes
+            function updateEndTime() {
+                if (startTimeInput.value) {
+                    const startTime = new Date(startTimeInput.value);
+                    const endTime = new Date(startTime.getTime() + (30 * 60000)); // Add 30 minutes
+                    
+                    // Format the date and time for datetime-local input
+                    const endYear = endTime.getFullYear();
+                    const endMonth = String(endTime.getMonth() + 1).padStart(2, '0');
+                    const endDay = String(endTime.getDate()).padStart(2, '0');
+                    const endHours = String(endTime.getHours()).padStart(2, '0');
+                    const endMinutes = String(endTime.getMinutes()).padStart(2, '0');
+                    
+                    const endDateTime = `${endYear}-${endMonth}-${endDay}T${endHours}:${endMinutes}`;
+                    endTimeInput.value = endDateTime;
+                }
+            }
+
+            // Initialize times when page loads
+            initializeDynamicTimes();
+            
+            // Add event listener to update end time when start time changes
+            startTimeInput.addEventListener('change', updateEndTime);
+            
+            // Function to update start time with current IST time
+            function updateCurrentTimeInInput() {
+                const startTimeInput = document.getElementById('interview-start-time-input');
+                const endTimeInput = document.getElementById('interview-end-time-input');
+                if (startTimeInput) {
+                    const now = new Date();
+                    
+                    // Convert to IST (UTC+5:30)
+                    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+                    const istTime = new Date(utc + (5.5 * 60 * 60000));
+                    
+                    // Format the date and time for datetime-local input
+                    const year = istTime.getFullYear();
+                    const month = String(istTime.getMonth() + 1).padStart(2, '0');
+                    const day = String(istTime.getDate()).padStart(2, '0');
+                    const hours = String(istTime.getHours()).padStart(2, '0');
+                    const minutes = String(istTime.getMinutes()).padStart(2, '0');
+                    
+                    const currentDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+                    startTimeInput.value = currentDateTime;
+                    
+                    // Set min attributes to prevent past selection
+                    startTimeInput.min = currentDateTime;
+                    if (endTimeInput) {
+                        endTimeInput.min = currentDateTime;
+                    }
+                    
+                    // Update end time to be 1 hour from current IST time
+                    updateEndTimeFromCurrent();
+                }
+            }
+            
+            // Function to update end time based on current IST time + 1 hour
+            function updateEndTimeFromCurrent() {
+                const endTimeInput = document.getElementById('interview-end-time-input');
+                if (endTimeInput) {
+                    const now = new Date();
+                    
+                    // Convert to IST (UTC+5:30)
+                    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+                    const istTime = new Date(utc + (5.5 * 60 * 60000));
+                    const endTime = new Date(istTime.getTime() + (60 * 60000)); // Add 1 hour
+                    
+                    // Format the date and time for datetime-local input
+                    const endYear = endTime.getFullYear();
+                    const endMonth = String(endTime.getMonth() + 1).padStart(2, '0');
+                    const endDay = String(endTime.getDate()).padStart(2, '0');
+                    const endHours = String(endTime.getHours()).padStart(2, '0');
+                    const endMinutes = String(endTime.getMinutes()).padStart(2, '0');
+                    
+                    const endDateTime = `${endYear}-${endMonth}-${endDay}T${endHours}:${endMinutes}`;
+                    endTimeInput.value = endDateTime;
+                }
+            }
+            
+            // Update current time in input every 30 seconds
+            setInterval(updateCurrentTimeInInput, 30000); // Update every 30 seconds
+            
+            // Initial call to set current time
+            updateCurrentTimeInInput();
+            
+            // Add event listener to update times when timezone changes
+            const timeZoneSelect = document.getElementById('timeZone');
+            if (timeZoneSelect) {
+                timeZoneSelect.addEventListener('change', updateCurrentTimeInInput);
+            }
+            
+            // Optional: Add a button to reset to 30-minute duration
+            function resetToDefaultDuration() {
+                updateEndTime();
+            }
+
+            // --- Tab Switching Logic ---
+            addManuallyTab.addEventListener('click', (e) => {
+                e.preventDefault();
+                showContent(addManuallyContent, addManuallyTab);
+                hideContent(uploadCsvContent, uploadCsvTab);
+            });
+            uploadCsvTab.addEventListener('click', (e) => {
+                e.preventDefault();
+                showContent(uploadCsvContent, uploadCsvTab);
+                hideContent(addManuallyContent, addManuallyTab);
+            });
+
+            function showContent(contentToShow, tabToActivate) {
+                contentToShow.classList.remove('hidden');
+                tabToActivate.classList.add('tab-active');
+                tabToActivate.classList.remove('tab-inactive');
+            }
+
+            function hideContent(contentToHide, tabToDeactivate) {
+                contentToHide.classList.add('hidden');
+                tabToDeactivate.classList.remove('tab-active');
+                tabToDeactivate.classList.add('tab-inactive');
+            }
+
+
+            // --- Validation Functions ---
+            function validateName(inputElement, errorElement) {
+                const value = inputElement.value.trim();
+                const isValid = value.length > 0 && /^[a-zA-Z\s]+$/.test(value);
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+
+            function validateEmail(inputElement, errorElement) {
+                const value = inputElement.value.trim();
+                const isValid = value.length > 0 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+
+            function validatePAN(inputElement, errorElement) {
+                const value = inputElement.value.trim();
+                const isValid = value.length > 0 && /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(value);
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+
+            function validatePhone(inputElement, errorElement) {
+                const value = inputElement.value.trim();
+                if (value === '') {
+                    if (errorElement) errorElement.style.display = 'none';
+                    inputElement.classList.remove('invalid');
+                    return true;
+                }
+
+
+
+                const isValid = /^[6-9]\d{9}$/.test(value);
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+
+            function validateAssessment(inputElement, errorElement) {
+
+                const isValid = inputElement.value.trim() !== '';
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+            function validateStartTime(inputElement, errorElement) {
+                const isValid = inputElement.value.trim() !== '';
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+            function validateEndTime(inputElement, errorElement) {
+                const isValid = inputElement.value.trim() !== '';
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+            function validateInterviewType(inputElement, errorElement) {
+                const isValid = inputElement.value.trim() !== '';
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+            function validateFeedbackTemplate(inputElement, errorElement) {
+                const isValid = inputElement.value.trim() !== '';
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+            function validateTimeZone(inputElement, errorElement) {
+                const isValid = inputElement.value.trim() !== '';
+                if (errorElement) errorElement.style.display = isValid ? 'none' : 'block';
+                inputElement.classList.toggle('invalid', !isValid);
+                return isValid;
+            }
+
+            // --- Manual Add Listeners & Logic ---
+           
+
+            nameInput.addEventListener('input', () => validateName(nameInput, nameError));
+            emailInput.addEventListener('input', () => validateEmail(emailInput, emailError));
+            phoneInput.addEventListener('input', () => validatePhone(phoneInput, phoneError));
+
+            // Add keypress event to prevent invalid characters from being typed
+            panInput.addEventListener('keypress', function(e) {
+                const currentLength = e.target.value.length;
+                const char = e.key.toUpperCase();
+                
+                // Allow backspace, delete, arrow keys, etc.
+                if (e.key.length > 1) return;
+                
+                if (currentLength < 5) {
+                    // First 5 positions: only alphabets
+                    if (!/[A-Z]/.test(char)) {
+                        e.preventDefault();
+                    }
+                } else if (currentLength < 9) {
+                    // Positions 5-8: only numbers
+                    if (!/[0-9]/.test(char)) {
+                        e.preventDefault();
+                    }
+                } else if (currentLength === 9) {
+                    // Last position: only alphabet
+                    if (!/[A-Z]/.test(char)) {
+                        e.preventDefault();
+                    }
+                } else {
+                    // Max length reached
+                    e.preventDefault();
+                }
+            });
+
+            panInput.addEventListener('input', function(e) {
+                let value = e.target.value.toUpperCase();
+                let newValue = '';
+                
+                // Process each character based on position
+                for (let i = 0; i < value.length && i < 10; i++) {
+                    const char = value[i];
+                    
+                    if (i < 5) {
+                        // First 5 positions: only alphabets
+                        if (/[A-Z]/.test(char)) {
+                            newValue += char;
+                        }
+                    } else if (i < 9) {
+                        // Positions 5-8: only numbers
+                        if (/[0-9]/.test(char)) {
+                            newValue += char;
+                        }
+                    } else if (i === 9) {
+                        // Last position (9): only alphabet
+                        if (/[A-Z]/.test(char)) {
+                            newValue += char;
+                        }
+                    }
+                }
+                
+                e.target.value = newValue;
+                validatePAN(panInput, panError);
+            });
+
+            const interviewTypeInput = document.getElementById('interviewType');
+const feedbackTemplateInput = document.getElementById('feedbackTemplate');
+const timeZoneInput = document.getElementById('timeZone');
+const interviewTypeError = document.getElementById('interview-type-error');
+const feedbackTemplateError = document.getElementById('feedback-template-error');
+const timeZoneError = document.getElementById('time-zone-error');
+
+            interviewTypeInput.addEventListener('change', () => validateInterviewType(interviewTypeInput, interviewTypeError));
+            feedbackTemplateInput.addEventListener('change', () => validateFeedbackTemplate(feedbackTemplateInput, feedbackTemplateError));
+            timeZoneInput.addEventListener('change', () => validateTimeZone(timeZoneInput, timeZoneError));
+
+            // Normalize server/client datetime strings to datetime-local format (YYYY-MM-DDTHH:MM)
+            function normalizeDateTimeLocal(value) {
+                if (!value) return '';
+                const v = String(value).trim();
+                if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)) return v;
+                if (/^\d{4}-\d{2}-\d{2}\s\d{2}:\d{2}$/.test(v)) return v.replace(' ', 'T');
+                // Try to coerce Date instances or other parseable strings
+                try {
+                    const d = new Date(v);
+                    if (!isNaN(d.getTime())) {
+                        const pad = (n) => String(n).padStart(2, '0');
+                        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+                    }
+                } catch (_) {}
+                return v;
+            }
+
+            function addCandidateToTable(candidate) {
+                // Support multiple possible response shapes
+                const startRaw = candidate.startTime || candidate.start_time || candidate.start || candidate.interview_start_time || '';
+                const endRaw = candidate.endTime || candidate.end_time || candidate.end || candidate.interview_end_time || '';
+                const startDisplay = normalizeDateTimeLocal(startRaw);
+                const endDisplay = normalizeDateTimeLocal(endRaw);
+                const newRow = document.createElement('tr');
+                newRow.dataset.pan = candidate.pan_number;
+                newRow.dataset.token = candidate.token;
+                newRow.innerHTML = `
+                    <td class="padding-y-2 padding-x-3"><input type="checkbox" class="checkbox-field candidate-checkbox"></td>
+                    <td class="table-data-cell"><span>${candidate.name}</span></td>
+                    <td class="table-data-cell"><span>${candidate.pan_number}</span></td>
+                    <td class="table-data-cell table-email-cell">
+                        <span>${candidate.email}${candidate.phone ? ` | ${candidate.phone}` : ''}</span>
+                    </td>
+                    <td class="table-data-cell"><span>${startDisplay}</span></td>
+                    <td class="table-data-cell"><span>${endDisplay}</span></td>
+                    <td class="table-data-cell">
+                        <span class="badge status-ready">Ready to Invite</span>
+                        <div class="text-extra-small text-gray-500">Token: ${candidate.token ? candidate.token.substring(0, 8) + '...' : 'Not available'}</div>
+                    </td>
+                    <td class="table-data-cell text-align-right">
+                        <i class="fas fa-pen edit-row-btn cursor-pointer margin-right-1" title="Edit"></i>
+                        <i class="fas fa-trash-alt delete-row-btn cursor-pointer" title="Delete"></i>
+                    </td>
+                `;
+                candidateTableBody.appendChild(newRow);
+
+                // Delete functionality
+                newRow.querySelector('.delete-row-btn').addEventListener('click', () => {
+                    newRow.remove();
+                    updateButtonStatesAndDateDisplay();
+                });
+
+                // Edit functionality
+                newRow.querySelector('.edit-row-btn').addEventListener('click', function() {
+                    const cells = newRow.querySelectorAll('td');
+                    // Fill form fields with row data
+                    nameInput.value = cells[1].innerText.trim();
+                    panInput.value = cells[2].innerText.trim();
+                    // Contact: split email and phone
+                    const contact = cells[3].innerText.split('|').map(s => s.trim());
+                    emailInput.value = contact[0] || '';
+                    phoneInput.value = contact[1] || '';
+                    startTimeInput.value = cells[4].innerText.trim();
+                    endTimeInput.value = cells[5].innerText.trim();
+
+                    // Remove the row being edited
+                    newRow.remove();
+                    updateButtonStatesAndDateDisplay();
+                    showSuccessMessage('You can now edit and re-add the candidate.');
+                });
+            }
+
+            function handleAddCandidate(event) {
+                if (event) event.preventDefault();
+                
+                // Validate required fields
+                const isInterviewTypeValid = validateInterviewType(interviewTypeInput, interviewTypeError);
+                const isFeedbackTemplateValid = validateFeedbackTemplate(feedbackTemplateInput, feedbackTemplateError);
+                const isTimeZoneValid = validateTimeZone(timeZoneInput, timeZoneError);
+                const isNameValid = validateName(nameInput, nameError);
+                const isStartTimeValid = validateStartTime(startTimeInput, startTimeError);
+                const isEndTimeValid = validateEndTime(endTimeInput, endTimeError);
+                const isEmailValid = validateEmail(emailInput, emailError);
+                const isPanValid = validatePAN(panInput, panError);
+                const isPhoneValid = validatePhone(phoneInput, phoneError);
+
+                if (!isInterviewTypeValid || !isFeedbackTemplateValid || !isTimeZoneValid || 
+                    !isNameValid || !isStartTimeValid || !isEndTimeValid || 
+                    !isEmailValid || !isPanValid || !isPhoneValid) {
+                    return;
+                }
+
+                const name = nameInput.value.trim();
+                const startTime = startTimeInput.value.trim();
+                const endTime = endTimeInput.value.trim();
+                const email = emailInput.value.trim();
+                const pan = panInput.value.trim().toUpperCase();
+                const phone = phoneInput.value.trim();
+
+                // Check for duplicates
+                if (document.querySelector(`tr[data-pan="${pan}"]`)) {
+                    showSuccessMessage('Candidate with this PAN already exists.', true);
+                    return;
+                }
+                
+                // Create FormData object
+                const data = new FormData();
+                data.append('candidate_name', name);
+                data.append('pan_number', pan);
+                data.append('candidate_email', email);
+                data.append('phone_number', phone);
+                data.append('interview_type', interviewTypeInput.value);
+                data.append('feedback_template', feedbackTemplateInput.value);
+                data.append('time_zone', timeZoneInput.value);
+                data.append('interview_start_time', startTime);
+                data.append('interview_end_time', endTime);
+                
+                // Send to backend
+                fetch('/add-interview-candidate/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: data
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showSuccessMessage('Candidate added successfully!');
+                        
+                        // Add to table
+                        addCandidateToTable(data.candidate);
+                        
+                        // Clear form
+                        nameInput.value = '';
+                        emailInput.value = '';
+                        panInput.value = '';
+                        phoneInput.value = '';
+                        
+                    } else {
+                        showSuccessMessage('Error: ' + data.error, true);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showSuccessMessage('Error adding candidate. Please try again.', true);
+                });
+            }
+
+            function inviteSelectedCandidates(source) {
+                const selected = [];
+                let tableBody, checkboxClass;
+
+                if (source === 'manual') {
+                    tableBody = candidateTableBody;
+                    checkboxClass = '.candidate-checkbox';
+                } else {
+                    tableBody = csvCandidateTableBody;
+                    checkboxClass = '.csv-candidate-checkbox';
+                }
+
+                tableBody.querySelectorAll(`${checkboxClass}:checked`).forEach(checkbox => {
+                    const row = checkbox.closest('tr');
+                    let name, email, pan, phone, startInterview, endInterview, timeZone;
+                    if (source === 'manual') {
+                        name = row.children[1].textContent;
+                        pan = row.children[2].textContent;
+                        // Contact column combines email and optional phone as "email | phone"
+                        const contactText = row.children[3].textContent;
+                        const contactParts = contactText.split('|').map(s => s.trim());
+                        email = contactParts[0] || '';
+                        phone = contactParts[1] || '';
+                        // Correct mapping: index 4 = Start, index 5 = End
+                        startInterview = row.children[4] ? row.children[4].textContent : '';
+                        endInterview = row.children[5] ? row.children[5].textContent : '';
+                        timeZone = document.getElementById('timeZone').value || 'Europe/London';
+                    } else {
+                        name = row.querySelector('.csv-name-input').value;
+                        email = row.querySelector('.csv-email-input').value;
+                        pan = row.querySelector('.csv-pan-input').value;
+                        phone = row.querySelector('.csv-phone-input').value;
+                        const startInterviewInput = row.querySelector('.csv-start-interview-input');
+                        const endInterviewInput = row.querySelector('.csv-end-interview-input');
+                        const timeZoneInput = row.querySelector('.csv-timezone-input');
+                        startInterview = startInterviewInput ? startInterviewInput.value : '';
+                        endInterview = endInterviewInput ? endInterviewInput.value : '';
+                        timeZone = timeZoneInput ? timeZoneInput.value : 'Europe/London';
+                    }
+                    selected.push({ 
+                        name, 
+                        email, 
+                        pan_number: pan, 
+                        phone,
+                        start_interview: startInterview,
+                        end_interview: endInterview,
+                        time_zone: timeZone,
+                        row: row 
+                    });
+                });
+
+                if (selected.length === 0) {
+                    showSuccessMessage('Please select at least one candidate.', true);
+                    return;
+                }
+
+                selectedCandidatesForInvite = selected;
+                openReviewEmailModal(selected);
+            }
+            
+            function sendFinalInvite() {
+                // Validate required fields before sending
+                const interviewTypeSelect = document.getElementById('interviewType');
+                const feedbackTemplateSelect = document.getElementById('feedbackTemplate');
+                const timeZoneSelect = document.getElementById('timeZone');
+                
+                const validationErrors = [];
+                
+                if (!interviewTypeSelect || !interviewTypeSelect.value || interviewTypeSelect.value === '') {
+                    validationErrors.push('Interview Type is required');
+                }
+                
+                if (!feedbackTemplateSelect || !feedbackTemplateSelect.value || feedbackTemplateSelect.value === '') {
+                    validationErrors.push('Feedback Template is required');
+                }
+                
+                if (!timeZoneSelect || !timeZoneSelect.value || timeZoneSelect.value === '') {
+                    validationErrors.push('Time Zone is required');
+                }
+                
+                if (validationErrors.length > 0) {
+                    showSuccessMessage(`Please fill required fields: ${validationErrors.join(', ')}`, true);
+                    return;
+                }
+                
+                if (!selectedCandidatesForInvite || selectedCandidatesForInvite.length === 0) {
+                    showSuccessMessage('No candidates selected for invitation', true);
+                    return;
+                }
+                
+                // Debug logging
+                console.log('Sending live interview invitations with data:', {
+                    candidates: selectedCandidatesForInvite,
+                    interview_type: interviewTypeSelect.value,
+                    feedback_template: feedbackTemplateSelect.value,
+                    time_zone: timeZoneSelect.value
+                });
+                
+                // First, add candidates to database, then send invites
+                const addCandidatePromises = selectedCandidatesForInvite.map(candidate => {
+                    const data = new FormData();
+                    data.append('pan_number', candidate.pan_number);
+                    data.append('interview_type', interviewTypeSelect.value);
+                    data.append('feedback_template', feedbackTemplateSelect.value);
+                    data.append('time_zone', timeZoneSelect.value);
+                    
+                    // Add candidate data
+                    data.append('candidate_name', candidate.name);
+                    data.append('candidate_email', candidate.email);
+                    data.append('phone_number', candidate.phone || '');
+                    data.append('interview_start_time', candidate.start_interview || candidate.start_time || '');
+                    data.append('interview_end_time', candidate.end_interview || candidate.end_time || '');
+                    
+                    console.log('Adding candidate to database:', candidate.name);
+                    
+                    return fetch('/add-interview-candidate/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken')
+                        },
+                        body: data
+                    });
+                });
+                
+                // Wait for all candidates to be added, then send invites
+                Promise.all(addCandidatePromises)
+                    .then(responses => {
+                        console.log('All candidates added to database, now sending invitations...');
+                        
+                        // Now send invitations
+                        const invitePromises = selectedCandidatesForInvite.map(candidate => {
+                            const data = new FormData();
+                            data.append('pan_number', candidate.pan_number);
+                            data.append('interview_type', interviewTypeSelect.value);
+                            data.append('feedback_template', feedbackTemplateSelect.value);
+                            data.append('time_zone', timeZoneSelect.value);
+                            
+                            console.log('Sending invitation for candidate:', candidate.name);
+                    
+                    return fetch('/send-interview-invite/', {
+                        method: 'POST',
+                                body: data,
+                                headers: {
+                                    'X-CSRFToken': getCookie('csrftoken')
+                                }
+                            });
+                        });
+                        
+                        return Promise.all(invitePromises);
+                    })
+                    .then(responses => {
+                        console.log('All invitations sent, processing responses...');
+                        return Promise.all(responses.map(response => response.json()));
+                    })
+                    .then(results => {
+                        console.log('Invitation results:', results);
+                        
+                        let successCount = 0;
+                        let failedCount = 0;
+                        const failedCandidates = [];
+                        
+                        results.forEach((result, index) => {
+                            if (result.success) {
+                                successCount++;
+                                // Remove successfully invited candidate from table
+                                const candidate = selectedCandidatesForInvite[index];
+                                const row = document.querySelector(`tr[data-pan="${candidate.pan_number}"]`);
+                                if (row) {
+                                    row.remove(); // Remove the entire row from the table
+                                }
+                            } else {
+                                failedCount++;
+                                const candidate = selectedCandidatesForInvite[index];
+                                failedCandidates.push(candidate.name);
+                            }
+                        });
+                        
+                        if (failedCount === 0) {
+                            showSuccessMessage(`Successfully sent ${successCount} invitation(s)!`);
+                            // Clear the selected candidates array since all were successfully invited
+                            selectedCandidatesForInvite = [];
+                        } else {
+                            showSuccessMessage(`Successfully sent ${successCount} invitation(s). Failed to send ${failedCount} invitation(s): ${failedCandidates.join(', ')}`, true);
+                            // Remove only the successfully invited candidates from the array
+                            selectedCandidatesForInvite = selectedCandidatesForInvite.filter((candidate, index) => !results[index].success);
+                        }
+                        
+                        // Close modal
+                        const modal = document.getElementById('review-email-modal');
+                        if (modal) {
+                            modal.style.display = 'none';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error in invitation process:', error);
+                        showSuccessMessage('Error sending invitations. Please try again.', true);
+                        
+                        // Close modal even on error
+                        const modal = document.getElementById('review-email-modal');
+                        if (modal) {
+                            modal.style.display = 'none';
+                        }
+                });
+            }
+
+            addCandidateBtn.addEventListener('click', handleAddCandidate);
+            inviteSelectedBtn.addEventListener('click', () => inviteSelectedCandidates('manual'));
+            sendInviteBtn.addEventListener('click', sendFinalInvite);
+
+            deleteBtn.addEventListener('click', function() {
+                candidateTableBody.querySelectorAll('.candidate-checkbox:checked').forEach(checkbox => {
+                    checkbox.closest('tr').remove();
+                });
+                updateButtonStatesAndDateDisplay();
+                showSuccessMessage('Selected candidates deleted.');
+            });
+
+            inviteAllBtn.addEventListener('click', function() {
+                const allCheckboxes = candidateTableBody.querySelectorAll('.candidate-checkbox');
+                if (allCheckboxes.length === 0) {
+                    showSuccessMessage('No candidates to invite.', true);
+                    return;
+                }
+                allCheckboxes.forEach(c => c.checked = true);
+                inviteSelectedCandidates('manual');
+            });
+
+
+            function showSuccessMessage(message, isError = false) {
+                clearTimeout(messageTimeout);
+                successMessage.textContent = message;
+                successMessage.style.backgroundColor = isError ? '#ef4444' : '#22c55e';
+                successMessage.classList.remove('hidden');
+                void successMessage.offsetWidth;
+                successMessage.classList.add('show');
+                messageTimeout = setTimeout(() => {
+                    successMessage.classList.remove('show');
+                    setTimeout(() => successMessage.classList.add('hidden'), 300);
+                }, 5000);
+            }
+
+            function openReviewEmailModal(candidates) {
+                candidateInitialsDisplay.innerHTML = '';
+                candidates.forEach(candidate => {
+                    const initials = (candidate.name.split(' ')[0][0] || '') + (candidate.name.split(' ')[1]?.[0] || '');
+                    const initialSpan = document.createElement('span');
+                    initialSpan.className = 'candidate-initials-circle';
+                    initialSpan.textContent = initials.toUpperCase();
+                    candidateInitialsDisplay.appendChild(initialSpan);
+                });
+
+                // Get the first candidate's data for the email template
+                const candidate = candidates[0];
+                const row = candidate.row;
+                const token = row ? row.dataset.token : '';
+                
+                // Get interview details from the form
+                const interviewType = document.getElementById('interviewType').value || 'Technical';
+                const timeZone = document.getElementById('timeZone').value || 'Europe/London (GMT)';
+                // Prefer values the user sees in the table row if present
+                const startTime = row ? (row.children[4] ? row.children[4].textContent.trim() : (candidate.start_interview || candidate.start_time || '')) : (candidate.start_interview || candidate.start_time || '');
+                const endTime = row ? (row.children[5] ? row.children[5].textContent.trim() : (candidate.end_interview || candidate.end_time || '')) : (candidate.end_interview || candidate.end_time || '');
+                
+                // Format the times for display
+                // Format without timezone shifting; treat YYYY-MM-DDTHH:MM as literal local time
+                const formatDateTime = (dateTimeString) => {
+                    if (!dateTimeString) return 'To be scheduled';
+                    const m = /^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2})$/.exec(dateTimeString.trim());
+                    if (!m) return 'To be scheduled';
+                    const [_, y, mo, d, h, mi] = m;
+                    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+                    const hourNum = parseInt(h, 10);
+                    const minuteStr = mi.padStart(2, '0');
+                    const ampm = hourNum >= 12 ? 'PM' : 'AM';
+                    const hr12 = ((hourNum + 11) % 12) + 1;
+                    return `${months[parseInt(mo,10)-1]} ${parseInt(d,10)}, ${y} at ${String(hr12).padStart(2,'0')}:${minuteStr} ${ampm}`;
+                };
+                
+                // Create the interview URL with the token
+                const interviewUrl = token ? `https://vm.facedinterview.com/start-interview/?token=${token}` : '#';
+                
+                // Create the email content with populated data
+                const emailContent = `
+                    <p>Hi ${candidate.name},</p>
+                    <p>FDI has invited you to take an interview. The details are below-</p>
+                    <ul>
+                        <li>Interview type: ${interviewType}</li>
+                        <li>Start Date: ${formatDateTime(startTime)}</li>
+                        <li>End Date: ${formatDateTime(endTime)}</li>
+                        <li>Time zone: ${timeZone}</li>
+                    </ul>
+                    <p>If you are unable to attempt the interview within the due date, you can request an <span style="color: #2563eb; text-decoration: underline; cursor: pointer;">extension</span> before you start the interview.</p>
+                    <p>To get acquainted with the environment, you can refer to <span style="color: #2563eb; text-decoration: underline, cursor: pointer;">Platform Help</span> and also check out <span style="color: #2563eb; text-decoration: underline, cursor: pointer;">System Requirements</span>.</p>
+                    <p style="text-align: center; margin-top: 1.5rem; margin-bottom: 1.5rem;">
+                        <a href="${interviewUrl}" style="background-color: #2563eb; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold;">Start Interview</a>
+                    </p>
+                    <p>General Instructions:</p>
+                    <ul>
+                        <li>Please have your PAN card ready for verification</li>
+                        <li>Make sure that you have a stable internet connection. We recommend using Chrome or Firefox browser.</li>
+                        <li>Please close all programs that upload or download files in the background (eg. Dropbox, Google Drive, torrent etc).</li>
+                        <li>To avoid any distractions, you should close all chat windows, screen-saver etc. before starting the test.</li>
+                        <li>If you encounter any issues during the test or have questions about your experience, please contact the FaceDInterview support team at <span style="color: #2563eb; text-decoration: underline, cursor: pointer;">support@facedinterview.com</span>.</li>
+                        <li>They'll be happy to assist you promptly.</li>
+                    </ul>
+                    <p>Good Luck!</p>
+                    <p style="text-align: right; margin-top: 2rem;">For any help, please send email to <span style="color: #2563eb; text-decoration: underline, cursor: pointer;">support@facedinterview.com</span></p>
+                    <p style="text-align: right;">Powered by FaceDInterview</p>
+                `;
+                
+                emailContentEditor.innerHTML = emailContent;
+                reviewEmailModal.style.display = 'flex';
+            }
+
+            closeModalBtn.addEventListener('click', () => reviewEmailModal.style.display = 'none');
+
+            function updateButtonStatesAndDateDisplay() {
+                const checkboxes = candidateTableBody.querySelectorAll('.candidate-checkbox');
+                const checkedCount = [...checkboxes].filter(c => c.checked).length;
+                const totalCount = checkboxes.length;
+                deleteBtn.disabled = checkedCount === 0;
+                inviteAllBtn.disabled = totalCount === 0;
+                inviteSelectedBtn.disabled = checkedCount === 0;
+                inviteSelectedBtn.textContent = checkedCount > 0 ? `INVITE SELECTED (${checkedCount})` : 'INVITE SELECTED';
+                selectAllCheckbox.checked = totalCount > 0 && checkedCount === totalCount;
+            }
+
+            candidateTableBody.addEventListener('change', updateButtonStatesAndDateDisplay);
+            selectAllCheckbox.addEventListener('change', function() {
+                candidateTableBody.querySelectorAll('.candidate-checkbox').forEach(c => c.checked = this.checked);
+                updateButtonStatesAndDateDisplay();
+            });
+
+            // --- CSV Functionality ---
+            function updateStepper(activeStep) {
+                [step1Indicator, step2Indicator, step3Indicator].forEach((indicator, index) => {
+                    indicator.classList.remove('background-blue-600', 'text-white', 'border', 'border-blue-600', 'background-gray-300');
+                    if (index + 1 < activeStep) {
+                        indicator.classList.add('background-blue-600', 'text-white');
+                    } else if (index + 1 === activeStep) {
+                        indicator.classList.add('border', 'border-blue-600', 'text-blue-600');
+                    } else {
+                        indicator.classList.add('background-gray-300', 'text-white');
+                    }
+                });
+            }
+
+            // Helper function to parse CSV row properly handling quoted fields
+            function parseCSVRow(row) {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+                let i = 0;
+                
+                while (i < row.length) {
+                    const char = row[i];
+                    
+                    if (char === '"') {
+                        if (inQuotes && row[i + 1] === '"') {
+                            // Escaped quote
+                            current += '"';
+                            i += 2;
+                        } else {
+                            // Toggle quote state
+                            inQuotes = !inQuotes;
+                            i++;
+                        }
+                    } else if (char === ',' && !inQuotes) {
+                        // End of field
+                        result.push(current.trim());
+                        current = '';
+                        i++;
+                    } else {
+                        current += char;
+                        i++;
+                    }
+                }
+                
+                // Add the last field
+                result.push(current.trim());
+                
+                return result;
+            }
+
+            function handleFile(file) {
+                if (file && (file.type === 'text/csv' || file.name.endsWith('.csv'))) {
+                    fileNameDisplay.textContent = `Selected file: ${file.name}`;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const text = e.target.result;
+                            const lines = text.split(/\r\n|\n/);
+                            
+                            // Skip empty lines and header row
+                            const dataRows = lines.filter(line => line.trim() !== '').slice(1);
+                            
+                            uploadedCsvData = [];
+                            let errorCount = 0;
+                            let successCount = 0;
+                            
+                            dataRows.forEach((row, index) => {
+                                try {
+                                    // Parse CSV row properly handling quoted fields
+                                    const columns = parseCSVRow(row);
+                                    
+                                    if (columns.length >= 3) // Minimum: Name, Email, PAN
+                                        {
+                                        const candidate = {
+                                            name: (columns[0] || '').trim(),
+                                            email: (columns[1] || '').trim(),
+                                            pan: (columns[2] || '').trim(),
+                                            phone: (columns[3] || '').trim(),
+                                            start_interview: (columns[4] || '').trim(), // Start Interview time
+                                            end_interview: (columns[5] || '').trim(), // End Interview time
+                                            time_zone: (columns[6] || 'Europe/London').trim(), // Default timezone
+                                            status: 'Ready to Invite'
+                                        };
+                                        
+                                        // Enhanced validation
+                                        const validationErrors = [];
+                                        
+                                        if (!candidate.name || candidate.name.trim() === '') {
+                                            validationErrors.push('Name is required');
+                                        }
+                                        
+                                        if (!candidate.email || candidate.email.trim() === '') {
+                                            validationErrors.push('Email is required');
+                                        } else if (!isValidEmail(candidate.email)) {
+                                            validationErrors.push('Invalid email format');
+                                        }
+                                        
+                                        if (!candidate.pan || candidate.pan.trim() === '') {
+                                            validationErrors.push('PAN is required');
+                                        } else if (!isValidPAN(candidate.pan)) {
+                                            validationErrors.push('Invalid PAN format');
+                                        }
+                                        
+                                        if (validationErrors.length === 0) {
+                                            uploadedCsvData.push(candidate);
+                                            successCount++;
+                                        } else {
+                                            console.warn(`Row ${index + 2}: ${validationErrors.join(', ')}`);
+                                            errorCount++;
+                                        }
+                                    } else {
+                                        console.warn(`Row ${index + 2}: Insufficient columns (${columns.length} found, minimum 3 required)`);
+                                        errorCount++;
+                                    }
+                                } catch (rowError) {
+                                    console.error(`Error parsing row ${index + 2}:`, rowError);
+                                    errorCount++;
+                                }
+                            });
+                            
+                            csvFileInput.value = ''; // Clear the file input
+                            
+                            if (uploadedCsvData.length > 0) {
+                                let message = `${successCount} candidates loaded from CSV.`;
+                                if (errorCount > 0) {
+                                    message += ` ${errorCount} rows had errors and were skipped.`;
+                                }
+                                showSuccessMessage(message);
+                        populateCsvTable();
+                                updateStepper(3); // Move to step 3 after successful upload
+                            } else {
+                                showSuccessMessage('No valid candidates found in CSV file. Please check the format and try again.', true);
+                            }
+                        } catch (error) {
+                            console.error('Error processing CSV file:', error);
+                            showSuccessMessage('Error processing CSV file. Please check the file format and try again.', true);
+                        }
+                    };
+                    reader.readAsText(file);
+                } else {
+                    showSuccessMessage('Please select a valid CSV file.', true);
+                    csvFileInput.value = '';
+                    uploadedCsvData = [];
+                    populateCsvTable(); // Clear table if invalid file
+                }
+            }
+
+            // Helper functions for validation
+            function isValidEmail(email) {
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return emailRegex.test(email);
+            }
+            
+            function isValidPAN(pan) {
+                // PAN format: 5 letters, 4 digits, 1 letter (e.g., ABCDE1234F)
+                const panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+                return panRegex.test(pan.toUpperCase());
+            }
+
+            // Helper function to parse CSV row properly handling quoted fields
+            function parseCSVRow(row) {
+                const result = [];
+                let current = '';
+                let inQuotes = false;
+                let i = 0;
+                
+                while (i < row.length) {
+                    const char = row[i];
+                    
+                    if (char === '"') {
+                        if (inQuotes && row[i + 1] === '"') {
+                            // Escaped quote
+                            current += '"';
+                            i += 2;
+                        } else {
+                            // Toggle quote state
+                            inQuotes = !inQuotes;
+                            i++;
+                        }
+                    } else if (char === ',' && !inQuotes) {
+                        // End of field
+                        result.push(current.trim());
+                        current = '';
+                        i++;
+                    } else {
+                        current += char;
+                        i++;
+                    }
+                }
+                
+                // Add the last field
+                result.push(current.trim());
+                
+                return result;
+            }
+
+            function handleFile(file) {
+                if (file && (file.type === 'text/csv' || file.name.endsWith('.csv'))) {
+                    fileNameDisplay.textContent = `Selected file: ${file.name}`;
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const text = e.target.result;
+                            const lines = text.split(/\r\n|\n/);
+                            
+                            // Skip empty lines and header row
+                            const dataRows = lines.filter(line => line.trim() !== '').slice(1);
+                            
+                            uploadedCsvData = [];
+                            let errorCount = 0;
+                            let successCount = 0;
+                            
+                            dataRows.forEach((row, index) => {
+                                try {
+                                    // Parse CSV row properly handling quoted fields
+                                    const columns = parseCSVRow(row);
+                                    
+                                    if (columns.length >= 3) // Minimum: Name, Email, PAN
+                                        {
+                                        const candidate = {
+                                            name: (columns[0] || '').trim(),
+                                            email: (columns[1] || '').trim(),
+                                            pan: (columns[2] || '').trim(),
+                                            phone: (columns[3] || '').trim(),
+                                            start_interview: (columns[4] || '').trim(), // Start Interview time
+                                            end_interview: (columns[5] || '').trim(), // End Interview time
+                                            time_zone: (columns[6] || 'Europe/London').trim(), // Default timezone
+                                            status: 'Ready to Invite'
+                                        };
+                                        
+                                        // Enhanced validation
+                                        const validationErrors = [];
+                                        
+                                        if (!candidate.name || candidate.name.trim() === '') {
+                                            validationErrors.push('Name is required');
+                                        }
+                                        
+                                        if (!candidate.email || candidate.email.trim() === '') {
+                                            validationErrors.push('Email is required');
+                                        } else if (!isValidEmail(candidate.email)) {
+                                            validationErrors.push('Invalid email format');
+                                        }
+                                        
+                                        if (!candidate.pan || candidate.pan.trim() === '') {
+                                            validationErrors.push('PAN is required');
+                                        } else if (!isValidPAN(candidate.pan)) {
+                                            validationErrors.push('Invalid PAN format');
+                                        }
+                                        
+                                        if (validationErrors.length === 0) {
+                                            uploadedCsvData.push(candidate);
+                                            successCount++;
+                                        } else {
+                                            console.warn(`Row ${index + 2}: ${validationErrors.join(', ')}`);
+                                            errorCount++;
+                                        }
+                                    } else {
+                                        console.warn(`Row ${index + 2}: Insufficient columns (${columns.length} found, minimum 3 required)`);
+                                        errorCount++;
+                                    }
+                                } catch (rowError) {
+                                    console.error(`Error parsing row ${index + 2}:`, rowError);
+                                    errorCount++;
+                                }
+                            });
+                            
+                            csvFileInput.value = ''; // Clear the file input
+                            
+                            if (uploadedCsvData.length > 0) {
+                                let message = `${successCount} candidates loaded from CSV.`;
+                                if (errorCount > 0) {
+                                    message += ` ${errorCount} rows had errors and were skipped.`;
+                                }
+                                showSuccessMessage(message);
+                        populateCsvTable();
+                                updateStepper(3); // Move to step 3 after successful upload
+                            } else {
+                                showSuccessMessage('No valid candidates found in CSV file. Please check the format and try again.', true);
+                            }
+                        } catch (error) {
+                            console.error('Error processing CSV file:', error);
+                            showSuccessMessage('Error processing CSV file. Please check the file format and try again.', true);
+                        }
+                    };
+                    reader.readAsText(file);
+                } else {
+                    showSuccessMessage('Please select a valid CSV file.', true);
+                    csvFileInput.value = '';
+                    uploadedCsvData = [];
+                    populateCsvTable(); // Clear table if invalid file
+                }
+            }
+
+            function populateCsvTable() {
+                csvCandidateTableBody.innerHTML = '';
+                uploadedCsvData.forEach(c => addCsvCandidateRow(
+                    c.name, 
+                    c.email, 
+                    c.pan, 
+                    c.phone, 
+                    c.start_interview || '', 
+                    c.end_interview || '', 
+                    c.time_zone || 'Europe/London', 
+                    c.status
+                ));
+                updateCsvButtonStates();
+            }
+            dragDropArea.addEventListener('dragover', (e) => { e.preventDefault(); dragDropArea.classList.add('highlight'); });
+            dragDropArea.addEventListener('dragleave', () => dragDropArea.classList.remove('highlight'));
+            dragDropArea.addEventListener('drop', (e) => { e.preventDefault(); dragDropArea.classList.remove('highlight'); if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]); });
+
+            downloadCsvLink.addEventListener('click', function(e) {
+                e.preventDefault();
+                // CSV template for live interviews with start time and end time columns
+                const csvContent = 'Name,Email,PAN,Phone,Start Interview,End Interview,Time Zone\nJohn Doe,john.doe@example.com,ABCDE1234F,9876543210,2024-12-25T14:30,2024-12-25T16:30,Europe/London\nJane Smith,jane.smith@example.com,FGHIJ5678K,9876543211,2024-12-26T10:00,2024-12-26T12:00,Europe/London';
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = "live_interview_candidate_template.csv";
+                link.click();
+                URL.revokeObjectURL(link.href);
+                updateStepper(2);
+            });
+
+            function populateCsvTable() {
+                csvCandidateTableBody.innerHTML = '';
+                uploadedCsvData.forEach(c => addCsvCandidateRow(
+                    c.name, 
+                    c.email, 
+                    c.pan, 
+                    c.phone, 
+                    c.start_interview || '', 
+                    c.end_interview || '', 
+                    c.time_zone || 'Europe/London', 
+                    c.status
+                ));
+                updateCsvButtonStates();
+            }
+
+            function addCsvCandidateRow(name = '', email = '', pan = '', phone = '', startInterview = '', endInterview = '', timeZone = 'Europe/London', status = '') {
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td class="padding-y-2 padding-x-3"><input type="checkbox" class="checkbox-field csv-candidate-checkbox"></td>
+                    <td class="table-data-cell"><input type="text" class="input-field csv-name-input" value="${name}" placeholder="Enter name"></td>
+                    <td class="table-data-cell"><input type="text" class="input-field csv-email-input" value="${email}" placeholder="Enter email"></td>
+                    <td class="table-data-cell"><input type="text" class="input-field csv-pan-input" value="${pan}" placeholder="Enter PAN" maxlength="10"></td>
+                    <td class="table-data-cell"><input type="text" class="input-field csv-phone-input" value="${phone}" placeholder="Enter phone"></td>
+                    <td class="table-data-cell">
+                        <input type="datetime-local" class="input-field csv-start-interview-input" value="${startInterview}" placeholder="Start Interview">
+                    </td>
+                    <td class="table-data-cell">
+                        <input type="datetime-local" class="input-field csv-end-interview-input" value="${endInterview}" placeholder="End Interview">
+                    </td>
+                    <td class="table-data-cell"><span class="badge status-ready">${status}</span></td>
+                `;
+                csvCandidateTableBody.appendChild(newRow);
+            }
+
+            function updateCsvButtonStates() {
+                const checkboxes = csvCandidateTableBody.querySelectorAll('.csv-candidate-checkbox');
+                const checkedCount = [...checkboxes].filter(c => c.checked).length;
+                const totalCount = checkboxes.length;
+                inviteAllBtnCsv.disabled = totalCount === 0;
+                deleteBtnCsv.disabled = checkedCount === 0;
+                inviteSelectedBtnCsv.disabled = checkedCount === 0;
+                inviteSelectedBtnCsv.textContent = checkedCount > 0 ? `INVITE SELECTED (${checkedCount})` : 'INVITE SELECTED';
+                selectAllCsvCheckbox.checked = totalCount > 0 && checkedCount === totalCount;
+            }
+
+            // CSV file input and drag-drop event listeners
+            csvFileInput.addEventListener('change', function() { 
+                if (this.files.length > 0) handleFile(this.files[0]); 
+            });
+            dragDropArea.addEventListener('click', () => csvFileInput.click());
+
+            inviteSelectedBtnCsv.addEventListener('click', () => inviteSelectedCandidates('csv'));
+            addRowBtnCsv.addEventListener('click', () => addCsvCandidateRow());
+
+            deleteBtnCsv.addEventListener('click', function() {
+                csvCandidateTableBody.querySelectorAll('.csv-candidate-checkbox:checked').forEach(checkbox => {
+                    checkbox.closest('tr').remove();
+                });
+                updateCsvButtonStates();
+                showSuccessMessage('Selected CSV candidates deleted.');
+            });
+            
+            inviteAllBtnCsv.addEventListener('click', function() {
+                const allCheckboxes = csvCandidateTableBody.querySelectorAll('.csv-candidate-checkbox');
+                 if (allCheckboxes.length === 0) {
+                    showSuccessMessage('No candidates to invite from CSV.', true);
+                    return;
+                }
+                allCheckboxes.forEach(c => c.checked = true);
+                inviteSelectedCandidates('csv');
+            });
+
+            csvCandidateTableBody.addEventListener('change', updateCsvButtonStates);
+            selectAllCsvCheckbox.addEventListener('change', function() {
+                csvCandidateTableBody.querySelectorAll('.csv-candidate-checkbox').forEach(c => c.checked = this.checked);
+                updateCsvButtonStates();
+            });
+
+            // Initial setup
+            updateButtonStatesAndDateDisplay();
+            updateCsvButtonStates();
+            hideContent(uploadCsvContent, uploadCsvTab);
+            updateStepper(1);
+
+            // Set default IST time for start and end time fields and set min attributes
+function setDefaultISTTimeAndMin() {
+    function toISTLocalDatetimeString(offsetMinutes = 0) {
+        const now = new Date();
+        // Convert to IST (UTC+5:30)
+        const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+        const istTime = new Date(utc + (5.5 * 60 * 60000) + offsetMinutes * 60000);
+        return istTime.toISOString().slice(0,16);
+    }
+    const istNow = toISTLocalDatetimeString();
+    const istPlus1hr = toISTLocalDatetimeString(60);
+
+    startTimeInput.value = istNow;
+    endTimeInput.value = istPlus1hr;
+
+    // Set min attributes to prevent past selection
+    startTimeInput.min = istNow;
+    endTimeInput.min = istNow;
+}
+
+// Call on page load - use our current time update function instead
+// setDefaultISTTimeAndMin(); // Removed - using updateCurrentTimeInInput() instead
+
+// Prevent selecting past date/time for start time
+startTimeInput.addEventListener('input', function() {
+    const min = startTimeInput.min;
+    if (startTimeInput.value < min) {
+        startTimeInput.value = min;
+    }
+    // Also update end time's min to be at least start time
+    endTimeInput.min = startTimeInput.value;
+    if (endTimeInput.value < endTimeInput.min) {
+        endTimeInput.value = endTimeInput.min;
+    }
+});
+
+// Prevent selecting end time before start time
+endTimeInput.addEventListener('input', function() {
+    if (endTimeInput.value < startTimeInput.value) {
+        endTimeInput.value = startTimeInput.value;
+    }
+});
+
+        });
+    </script>
+</body>
+
+
+</html>

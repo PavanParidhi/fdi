@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html>
+<head>
+     {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resequence Form</title>
+    <!-- Add Font Awesome for icons (from header.html) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Link to Google Fonts for Inter (from header.html) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Universal box-sizing for consistent layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Base html and body styles for full height and flex layout */
+        html, body {
+            height: 100%; /* Ensures html and body take full height */
+            margin: 0;
+            padding: 0; /* Remove body padding */
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Prioritize Inter font */
+            background-color: #f9fafc; /* Background color from header */
+            box-sizing: border-box; /* Include padding and border in the element's total width and height */
+            overflow: hidden; /* IMPORTANT: Prevent scrolling on html/body */
+            display: flex; /* Make body a flex container */
+            flex-direction: column; /* Stack children vertically */
+            font-size: 14px; /* Ensured base font size for consistency */
+        }
+        
+        /* Fixed top header for consistent placement */
+        .top-header {
+            position: fixed; /* Keep header fixed at the top */
+            width: 100%; /* Ensure header spans full width */
+            z-index: 10; /* Ensure header stays on top of other content */
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            top: 0; /* Ensure it's explicitly at the very top */
+            left: 0; /* Ensure it starts from the left edge */
+        }
+        
+        /* Brand title section - dark blue bar at the very top */
+        .brand-title {
+            background-color: #1d2686;
+            color: #fff;
+            font-size: 20px; /* Reduced font size */
+            padding: 10px 12px; /* Reduced padding */
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Text within the brand title */
+        .brand-title-text {
+            color: #fff;
+            font-size: 20px; /* Reduced font size */
+            font-weight: bold;
+        }
+        
+        /* Main header below the brand title, containing breadcrumbs and status */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px; /* Reduced padding */
+            border-bottom: 1px solid #eee;
+        }
+        
+        /* Breadcrumb navigation */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            font-size: 12px; /* Reduced font size */
+            color: #999;
+        }
+        
+        /* "Back" link in breadcrumb */
+        .breadcrumb-link {
+            padding: 5px 10px; /* Reduced padding */
+            cursor: pointer;
+            color: #1d2686;
+            font-size: 12px; /* Reduced font size */
+            transition: 0.2s ease;
+            margin-right: 8px; /* Reduced gap after "Back" button */
+            margin-left: -4px; /* Adjusted position */
+        }
+        
+        /* Headings within the breadcrumb */
+        .breadcrumb-heading {
+            color: #999;
+            text-decoration: none;
+            transition: color 0.2s;
+            font-size: 12px; /* Reduced font size */
+        }
+        
+        .breadcrumb-heading:hover {
+            color: #1d2686;
+        }
+        
+        /* Separator icon in breadcrumb ('>') */
+        .breadcrumb-separator {
+            font-size: 16px; /* Reduced font size for the icon */
+            color: #ccc;
+            margin-left: 4px; /* Reduced margin */
+            margin-right: 4px; /* Reduced margin */
+            font-weight: normal;
+        }
+        
+        /* Status section (Active, Candidate, Invite) */
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Reduced gap */
+            font-size: 13px; /* Adjusted font size for status text */
+        }
+        
+        /* Active dot indicator */
+        .status .active-dot {
+            width: 8px; /* Reduced size */
+            height: 8px; /* Reduced size */
+            background-color: #28a745;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        
+        /* Invite button */
+        .invite-btn {
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            padding: 6px 12px; /* Reduced padding for a smaller button */
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Profile Menu Container (S, dropdown arrow) */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px; /* Reduced gap */
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* Profile avatar (the 'S' circle) */
+        .profile-avatar {
+            width: 28px; /* Reduced size */
+            height: 28px; /* Reduced size */
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #1d2686;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px; /* Reduced font size */
+            text-transform: uppercase;
+        }
+
+        /* Styles for the new question mark icon next to 'S' */
+        .profile-help-icon {
+            color: #fff; /* White color for the question mark icon */
+            font-size: 20px; /* Increased font size for visual weight to match 'S' visually */
+            width: 28px; /* Matched width with .profile-avatar */
+            height: 28px; /* Matched height with .profile-avatar */
+            border-radius: 6px; /* Slightly rounded corners for the square */
+            display: flex; /* Use flex to center the icon */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            margin-left: 10px; /* Space it out from the profile avatar/dropdown */
+            cursor: pointer; /* Indicate it's clickable */
+        }
+
+        /* Profile dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 200px; /* Slightly reduced width */
+            display: none;
+            z-index: 100;
+            margin-top: 8px; /* Reduced gap */
+            font-family: 'Inter', sans-serif;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        /* Header within the dropdown (Sri, email, company) */
+        .profile-dropdown-header {
+            padding: 8px 12px; /* Reduced padding */
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-dropdown-header span {
+            font-size: 14px; /* Reduced font size */
+        }
+
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px; /* Reduced font size */
+        }
+
+        /* Individual items in the dropdown menu */
+        .profile-dropdown-item {
+            padding: 8px 12px; /* Reduced padding */
+            display: flex;
+            align-items: center;
+            gap: 8px; /* Reduced gap */
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 12px; /* Reduced font size */
+            transition: background-color 0.2s;
+        }
+
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .profile-dropdown-item i {
+            color: #1d2686;
+        }
+
+        /* New style for the current page in breadcrumb */
+        .breadcrumb-current-page {
+            font-weight: bold; /* Make it bold */
+            color: #1d2686; /* Highlight color */
+            font-size: 12px; /* Keep consistent with other breadcrumb elements */
+        }
+        
+        /* Main container for the entire page content (header + form) */
+        .container {
+            width: 100%; /* Takes full width of the viewport */
+            max-width: 100%; /* Ensures it expands fully, overriding any implicit max-width */
+            background: #fff;
+            padding: 0; /* Padding will now be applied to the scrollable content area */
+            border-radius: 0; /* Remove border-radius to fit to extreme edges */
+            box-shadow: none; /* Remove box-shadow as it's at the edge */
+            display: flex; /* Make container a flex column */
+            flex-direction: column;
+            flex-grow: 1; /* Allow container to grow and fill available space */
+            height: 100vh; /* Fills entire viewport height */
+            overflow: hidden; /* Important for contained scrolling */
+            margin-top: 65px; /* Adjust this value to match the exact height of the fixed header */
+        }
+        
+        /* New wrapper for the scrollable content area */
+        .main-content-scrollable {
+            flex-grow: 1; /* Allows this section to take all remaining vertical space */
+            overflow-y: auto; /* Enables vertical scrolling for this section only */
+            padding: 30px; /* Apply original container's internal padding here */
+            background-color: #fff; /* Ensure this section has a white background */
+            border-radius: 0; /* Remove border-radius as it's at the edge */
+        }
+
+        h2.question-type-heading {
+            margin-top: 0; /* Ensure no extra margin at the top inside scrollable area */
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #333;
+        }
+
+        /* Original header nav styles from resequence_form.html are now hidden/replaced */
+        header nav {
+            display: none; 
+        }
+        header nav .nav-links {
+            display: none; 
+        }
+
+        .status-and-actions-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .status-and-actions-bar > div:first-child {
+            flex-shrink: 0;
+        }
+        .action-buttons {
+            display: flex;
+            white-space: nowrap;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .action-buttons button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+            transition: background-color 0.2s ease;
+        }
+        /* Styling for the Admin Preview Modal buttons */
+        #adminPreviewModal .modal-footer .preview-question {
+            background-color: #e9ecef; /* Light gray */
+            color: #343a40; /* Dark text */
+            border: 1px solid #ced4da;
+        }
+        #adminPreviewModal .modal-footer .preview-question:hover {
+            background-color: #dee2e6; /* Slightly darker gray on hover */
+        }
+        #adminPreviewModal .modal-footer .secondary-action {
+            background-color: #007bff; /* Blue */
+            color: #fff; /* White text */
+        }
+        #adminPreviewModal .modal-footer .secondary-action:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+
+        /* Original styles for other action buttons */
+        .action-buttons .preview-question,
+        .action-buttons .save-proceed {
+            background-color: #007bff;
+            color: #fff;
+        }
+        .action-buttons .preview-question:hover,
+        .action-buttons .save-proceed:hover {
+            background-color: #0056b3;
+        }
+        .action-buttons .cancel {
+            background-color: #e9ecef;
+            color: #343a40;
+            border: 1px solid #ced4da;
+        }
+        .action-buttons .cancel:hover {
+            background-color: #dee2e6;
+        }
+        label {
+            font-weight: 600;
+            margin-top: 18px;
+            display: block;
+            color: #333;
+        }
+        /* Style for the required field star */
+        .required-star {
+            color: red;
+            margin-left: 2px;
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="time"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: #fafafa;
+            box-sizing: border-box;
+            color: #333;
+        }
+        select {
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%208l5%205%205-5z%22%20fill%3D%22%23555%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 12px;
+            padding-right: 30px;
+        }
+        select:disabled {
+            background-color: #e9ecef;
+            color: #6c757d;
+        }
+        textarea {
+            resize: vertical;
+        }
+        .checkbox-group {
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+        .checkbox-group label {
+            margin-right: 20px;
+            font-weight: normal;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #333;
+            font-size: 14px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            height: auto;
+            margin-top: 0;
+            margin-right: 5px;
+        }
+        .add-link-style {
+            margin-top: 10px;
+            background: none;
+            color: #007bff;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            padding: 5px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .add-link-style:hover {
+            color: #0056b3;
+            text-decoration: underline;
+        }
+        .add-link-style i {
+            font-size: 0.9em;
+        }
+        .add-link-style + .info-text {
+            color: #007bff;
+            font-weight: 500;
+            font-size: 13px;
+            margin-left: 10px;
+            margin-top: 5px;
+        }
+        .inline-fields {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .inline-fields > div {
+            flex: 1;
+            min-width: 160px;
+            margin-bottom: 0;
+        }
+        .inline-fields > div input[type="number"],
+        .inline-fields > div input#time {
+            width: 100%;
+        }
+        .inline-fields > div input#points {
+             width: 100%;
+        }
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 8px;
+        }
+        .radio-label {
+            font-weight: normal;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+        .radio-label input[type="radio"] {
+            margin-right: 3px;
+            width: auto;
+            height: auto;
+            margin-top: 0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            margin-top: 0;
+        }
+
+        /* Resequence specific styles */
+        .resequence-choices-container {
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+            margin-top: 10px;
+        }
+        .resequence-choice-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+            background-color: #fff;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            cursor: grab; /* Indicates draggable */
+        }
+        .resequence-choice-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        .resequence-choice-item.dragging {
+            opacity: 0.5;
+            border: 2px dashed #007bff;
+        }
+        .resequence-choice-item.drag-over {
+            border: 1px dashed #007bff; /* Visual cue for drop target */
+        }
+        /* New style for disabled items in form */
+        .resequence-choice-item.disabled {
+            opacity: 0.6;
+            cursor: default;
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            pointer-events: auto; /* Allow clicks on the item itself */
+        }
+        .resequence-choice-item.disabled .drag-handle {
+            cursor: default; /* Disable drag handle cursor */
+            color: #999; /* Dim drag handle */
+        }
+        .resequence-choice-item.disabled > *:not(.option-letter):not(.initial-prompt):not(.content-type-selection) {
+            pointer-events: none; /* Disable interaction with specific child elements when item is disabled */
+        }
+        .resequence-choice-item .drag-handle {
+            padding: 0 10px;
+            font-size: 1.2em;
+            color: #666;
+            cursor: grab;
+        }
+        .resequence-choice-item .choice-letter {
+            font-weight: bold;
+            min-width: 25px; /* Fixed width for letters */
+            text-align: center;
+            color: #007bff;
+        }
+        
+        .resequence-choice-item .remove-choice-btn {
+            background: none;
+            border: none;
+            color: #dc3545;
+            font-size: 1.1em;
+            cursor: pointer;
+            padding: 5px;
+        }
+        .resequence-choice-item .remove-choice-btn:hover {
+            color: #c82333;
+        }
+        .resequence-info-note {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        /* Styles for dynamic content area within each choice */
+        .resequence-choice-item .content-area {
+            flex-grow: 1;
+            display: flex;
+            flex-wrap: wrap; /* Allow content to wrap, especially for text + image */
+            gap: 10px;
+            align-items: center;
+            justify-content: center; /* For initial selection buttons */
+            min-height: 70px; /* Consistent height for all modes */
+            border: 1px solid #ddd; /* Add a border to the content area */
+            border-radius: 4px;
+            padding: 5px; /* Padding for content */
+            box-sizing: border-box;
+        }
+        
+        .resequence-choice-item .content-area > input[type="text"] {
+            flex: 1 1 50%; /* Allow text input to grow and wrap */
+            margin-top: 0;
+            margin-bottom: 0;
+            border: 1px solid #eee; /* Lighter border for inner input */
+        }
+
+        /* Image input wrapper */
+        .resequence-choice-item .image-input-wrapper {
+            flex-shrink: 0;
+            width: 120px; 
+            height: 70px; 
+            border: 1px dashed #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            cursor: pointer;
+            position: relative;
+        }
+        .resequence-choice-item .image-input-wrapper input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 2;
+        }
+        .resequence-choice-item .image-input-wrapper .image-placeholder {
+            position: absolute;
+            color: #999;
+            font-size: 0.8em;
+            text-align: center;
+            padding: 5px;
+            z-index: 1;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+         .resequence-choice-item .image-input-wrapper .image-placeholder i {
+            margin-bottom: 3px;
+            font-size: 1.2em;
+        }
+        .resequence-choice-item .image-input-wrapper img.preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block; 
+            position: absolute;
+            z-index: 3;
+            cursor: zoom-in;
+        }
+
+        /* Content Type Selection Buttons */
+        .resequence-choice-item .content-type-selection {
+            display: flex; /* Always flex for the buttons */
+            gap: 8px;
+            width: 100%; /* Take full width of content-area */
+            justify-content: center;
+            align-items: center;
+            cursor: default; /* Remove pointer cursor from button row itself */
+        }
+        .resequence-choice-item .content-type-selection button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background-color 0.2s ease;
+            min-width: 90px;
+            justify-content: center;
+        }
+        .resequence-choice-item .content-type-selection button:hover {
+            background-color: #0056b3;
+        }
+
+        .resequence-choice-item .initial-prompt {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            color: #6c757d;
+            font-style: italic;
+            cursor: pointer;
+        }
+
+        /* Modals common styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 999; /* UPDATED from 1050 */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow: auto;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #fff;
+            margin: 5% auto;
+            padding: 25px 30px;
+            border-radius: 10px;
+            width: 650px;
+            max-width: 90%;
+            position: relative;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        /* ADDED: Specific styles for Topic Modal from multiple_choice file */
+        #topicModal .modal-content {
+            margin: 12vh auto;
+            padding: 20px 25px;
+            width: 600px;
+            max-width: 90%;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            font-size: 20px;
+            color: #333;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .close:hover,
+        .close:focus {
+            color: #333;
+            text-decoration: none;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .modal-footer button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            min-width: 100px;
+            transition: background-color 0.2s ease;
+        }
+        .modal-footer button.primary-action {
+            background-color: #007bff;
+            color: white;
+        }
+        .modal-footer button.primary-action:hover {
+            background-color: #0056b3;
+        }
+        .modal-footer button.secondary-action {
+            background-color: #6c757d;
+            color: white;
+        }
+        .modal-footer button.secondary-action:hover {
+            background-color: #5a6268;
+        }
+        /* Override for Topic Modal Cancel button to match image */
+        #topicModal .modal-footer .secondary-action {
+            background-color: #e9ecef;
+            color: #343a40;
+            border: 1px solid #ced4da;
+        }
+        #topicModal .modal-footer .secondary-action:hover {
+            background-color: #dee2e6;
+        }
+        #validationErrorModal .modal-content {
+            border-left: 5px solid #dc3545;
+        }
+        #validationErrorModal h3 {
+            color: #dc3545;
+        }
+        #validationErrorModal #validationErrorContent ul {
+            list-style-type: disc;
+            padding-left: 20px;
+            color: #555;
+        }
+        #validationErrorModal #validationErrorContent li {
+            margin-bottom: 5px;
+        }
+        #adminPreviewContent ul li { /* New style for list items in admin preview */
+            display: flex;
+            align-items: center; /* Align items vertically in the middle */
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px dotted #eee;
+        }
+        #adminPreviewContent ul li:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        #adminPreviewContent strong {
+            display: inline-block;
+            min-width: 30px; /* Adjusted for letter, e.g., 'A.' */
+            vertical-align: top; /* Keep text top-aligned relative to strong */
+            flex-shrink: 0; /* Prevent it from shrinking */
+        }
+        #adminPreviewContent .preview-choice-text {
+            flex-grow: 1; /* Allow text to take remaining space */
+            margin-left: 5px; /* Spacing after the letter */
+            vertical-align: middle; /* Align with image */
+        }
+        #adminPreviewContent .preview-choice-image {
+            max-width: 80px; /* Smaller image in preview modal */
+            height: auto;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            vertical-align: middle;
+            margin-left: 10px; /* Spacing after text */
+            flex-shrink: 0; /* Prevent image from shrinking */
+        }
+        #warningModal .modal-content {
+            max-width: 450px;
+            border-left: 5px solid #ffc107;
+        }
+        #warningModal h3 {
+            color: #dda006;
+            display: flex;
+            align-items: center;
+        }
+        #warningModal h3 i {
+            margin-right: 8px;
+        }
+        #warningModal .modal-footer button {
+            background-color: #007bff;
+            color: white;
+        }
+        #warningModal .modal-footer button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Image Modal for larger view */
+        #imageModal .modal-content {
+            width: auto; /* Adjust width to image */
+            max-width: 90%;
+            height: auto; /* Adjust height to image */
+            max-height: 90%;
+            padding: 10px; /* Minimal padding */
+            background: transparent; /* No background for content */
+            box-shadow: none; /* No shadow */
+        }
+        #imageModal .modal-content img {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+            margin: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+        #imageModal .close {
+            color: white;
+            text-shadow: 0 0 5px black;
+        }
+
+        /* New styles for sliding animation */
+        .form-section {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+            margin-bottom: 20px; /* Add some spacing between sections */
+        }
+
+        .form-section.slide-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 0; /* Ensures full width on small screens too */
+            }
+            .container {
+                height: 100vh; /* Fills full height on small screens too */
+            }
+            .main-content-scrollable {
+                padding: 20px; /* Consistent padding for content */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .brand-title {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .profile-menu-container {
+                margin-top: 10px;
+            }
+            .top-header .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .breadcrumb {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            .status {
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+            }
+            .status span {
+                margin-bottom: 5px;
+            }
+            .invite-btn {
+                width: 100%;
+            }
+            .status-and-actions-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+            }
+            .action-buttons {
+                flex-direction: column;
+                gap: 10px;
+                margin-left: 0;
+            }
+            .action-buttons button {
+                width: 100%;
+                margin-left: 0;
+            }
+            .inline-fields {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .inline-fields > div {
+                min-width: unset;
+                width: 100%;
+            }
+            .modal-content {
+                padding: 15px;
+            }
+            .modal-footer {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .modal-footer button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+  <!-- Integrated Header (Copied from multiple_choice.html) -->
+  <div class="top-header">
+    <!-- Top bar with FDI and Profile -->
+    <div class="brand-title">
+<span class="brand-title-text" onclick="redirectToFDI()" style="cursor: pointer;">FDI</span>
+        <!-- Profile Menu Section moved here -->
+        <div class="profile-menu-container" id="profileMenuContainer">
+            <div class="profile-avatar">{% if employer %}
+                  {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+               {% else %}
+                   G
+               {% endif %}
+        </div>
+
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="profile-dropdown-header">
+                    {% if employer %}
+                        <span>{{ employer.first_name }}</span><br>
+                        <small>{{ employer.email }}</small><br>
+                        <small>{{ employer.organization_name }}</small>
+                    {% else %}
+                        <span>Guest</span><br>
+                        <small>Not Logged In</small>
+                    {% endif %}
+                </div>
+                <a href="/company-profile/" class="profile-dropdown-item">
+                    <i class="fas fa-building"></i> Company Profile
+                </a>
+                <a href="/team-members/" class="profile-dropdown-item">
+                    <i class="fas fa-users"></i> Team Members
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-envelope"></i> Email Templates
+                </a>
+                <a href="/question-library/" class="profile-dropdown-item">
+                    <i class="fas fa-question-circle"></i> Connect Question Library
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-chart-bar"></i> Plan Usage
+                </a>
+                <a href="/setting/" class="profile-dropdown-item">
+                    <i class="fas fa-cog"></i> Setting Options
+                </a>
+                <a href="#" class="profile-dropdown-item">
+                    <i class="fas fa-user-circle"></i> My Account 
+                </a>
+                <a href="/logout/" class="profile-dropdown-item">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main header content below the top bar -->
+    <div class="header">
+        <div class="breadcrumb">
+            <span class="breadcrumb-link" onclick="history.back()">Back</span>
+            <!-- SUMMARY text is now clickable and non-highlighted -->
+            <a href="/assessment-summary/" class="breadcrumb-heading">SUMMARY</a>
+            <!-- Changed to Font Awesome fa-greater-than icon for precise control -->
+            <i class="fa-solid fa-greater-than breadcrumb-separator"></i>
+            <!-- QUESTION text is now highlighted and not clickable -->
+            <span class="breadcrumb-current-page">QUESTION</span>
+            <i class="fa-solid fa-greater-than breadcrumb-separator"></i>
+            <a href="/invite-options/" class="breadcrumb-heading">INVITE OPTIONS</a>
+
+        </div>
+ 
+       
+    </div>
+  </div>
+
+<div class="container">
+    <!-- Wrapper for the scrollable content, as introduced in Resequence.html -->
+    <div class="main-content-scrollable">
+        <!-- Original header nav from resequence_form.html is now hidden/replaced -->
+        <!-- <header style="display:none;">
+            <nav>
+                <div class="nav-links">
+                    <a href="#">Back</a>
+                    <a href="#">SUMMARY</a>
+                    <a href="#">QUESTIONS</a>
+                    <a href="#">CONFIGURE</a>
+                </div>
+            </nav>
+        </header> -->
+
+        <div class="form-section">
+            <div class="status-and-actions-bar">
+                <div>
+                    <h2 class="question-type-heading">Question type: Resequence</h2>
+                </div>
+                <div class="action-buttons">
+                    <button class="preview-question" onclick="showAdminPreview()"> <i class="fa-solid fa-eye"></i></button>
+                    <button class="cancel" type="button" id="cancelButton">Cancel</button>
+                    <button class="save-proceed" onclick="saveAndProceed()">Save & Proceed</button>
+                </div>
+            </div>
+        </div>
+
+        <form id="resequenceQuestionForm">
+            <div class="form-section">
+                <label for="description">Description <span class="required-star">*</span></label>
+                <textarea id="description" rows="3" placeholder="Enter Question Description"></textarea>
+            </div>
+
+            <div class="form-section">
+                <label>Set the correct order of choices:</label>
+                <div id="resequenceChoicesContainer" class="resequence-choices-container">
+                    <!-- Resequence choice items will be dynamically added here -->
+                </div>
+                <button type="button" class="add-link-style" id="addNewRowBtn">
+                    <i class="fas fa-plus-circle"></i>Add new row
+                </button>
+                <p class="resequence-info-note">Note: Choices will be shuffled randomly on student side</p>
+            </div>
+
+            <div class="form-section">
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="interview" onchange="updateTagsForInterview()">
+                        Make this question available in Interview area
+                    </label>
+                    <label>
+                        <input type="checkbox" id="fullscreen">
+                        Deliver question in full screen
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div>
+                    <button type="button" class="add-link-style" onclick="openTopicModal()">
+                        <i class="fas fa-plus-circle"></i>Add Topics
+                    </button>
+                    <span class="info-text" id="topicsSelectedText" style="margin-left: 5px;">0 topics selected</span>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div class="inline-fields">
+                    <div>
+                        <label for="difficulty">Difficulty<span class="required-star">*</span></label>
+                        <select id="difficulty">
+                            <option value="">Select Difficulty Level</option>
+                            <option>Basic</option>
+                            <option>Novice</option>
+                            <option>Intermediate</option>
+                            <option>Advanced</option>
+                            <option>Expert</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="dok">Depth of Knowledge<span class="required-star">*</span></label>
+                        <select id="dok">
+                            <option value="">Select DOK</option>
+                            <option>Recall & Reproduction</option>
+                            <option>Skill/Concepts</option>
+                            <option>Strategic Thinking</option>
+                            <option>Extended Thinking</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="points">Points<span class="required-star">*</span></label>
+                        <input type="number" id="points" value="1" min="0" step="1">
+                    </div>
+                    <div>
+                        <label for="time">Time to answer</label>
+                        <input type="text" id="time" placeholder="mm:ss" inputmode="numeric" pattern="\d*" oninput="allowOnlyDigits(this); formatTimeInputRealTime(this);" onblur="formatTimeInput(this)" maxlength="5">
+                        <div id="timeError" style="color: red; font-size: 12px; margin-top: 5px; display: none;">Invalid time - maximum allowed is 59:59</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <div>
+                    <label>Domain<span class="required-star">*</span></label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="domain" value="Tech"> Tech
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="domain" value="Non-Tech"> Non-Tech
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Evaluation Scheme Field -->
+            <div class="form-section">
+                <div>
+                    <label for="evaluationScheme">Evaluation Scheme</label>
+                    <select id="evaluationScheme">
+                        <option value="">Select</option>
+                    <option value="all-or-nothing">All or nothing</option>
+                    <option value="partial-no-penalty">Partial credit (no penalty)</option>
+                    <option value="partial-with-penalty">Partial credit (with penalty)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <label for="tags">Tags</label>
+                <textarea id="tags" rows="2" placeholder="Enter tags, separated by commas"></textarea>
+            </div>
+
+            <div class="form-section">
+                <label for="solution">Solution</label>
+                <textarea id="solution" rows="4" placeholder="Describe the correct solution for the resequence order."></textarea>
+            </div>
+
+            <div class="form-section">
+                <label for="hint">Hint</label>
+                <textarea id="hint" rows="4" placeholder="Enter Hint for the Question (optional)"></textarea>
+            </div>
+
+            <div class="form-section">
+                <label for="instructions">Instructions</label>
+                <textarea id="instructions" rows="4" placeholder="Enter any special instructions for the candidate (optional)"></textarea>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Topic Modal -->
+<div id="topicModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeTopicModal()">&times;</span>
+        <h3>Select topics for this question</h3>
+        <label for="assessmentArea">Assessment Area</label>
+        <select id="assessmentArea" onchange="populateSkills()">
+            <option value="Default">Default</option>
+            <option>Programming</option>
+            <option>Personality</option>
+            <option>Aptitude</option>
+            <option>General</option>
+            <option>CEFR</option>
+        </select>
+        <label for="skills">Skills</label>
+        <select id="skills">
+            <option value="">Select skill</option>
+        </select>
+        <div class="modal-footer">
+            <button type="button" class="primary-action" onclick="saveTopics()">Save Topics</button>
+            <button type="button" class="secondary-action" onclick="closeTopicModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Preview Modal -->
+<div id="adminPreviewModal" class="modal">
+    <div class="modal-content" style="width: 700px;">
+        <span class="close" onclick="closeAdminPreviewModal()">&times;</span>
+        <h3>Admin Question Preview</h3>
+        <div id="adminPreviewContent" style="max-height: 450px; overflow-y: auto;"></div>
+        <div class="modal-footer">
+            <!-- Adjusted button with icon -->
+            <button type="button" class="preview-question" onclick="openCandidateResequencePreview()"> <i class="fas fa-file-alt"></i> Show Candidate Question Preview</button>
+            <button type="button" class="secondary-action" onclick="closeAdminPreviewModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Validation Error Modal -->
+<div id="validationErrorModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeValidationErrorModal()">&times;</span>
+        <h3><i class="fas fa-exclamation-triangle" style="color: #dc3545; margin-right: 8px;"></i>Validation Error</h3>
+        <div id="validationErrorContent" style="margin-top: 15px;"></div>
+        <div class="modal-footer">
+            <button type="button" class="primary-action" onclick="closeValidationErrorModal()">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Warning/Success Message Modal -->
+<div id="warningModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeWarningModal()">&times;</span>
+        <h3 id="warningModalTitle"><i class="fas fa-exclamation-triangle"></i> Action Required</h3>
+        <p id="warningModalMessage" style="margin-top:15px;"></p>
+        <div class="modal-footer" style="border-top:none; padding-top:15px;">
+            <button type="button" class="primary-action" onclick="closeWarningModal()">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Image Preview Modal -->
+<div id="imageModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeImageModal()">&times;</span>
+        <img id="modalImage" src="" alt="Full size image">
+    </div>
+</div>
+
+
+<script>
+    function redirectToFDI() {
+window.location.href = '/home/'; // Replace this with your URL
+  }
+    let selectedAssessmentArea = "Default";
+    let selectedSkill = "";
+    // Stores the resequence choices in their current order
+    // Each item now always has both text and image properties and a 'mode'
+    // Added 'locked' property for disabling
+    let resequenceChoices = [];
+
+    const resequenceChoicesContainer = document.getElementById('resequenceChoicesContainer');
+    const addNewRowBtn = document.getElementById('addNewRowBtn');
+    const timeInput = document.getElementById("time");
+    const warningModal = document.getElementById('warningModal');
+    const warningModalTitle = document.getElementById('warningModalTitle');
+    const warningModalMessage = document.getElementById('warningModalMessage');
+    const topicsSelectedText = document.getElementById("topicsSelectedText");
+    const imageModal = document.getElementById('imageModal');
+    const modalImage = document.getElementById('modalImage');
+
+    // Get header specific elements
+    const profileMenuContainer = document.getElementById('profileMenuContainer');
+    const profileDropdown = document.getElementById('profileDropdown');
+    const helpIcon = document.getElementById('helpIcon'); // Get the new help icon by ID
+
+    let draggedItem = null;
+
+    // Helper function to generate a unique ID
+    function generateUUID() {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+            var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+        });
+    }
+
+    // Helper function to escape HTML special characters for safe injection
+    function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    }
+
+    /**
+     * NEW: Resizes and compresses an image file.
+     * @param {File} file The image file to resize.
+     * @param {function(string): void} callback The callback function that receives the resized image as a Data URL.
+     */
+    function resizeImage(file, callback) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+
+                const MAX_WIDTH = 800;
+                const MAX_HEIGHT = 600;
+                let width = img.width;
+                let height = img.height;
+
+                if (width > height) {
+                    if (width > MAX_WIDTH) {
+                        height *= MAX_WIDTH / width;
+                        width = MAX_WIDTH;
+                    }
+                } else {
+                    if (height > MAX_HEIGHT) {
+                        width *= MAX_HEIGHT / height;
+                        height = MAX_HEIGHT;
+                    }
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                ctx.drawImage(img, 0, 0, width, height);
+
+                // Use JPEG format for better compression of photographic images, with a quality of 70%.
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                callback(dataUrl);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Add new row button will explicitly add a choice in 'unselected' mode, with buttons initially hidden.
+    addNewRowBtn.addEventListener('click', () => addNewResequenceChoice('unselected', false)); 
+
+    // Header specific JS logic (moved here for integration)
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle dropdown visibility on click
+        if (profileMenuContainer && profileDropdown) {
+            profileMenuContainer.addEventListener('click', function(event) {
+                event.stopPropagation(); // Prevent click from propagating to document
+                profileDropdown.classList.toggle('show');
+            });
+        }
+
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            if (profileMenuContainer && profileDropdown && !profileMenuContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+        
+        // Initial load for resequence choices
+        populateSkills(); // Populate skills dropdown
+        if (resequenceChoices.length === 0) {
+            addNewResequenceChoice('unselected', false);
+            addNewResequenceChoice('unselected', false);
+            addNewResequenceChoice('unselected', false);
+        }
+        renderResequenceChoices(); // Render initial choices
+
+        // Event listener for the Cancel button
+        document.getElementById("cancelButton").addEventListener("click", function() {
+            // Reset form fields
+            document.getElementById("resequenceQuestionForm").reset();
+
+            // Clear resequence choices and re-render with initial state
+            resequenceChoices = [];
+            addNewResequenceChoice('unselected', false);
+            addNewResequenceChoice('unselected', false);
+            addNewResequenceChoice('unselected', false);
+            renderResequenceChoices();
+
+            // Reset topic selection state
+            selectedAssessmentArea = "Default";
+            selectedSkill = "";
+            document.getElementById("assessmentArea").value = "Default";
+            populateSkills();
+            topicsSelectedText.textContent = "0 topics selected";
+
+            // Uncheck checkboxes
+            document.getElementById("interview").checked = false;
+            document.getElementById("fullscreen").checked = false;
+        });
+
+        // Apply slide-in animation to form sections
+        const formSections = document.querySelectorAll('.form-section');
+        formSections.forEach((section, index) => {
+            setTimeout(() => {
+                section.classList.add('slide-in');
+            }, index * 100); // Staggered delay of 100ms per section
+        });
+    });
+
+
+    // Function to add a new resequence choice row
+    function addNewResequenceChoice(mode = 'unselected', isSelectingVisible = false) { 
+        resequenceChoices.push({
+            id: generateUUID(), // Assign a unique ID
+            mode: mode,
+            text: '',
+            file: null,
+            dataUrl: '',
+            isSelectingContentTypeButtonsVisible: isSelectingVisible,
+            locked: false
+        });
+        renderResequenceChoices();
+    }
+
+    // Function to render all resequence choices based on the resequenceChoices array
+    function renderResequenceChoices() {
+        resequenceChoicesContainer.innerHTML = '';
+        resequenceChoices.forEach((choice, index) => {
+            const choiceItem = document.createElement('div');
+            choiceItem.classList.add('resequence-choice-item');
+            choiceItem.dataset.index = index; // Store current display index (for visual order/drag-drop)
+            choiceItem.dataset.uuid = choice.id; // Store the unique ID
+
+            let contentAreaHTML = '';
+
+            // Conditional rendering based on mode
+            if (choice.mode === 'unselected') {
+                // Display initial prompt or content type selection buttons
+                contentAreaHTML = `
+                    <div class="initial-prompt" style="${choice.isSelectingContentTypeButtonsVisible ? 'display:none;' : 'display:flex;'}" data-index="${index}">Click to select content type</div>
+                    <div class="content-type-selection" style="${choice.isSelectingContentTypeButtonsVisible ? 'display:flex;' : 'display:none;'}">
+                        <button type="button" class="select-content-btn" data-mode="text" data-uuid="${choice.id}"><i class="fas fa-font"></i> Text</button>
+                        <button type="button" class="select-content-btn" data-mode="image" data-uuid="${choice.id}"><i class="fas fa-image"></i> Image</button>
+                        <button type="button" class="select-content-btn" data-mode="both" data-uuid="${choice.id}"><i class="fas fa-file-alt"></i> Text + Image</button>
+                    </div>
+                `;
+            } else {
+                // Display input fields based on selected mode
+                if (choice.mode === 'text' || choice.mode === 'both') {
+                    contentAreaHTML += `<input type="text" placeholder="Enter choice text" value="${escapeHTML(choice.text)}" data-uuid="${choice.id}">`;
+                }
+                if (choice.mode === 'image' || choice.mode === 'both') {
+                    contentAreaHTML += `
+                        <div class="image-input-wrapper">
+                            <input type="file" accept="image/*" data-uuid="${choice.id}">
+                            <span class="image-placeholder" style="${choice.dataUrl ? 'display:none;' : ''}">
+                                <i class="fas fa-camera"></i>
+                                Select Image
+                            </span>
+                            <img src="${choice.dataUrl}" alt="Preview" class="preview-image" style="${choice.dataUrl ? 'display:block;' : 'display:none;'}">
+                        </div>
+                    `;
+                }
+            }
+
+            choiceItem.innerHTML = `
+                <i class="fas fa-grip-vertical drag-handle"></i>
+                <span class="choice-letter">${getLetterFromIndex(index)}</span>
+                <div class="content-area">
+                    ${contentAreaHTML}
+                </div>
+                <button type="button" class="remove-choice-btn" data-uuid="${choice.id}">
+                    <i class="fas fa-times-circle"></i>
+                </button>
+            `;
+
+            const contentAreaDiv = choiceItem.querySelector('.content-area');
+            const initialPromptDiv = choiceItem.querySelector('.initial-prompt');
+
+            // Apply disabled state if choice is locked
+            if (choice.locked) {
+                choiceItem.classList.add('disabled');
+                choiceItem.setAttribute('draggable', 'false');
+            } else {
+                choiceItem.classList.remove('disabled');
+                choiceItem.setAttribute('draggable', 'true');
+            }
+
+            // --- Consolidated Click Listener for the entire choiceItem ---
+            choiceItem.addEventListener('click', (e) => {
+                // Prevent toggling if specific interactive elements are clicked
+                if (e.target.classList.contains('drag-handle') ||
+                    e.target.classList.contains('remove-choice-btn') ||
+                    e.target.closest('.select-content-btn') ||
+                    e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' ||
+                    e.target.tagName === 'IMG' || e.target.closest('.image-input-wrapper'))
+                {
+                    return;
+                }
+
+                const clickedUuid = choiceItem.dataset.uuid;
+                const currentChoice = resequenceChoices.find(c => c.id === clickedUuid);
+
+                // IMPORTANT: Ensure currentChoice is found before proceeding
+                if (!currentChoice) {
+                    console.error("Clicked item's data not found in resequenceChoices array using UUID. UUID:", clickedUuid);
+                    return; // Exit if currentChoice is undefined
+                }
+
+                if (currentChoice.locked) {
+                    // If currently locked, clicking toggles unlocked state
+                    currentChoice.locked = !currentChoice.locked;
+                } else if (currentChoice.mode !== 'unselected') {
+                    // If a mode is already selected and not locked, click to reset to 'unselected'
+                    // This is the new functionality to allow changing content type
+                    currentChoice.mode = 'unselected';
+                    currentChoice.text = ''; // Clear existing content
+                    currentChoice.file = null;
+                    currentChoice.dataUrl = '';
+                    currentChoice.isSelectingContentTypeButtonsVisible = true; // Show selection buttons
+                } else {
+                    // If in unselected mode, toggle visibility of content type buttons
+                    currentChoice.isSelectingContentTypeButtonsVisible = !currentChoice.isSelectingContentTypeButtonsVisible;
+                }
+                
+                // Optionally, hide other selection buttons if multiple open is undesirable
+                resequenceChoices.forEach((otherChoice, otherIdx) => {
+                    if (otherChoice.id !== clickedUuid && otherChoice.isSelectingContentTypeButtonsVisible) {
+                        otherChoice.isSelectingContentTypeButtonsVisible = false;
+                    }
+                });
+
+                renderResequenceChoices(); // Re-render to apply new styles/draggable state or show buttons
+            });
+
+            // Attach event listeners for content type selection buttons (if in 'unselected' mode)
+            if (choice.mode === 'unselected') {
+                contentAreaDiv.querySelectorAll('.select-content-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const btnUuid = e.currentTarget.dataset.uuid;
+                        const targetChoice = resequenceChoices.find(c => c.id === btnUuid);
+                        const mode = e.currentTarget.dataset.mode;
+                        if (targetChoice) {
+                            targetChoice.mode = mode;
+                            targetChoice.isSelectingContentTypeButtonsVisible = false; // Hide buttons once a mode is selected
+                            // Clear content that doesn't fit the new mode
+                            if (mode === 'text' && targetChoice.file) {
+                                targetChoice.file = null;
+                                targetChoice.dataUrl = '';
+                            } else if (mode === 'image' && targetChoice.text) {
+                                targetChoice.text = '';
+                            } else if (mode === 'both') {
+                                // No clearing needed if switching to 'both' as both types are accommodated
+                            }
+                            renderResequenceChoices(); // Re-render all choices to update this one's display
+                        }
+                    });
+                });
+            } else {
+                // Attach event listeners for text and file inputs if they exist
+                const textInput = choiceItem.querySelector('input[type="text"]');
+                if (textInput) {
+                    textInput.addEventListener('input', (e) => {
+                        const inputUuid = e.target.dataset.uuid; // Get UUID from the input itself
+                        const targetChoice = resequenceChoices.find(c => c.id === inputUuid);
+                        if (targetChoice) {
+                            targetChoice.text = e.target.value;
+                        }
+                    });
+                }
+
+                const fileInput = choiceItem.querySelector('input[type="file"]');
+                const imagePlaceholder = choiceItem.querySelector('.image-placeholder');
+                const previewImage = choiceItem.querySelector('.preview-image');
+
+                if (fileInput) {
+                    fileInput.addEventListener('change', (e) => {
+                        const inputUuid = e.target.dataset.uuid;
+                        const targetChoice = resequenceChoices.find(c => c.id === inputUuid);
+                        const file = e.target.files[0];
+                        if (targetChoice && file) {
+                            // *** MODIFIED: Use the new resize function ***
+                            resizeImage(file, function(resizedDataUrl) {
+                                targetChoice.file = file; // We can still keep the original file object if needed
+                                targetChoice.dataUrl = resizedDataUrl; // Store the NEW, smaller dataUrl
+                                previewImage.src = resizedDataUrl;
+                                previewImage.style.display = 'block';
+                                imagePlaceholder.style.display = 'none';
+                            });
+                        } else if (targetChoice) {
+                            targetChoice.file = null;
+                            targetChoice.dataUrl = '';
+                            previewImage.src = '';
+                            previewImage.style.display = 'none';
+                            imagePlaceholder.style.display = 'flex';
+                        }
+                    });
+
+                    // Open image in modal on click
+                    previewImage.addEventListener('click', () => {
+                        if (previewImage.src) { // Only open if an image is actually loaded
+                             openImageModal(previewImage.src);
+                        }
+                    });
+                }
+            }
+
+            const removeBtn = choiceItem.querySelector('.remove-choice-btn');
+            removeBtn.addEventListener('click', () => {
+                const removeUuid = removeBtn.dataset.uuid; // Get UUID from the button itself
+                const indexToRemove = resequenceChoices.findIndex(c => c.id === removeUuid);
+                if (indexToRemove !== -1) {
+                    removeResequenceChoice(indexToRemove);
+                }
+            });
+
+            // Drag and Drop Listeners (only if not locked)
+            if (!choice.locked) {
+                choiceItem.addEventListener('dragstart', handleDragStart);
+                choiceItem.addEventListener('dragover', handleDragOver);
+                choiceItem.addEventListener('dragleave', handleDragLeave);
+                choiceItem.addEventListener('drop', handleDrop);
+                choiceItem.addEventListener('dragend', handleDragEnd);
+            }
+
+            resequenceChoicesContainer.appendChild(choiceItem);
+        });
+        updateResequenceChoiceLetters(); // Ensure letters are correct after rendering
+    }
+
+    // Helper to convert index to letter (0=A, 1=B, ...)
+    function getLetterFromIndex(index) {
+        if (index < 0) return '';
+        return String.fromCharCode('A'.charCodeAt(0) + index);
+    }
+
+    // Function to remove a resequence choice
+    function removeResequenceChoice(index) {
+        if (resequenceChoices.length > 2) { // Ensure at least two choices remain
+            resequenceChoices.splice(index, 1);
+            renderResequenceChoices();
+        } else {
+            showWarningModalMessage("Minimum Choices", "A resequence question requires at least two choices.");
+        }
+    }
+
+    // Function to update the A, B, C... labels after reordering or removal
+    function updateResequenceChoiceLetters() {
+        const choiceItems = resequenceChoicesContainer.querySelectorAll('.resequence-choice-item');
+        choiceItems.forEach((item, index) => {
+            item.querySelector('.choice-letter').textContent = getLetterFromIndex(index);
+            item.dataset.index = index; // Update dataset index for accurate drag/drop tracking
+        });
+    }
+
+    /* Drag and Drop Functions */
+    function handleDragStart(e) {
+        // Only allow drag if the item is not locked
+        if (e.target.classList.contains('disabled')) {
+            e.preventDefault();
+            return;
+        }
+        draggedItem = e.target;
+        e.dataTransfer.effectAllowed = 'move';
+        setTimeout(() => {
+            draggedItem.classList.add('dragging');
+        }, 0);
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        const dropTarget = e.target.closest('.resequence-choice-item');
+        // Allow drop only if the target is not the dragged item and is not disabled
+        if (dropTarget && dropTarget !== draggedItem && !dropTarget.classList.contains('disabled')) {
+            e.dataTransfer.dropEffect = 'move';
+            dropTarget.classList.add('drag-over');
+        }
+    }
+
+    function handleDragLeave(e) {
+        e.target.closest('.resequence-choice-item')?.classList.remove('drag-over');
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        const dropTarget = e.target.closest('.resequence-choice-item');
+        if (dropTarget) {
+            dropTarget.classList.remove('drag-over');
+        }
+
+        if (dropTarget && dropTarget !== draggedItem && !dropTarget.classList.contains('disabled')) {
+            const dropUuid = dropTarget.dataset.uuid;
+            const draggedUuid = draggedItem.dataset.uuid;
+
+            const dropIndex = resequenceChoices.findIndex(c => c.id === dropUuid);
+            const draggedIndex = resequenceChoices.findIndex(c => c.id === draggedUuid);
+
+            if (dropIndex === -1 || draggedIndex === -1) {
+                console.error("Could not find drop or dragged item by UUID during drop operation.");
+                return;
+            }
+
+            const [removed] = resequenceChoices.splice(draggedIndex, 1);
+            resequenceChoices.splice(dropIndex, 0, removed);
+
+            renderResequenceChoices();
+        }
+    }
+
+    function handleDragEnd(e) {
+        if (draggedItem) { // Check if draggedItem is not null
+            draggedItem.classList.remove('dragging');
+        }
+        draggedItem = null;
+        const allItems = resequenceChoicesContainer.querySelectorAll('.resequence-choice-item');
+        allItems.forEach(item => item.classList.remove('drag-over'));
+    }
+
+    /* Form Validation */
+    function validateForm() {
+        const errors = [];
+        if (!document.getElementById("description").value.trim()) errors.push("Description is required.");
+
+        if (resequenceChoices.length < 2) {
+            errors.push("At least two resequence choices are required.");
+        } else {
+            resequenceChoices.forEach((choice, index) => {
+                if (choice.mode === 'unselected') {
+                    errors.push(`Choice ${getLetterFromIndex(index)}: Please select a content type (Text, Image, or Text + Image).`);
+                } else if (choice.mode === 'text' && !choice.text.trim()) {
+                    errors.push(`Text choice ${getLetterFromIndex(index)} cannot be empty.`);
+                } else if (choice.mode === 'image' && !choice.dataUrl) { // Check for dataUrl instead of file
+                    errors.push(`Image choice ${getLetterFromIndex(index)} requires an image file.`);
+                } else if (choice.mode === 'both') {
+                    if (!choice.text.trim() && !choice.dataUrl) { // Check for dataUrl
+                         errors.push(`Choice ${getLetterFromIndex(index)} (Text + Image) must have either text or an image.`);
+                    }
+                }
+            });
+        }
+
+        if (!document.getElementById("difficulty").value) errors.push("Difficulty level is required.");
+        if (!document.getElementById("dok").value) errors.push("Depth of Knowledge (DOK) is required.");
+        if (!document.getElementById("points").value.trim() || parseInt(document.getElementById("points").value) < 0) errors.push("Points must be zero or a positive number.");
+        if (!document.querySelector('input[name="domain"]:checked')) errors.push("Domain (Tech/Non-Tech) is required.");
+
+        if (errors.length > 0) {
+            showValidationError(errors);
+            return false;
+        }
+        return true;
+    }
+
+    // Show validation errors in a modal
+    function showValidationError(errors) {
+        const errorContentDiv = document.getElementById("validationErrorContent");
+        errorContentDiv.innerHTML = "Please address the following issues:<ul>" +
+                                    errors.map(error => `<li>${escapeHTML(error)}</li>`).join("") +
+                                    "</ul>";
+        document.getElementById("validationErrorModal").style.display = "flex";
+    }
+
+    function closeValidationErrorModal() {
+        document.getElementById("validationErrorModal").style.display = "none";
+    }
+
+    // Prepare data for preview and saving
+    function getQuestionDataForPreviewAndSave() {
+        return {
+            questionType: "Resequence", // *** FIX: Added question type ***
+            description: document.getElementById("description").value.trim(),
+            resequenceChoices: resequenceChoices.map(choice => ({
+                mode: choice.mode,
+                text: choice.text,
+                dataUrl: choice.dataUrl,
+                locked: choice.locked
+            })),
+            shuffleNote: "Choices will be shuffled randomly on student side",
+            interview: document.getElementById("interview").checked,
+            fullscreen: document.getElementById("fullscreen").checked,
+            assessmentArea: selectedAssessmentArea,
+            skill: selectedSkill,
+            difficulty: document.getElementById("difficulty").value,
+            dok: document.getElementById("dok").value,
+            points: document.getElementById("points").value,
+            time: document.getElementById("time").value,
+            domain: document.querySelector('input[name="domain"]:checked') ? document.querySelector('input[name="domain"]:checked').value : null,
+            evaluationScheme: document.getElementById("evaluationScheme").value, 
+            tags: document.getElementById("tags").value.trim(),
+            solution: document.getElementById("solution").value.trim(),
+            hint: document.getElementById("hint").value.trim(),
+            instructions: document.getElementById("instructions").value.trim()
+        };
+    }
+
+    // Save and Proceed
+    function saveAndProceed() {
+        if (validateForm()) {
+            console.log("Form is valid. Proceeding with save for Resequence question.");
+            const questionData = getQuestionDataForPreviewAndSave();
+            
+            try {
+                sessionStorage.setItem('savedResequenceQuestion', JSON.stringify(questionData));
+                console.log("Resequence Question Data saved to sessionStorage:", questionData);
+
+                // Clear all form fields immediately after saving data
+                clearForm();
+                
+                // Show success message and redirect
+                showTemporaryMessage("Question saved! Proceeding to review page...");
+                setTimeout(() => {
+                    window.location.href="/interviewer_review_page/";
+                }, 1500);
+            } catch (e) {
+                console.error("Error saving to sessionStorage: ", e);
+                showWarningModalMessage("Error", "Could not save the question data. The browser storage might be full.");
+                warningModalTitle.querySelector('i').className = 'fas fa-times-circle';
+                warningModalTitle.querySelector('i').style.color = '#dc3545';
+            }
+        }
+    }
+
+    // Show Admin Preview
+    function showAdminPreview() {
+        if (!validateForm()) return;
+        const questionData = getQuestionDataForPreviewAndSave();
+        
+        let previewHTML = `<div><strong>Description:</strong><div style="white-space: pre-wrap; border: 1px dashed #eee; padding: 5px; margin-top: 3px;">${escapeHTML(questionData.description)}</div></div>`;
+        previewHTML += `<div><strong>Correct Resequence Order:</strong><ul>`;
+        if (questionData.resequenceChoices.length === 0) {
+            previewHTML += `<li>(No choices configured)</li>`;
+        } else {
+            questionData.resequenceChoices.forEach((choice, index) => {
+                previewHTML += `<li class="preview-choice-item-list"><strong>${getLetterFromIndex(index)}.</strong> `;
+                if (choice.mode === 'text' || choice.mode === 'both') {
+                    if (choice.text) {
+                        previewHTML += `<span class="preview-choice-text">${escapeHTML(choice.text)}</span>`;
+                    }
+                }
+                if (choice.mode === 'image' || choice.mode === 'both') {
+                    if (choice.dataUrl) { 
+                        previewHTML += `<img src="${escapeHTML(choice.dataUrl)}" class="preview-choice-image" alt="Choice Image">`;
+                    } else if (choice.mode === 'image' || choice.mode === 'both') {
+                        previewHTML += `<span style="color: #999; font-size: 0.8em; margin-left: 5px;">[Image Placeholder]</span>`;
+                    }
+                }
+                if (choice.mode === 'unselected' || (choice.mode !== 'unselected' && !choice.text && !choice.dataUrl)) {
+                    previewHTML += '(Empty Choice Content)';
+                }
+                if (choice.locked) {
+                    previewHTML += ` <span style="font-size: 0.8em; color: #dc3545;">(Disabled in form)</span>`;
+                }
+                previewHTML += `</li>`;
+            });
+        }
+        previewHTML += `</ul></div>`;
+        previewHTML += `<p class="resequence-info-note">${escapeHTML(questionData.shuffleNote)}</p>`;
+        previewHTML += `<div><strong>Interview Area:</strong> ${questionData.interview ? 'Yes' : 'No'}</div>`;
+        previewHTML += `<div><strong>Full Screen:</strong> ${questionData.fullscreen ? 'Yes' : 'No'}</div>`;
+        previewHTML += `<div><strong>Assessment Area:</strong> ${escapeHTML(questionData.assessmentArea) || 'Default'}</div>`;
+        previewHTML += `<div><strong>Skill:</strong> ${escapeHTML(questionData.skill) || '(None selected)'}</div>`;
+        previewHTML += `<div><strong>Difficulty:</b> ${escapeHTML(questionData.difficulty) || '(Not set)'}</div>`;
+        previewHTML += `<div><b>DOK:</b> ${escapeHTML(questionData.dok) || '(Not set)'}</div>`;
+        previewHTML += `<div><b>Points:</b> ${escapeHTML(questionData.points) || '1'}</div>`;
+        previewHTML += `<div><b>Time:</b> ${escapeHTML(questionData.time) || '(Not set)'}</div>`;
+        previewHTML += `<div><b>Domain:</b> ${escapeHTML(questionData.domain) || '(None selected)'}</div>`;
+        previewHTML += `<div><b>Evaluation Scheme:</b> ${escapeHTML(questionData.evaluationScheme) || '(Not set)'}</div>`;
+        previewHTML += `<div><b>Tags:</b> ${escapeHTML(questionData.tags) || '(None)'}</div>`;
+        previewHTML += `<div><b>Solution:</b><div style="white-space: pre-wrap;">${escapeHTML(questionData.solution) || '(None)'}</div></div>`;
+        previewHTML += `<div><b>Hint:</b><div style="white-space: pre-wrap;">${escapeHTML(questionData.hint) || '(None)'}</div></div>`;
+        previewHTML += `<div><b>Instructions:</b><div style="white-space: pre-wrap;">${escapeHTML(questionData.instructions) || '(None)'}</div></div>`;
+
+        document.getElementById("adminPreviewContent").innerHTML = previewHTML;
+        document.getElementById("adminPreviewModal").style.display = "flex";
+    }
+
+    function closeAdminPreviewModal() {
+        document.getElementById("adminPreviewModal").style.display = "none";
+    }
+
+    function openCandidateResequencePreview() {
+        if (!validateForm()) return;
+
+        const questionData = getQuestionDataForPreviewAndSave();
+        
+        try {
+            sessionStorage.setItem('resequencePreviewData', JSON.stringify(questionData));
+        } catch (e) {
+            showWarningModalMessage("Preview Error", "Could not prepare the preview data. The image files might be too large.");
+            console.error("Error saving to sessionStorage: ", e);
+            return;
+        }
+
+        const previewUrl = 'resequence_candidate_preview.html';
+        
+        const candidateWindow = window.open(previewUrl, '_blank');
+        if (!candidateWindow) {
+            showWarningModalMessage("Popup Blocked", "Please allow popups for this site to see the candidate preview.");
+            warningModalTitle.querySelector('i').style.color = '#ffc107'; // Orange warning
+        }
+    }
+
+
+    // Topic Modal functions
+    function openTopicModal() {
+        document.getElementById("topicModal").style.display = "flex";
+        document.getElementById("assessmentArea").value = selectedAssessmentArea || "Default";
+        populateSkills(); // Ensure skills are populated based on current assessment area
+        document.getElementById("skills").value = selectedSkill || "";
+    }
+
+    function closeTopicModal() {
+        document.getElementById("topicModal").style.display = "none";
+    }
+
+    function populateSkills() {
+        const area = document.getElementById("assessmentArea").value;
+        const skillsSelect = document.getElementById("skills");
+        skillsSelect.innerHTML = "<option value=''>Select skill</option>"; // Clear previous skills
+        let options = [];
+        // Define skills based on assessment area
+        if (area === "Programming") options = ["C++", "Java", "JavaScript", "MySQL", "Python", "C", "C#","HTML", "CSS", "React", "Angular", "Node.js", "DevOps", "Data Structures", "Algorithms"];
+        else if (area === "Aptitude") options = ["Numerical Reasoning", "Verbal Reasoning", "Logical Reasoning", "Abstract Reasoning", "Situational Judgement", "Problem Solving", "Data Interpretation"];
+        else if (area === "Personality") options = ["Leadership", "Communication", "Teamwork", "Adaptability","Integrity", "Stress Management", "Openness", "Conscientiousness", "Extraversion", "Agreeableness", "Neuroticism"];
+        else if (area === "General") options = ["Time Management", "Creativity", "Active Listening", "Critical Thinking", "Attention to Detail"];
+        else if (area === "CEFR") options =  ["Listening (A1)", "Listening (A2)", "Listening (B1)", "Listening (B2)", "Listening (C1)", "Listening (C2)", "Reading (A1)", "Reading (A2)", "Reading (B1)", "Reading (B2)", "Reading (C1)", "Reading (C2)", "Writing (A1)", "Writing (A2)", "Writing (B1)", "Writing (B2)", "Writing (C1)", "Writing (C2)", "Speaking (A1)", "Speaking (A2)", "Speaking (B1)", "Speaking (B2)", "Speaking (C1)", "Speaking (C2)"];
+
+        options.forEach(skillText => {
+            const opt = document.createElement("option");
+            opt.textContent = skillText;
+            opt.value = skillText;
+            skillsSelect.appendChild(opt);
+        });
+    }
+
+    function saveTopics() {
+        selectedAssessmentArea = document.getElementById("assessmentArea").value;
+        selectedSkill = document.getElementById("skills").value;
+        let topicsSelectedCount = 0;
+        if (selectedAssessmentArea && selectedAssessmentArea !== "Default" && selectedAssessmentArea !== "") topicsSelectedCount++;
+        if (selectedSkill && selectedSkill !== "") topicsSelectedCount++;
+        topicsSelectedText.textContent = `${topicsSelectedCount} topic${topicsSelectedCount !== 1 ? 's' : ''} selected`;
+        closeTopicModal();
+    }
+
+    // Generic warning modal display function
+    function showWarningModalMessage(title, message) {
+        warningModalTitle.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: #dda006;"></i> ${escapeHTML(title)}`;
+        warningModalMessage.textContent = message;
+        warningModal.style.display = 'flex';
+    }
+
+    function closeWarningModal() {
+        warningModal.style.display = 'none';
+    }
+
+    /**
+     * Displays a temporary success message at the top of the screen.
+     * @param {string} message The message to display.
+     */
+    function showTemporaryMessage(message) {
+        const messageBox = document.createElement('div');
+        messageBox.style.cssText = `
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background-color: #4CAF50; color: white; padding: 15px 20px;
+            border-radius: 8px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1001; opacity: 0; transition: opacity 0.5s ease-in-out;
+            font-weight: bold;
+        `;
+        messageBox.textContent = message;
+        document.body.appendChild(messageBox);
+
+        setTimeout(() => { messageBox.style.opacity = 1; }, 10);
+        setTimeout(() => {
+            messageBox.style.opacity = 0;
+            messageBox.addEventListener('transitionend', () => messageBox.remove());
+        }, 3000);
+    }
+
+    // --- Utility and Event Listeners ---
+    
+    /**
+     * Allows only digits in the input field.
+     * @param {HTMLInputElement} input - The input element to format.
+     */
+    function allowOnlyDigits(input) {
+        // This line replaces any character that is not a digit (\D) with an empty string.
+        input.value = input.value.replace(/\D/g, '');
+    }
+
+    function formatTimeInputRealTime(input) {
+        let digits = input.value.replace(/\D/g, '');
+        const errorDiv = document.getElementById('timeError');
+        
+        if (digits.length === 0) {
+            input.value = '';
+            errorDiv.style.display = 'none';
+            input.style.borderColor = '#ccc';
+            return;
+        }
+
+        // Auto-format when user types 4 digits (like 1111 -> 11:11)
+        if (digits.length === 4) {
+            let minutes = parseInt(digits.slice(0, 2), 10);
+            let seconds = parseInt(digits.slice(2, 4), 10);
+            
+            // Check if time exceeds 59:59
+            if (minutes > 59 || seconds > 59) {
+                errorDiv.style.display = 'block';
+                input.style.borderColor = 'red';
+                // Cap at maximum allowed time
+                if (minutes > 59) minutes = 59;
+                if (seconds > 59) seconds = 59;
+            } else {
+                errorDiv.style.display = 'none';
+                input.style.borderColor = '#ccc';
+            }
+            
+            input.value = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+    }
+    
+    function formatTimeInput(input) {
+        // Remove non-digit characters
+        let digits = input.value.replace(/\D/g, '');
+        const errorDiv = document.getElementById('timeError');
+        
+        if (digits.length === 0) {
+            input.value = '';
+            errorDiv.style.display = 'none';
+            input.style.borderColor = '#ccc';
+            return;
+        }
+
+        let minutes = 0;
+        let seconds = 0;
+
+        if (digits.length <= 2) {
+            // If 2 or fewer digits, treat the whole number as seconds
+            seconds = parseInt(digits, 10);
+        } else {
+            // If more than 2 digits, the last two are seconds, the rest are minutes
+            minutes = parseInt(digits.slice(0, digits.length - 2), 10);
+            seconds = parseInt(digits.slice(-2), 10);
+        }
+
+        // Correctly handle carry-over from seconds to minutes
+        // For example, 90 seconds becomes 1 minute and 30 seconds
+        minutes += Math.floor(seconds / 60);
+        seconds = seconds % 60;
+
+        // Check if time exceeds 59:59
+        if (minutes > 59) {
+            errorDiv.style.display = 'block';
+            input.style.borderColor = 'red';
+            minutes = 59;
+            seconds = 59;
+        } else {
+            errorDiv.style.display = 'none';
+            input.style.borderColor = '#ccc';
+        }
+
+        // Format as MM:SS
+        input.value = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    // Update tags when "Make available in Interview area" is toggled
+    function updateTagsForInterview() {
+        const interviewCheckbox = document.getElementById("interview");
+        const tagsBox = document.getElementById("tags");
+        let tags = tagsBox.value.split(",").map(tag => tag.trim()).filter(tag => tag.length > 0);
+        const interviewTag = "Interview";
+        // Remove any existing "Interview" tag (case-insensitive)
+        tags = tags.filter(tag => tag.toLowerCase() !== interviewTag.toLowerCase());
+        if (interviewCheckbox.checked) {
+            tags.push(interviewTag); // Add it if checked
+        }
+        tagsBox.value = tags.join(", "); // Update the textarea
+    }
+
+    // Function to open image in a larger modal
+    function openImageModal(imageUrl) {
+        modalImage.src = imageUrl;
+        imageModal.style.display = 'flex';
+    }
+
+    // Function to close image modal
+    function closeImageModal() {
+        imageModal.style.display = 'none';
+        modalImage.src = ''; // Clear image source
+    }
+    
+    /**
+     * Clears all form inputs and resets to initial state.
+     */
+    function clearForm() {
+        // Clear all text inputs and textareas
+        document.querySelectorAll('input[type="text"], textarea').forEach(el => {
+            el.value = '';
+            el.style.borderColor = '#ccc'; // Reset border color
+        });
+        
+        // Reset all select elements to first option
+        document.querySelectorAll('select').forEach(el => el.selectedIndex = 0);
+        
+        // Uncheck all radio buttons and checkboxes
+        document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(el => el.checked = false);
+        
+        // Reset points to default value
+        document.getElementById('points').value = '1';
+        
+        // Clear resequence choices and re-render with initial state
+        resequenceChoices = [];
+        addNewResequenceChoice('unselected', false);
+        addNewResequenceChoice('unselected', false);
+        addNewResequenceChoice('unselected', false);
+        renderResequenceChoices();
+
+        // Reset topic selection state
+        selectedAssessmentArea = "Default";
+        selectedSkill = "";
+        document.getElementById("assessmentArea").value = "Default";
+        populateSkills();
+        topicsSelectedText.textContent = "0 topics selected";
+        
+        // Hide any error messages
+        const timeError = document.getElementById('timeError');
+        if (timeError) {
+            timeError.style.display = 'none';
+        }
+        
+        // Update tags after clearing form
+        updateTagsForInterview();
+    }
+
+    // Close modals if clicked outside
+    window.onclick = function(event) {
+        const modalsToClose = [
+            document.getElementById("topicModal"),
+            document.getElementById("adminPreviewModal"),
+            document.getElementById("validationErrorModal"),
+            document.getElementById("warningModal"),
+            document.getElementById("imageModal") // Include the new image modal
+        ];
+        modalsToClose.forEach(modal => {
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+
+        // Specific logic to close content type selection buttons if clicked outside
+        // Only hide if the click was outside any resequence item and the specific 'initial-prompt' area
+        const clickedResequenceItem = event.target.closest('.resequence-choice-item');
+        const clickedInitialPrompt = event.target.closest('.initial-prompt');
+        const clickedSelectContentBtn = event.target.closest('.select-content-btn');
+
+        if (!clickedResequenceItem && !clickedInitialPrompt && !clickedSelectContentBtn) {
+            resequenceChoices.forEach(choice => {
+                if (choice.mode === 'unselected' && choice.isSelectingContentTypeButtonsVisible) {
+                    choice.isSelectingContentTypeButtonsVisible = false;
+                }
+            });
+            renderResequenceChoices(); // Re-render to hide buttons
+        }
+    };
+</script>
+</body> 
+</html>

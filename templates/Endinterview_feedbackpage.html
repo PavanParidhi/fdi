@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Feedback - FDI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and Base Styles */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; min-height: 100vh; }
+        
+        /* Utility Classes */
+        .bg-gray-100 { background-color: #f3f4f6; }
+        .bg-gray-600 { background-color: #4b5563; }
+        .bg-gray-700 { background-color: #374151; }
+        .bg-gray-800 { background-color: #1f2937; }
+        .bg-white { background-color: #ffffff; }
+        .bg-blue-600 { background-color: #2563eb; }
+        .bg-blue-700 { background-color: #1d4ed8; }
+        .bg-blue-900 { background-color: #1e3a8a; }
+        .bg-green-500 { background-color: #10b981; }
+        .bg-red-500 { background-color: #ef4444; }
+        .bg-blue-500 { background-color: #3b82f6; }
+        .bg-black { background-color: #000000; }
+        .bg-opacity-50 { opacity: 0.5; }
+        
+        .text-gray-400 { color: #9ca3af; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-700 { color: #374151; }
+        .text-gray-800 { color: #1f2937; }
+        .text-blue-600 { color: #2563eb; }
+        .text-blue-800 { color: #1e40af; }
+        .text-white { color: #ffffff; }
+        .text-red-500 { color: #ef4444; }
+        .text-green-500 { color: #10b981; }
+        .text-yellow-400 { color: #fbbf24; }
+        .text-yellow-300 { color: #fcd34d; }
+        
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+        .text-6xl { font-size: 3.75rem; line-height: 1; }
+        
+        .font-medium { font-weight: 500; }
+        .font-semibold { font-weight: 600; }
+        .font-bold { font-weight: 700; }
+        
+        .min-h-screen { min-height: 100vh; }
+        .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        .shadow-lg { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .shadow-xl { box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        
+        .rounded { border-radius: 0.25rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded-lg { border-radius: 0.5rem; }
+        
+        .border { border-width: 1px; border-style: solid; }
+        .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+        .border-b-2 { border-bottom-width: 2px; border-bottom-style: solid; }
+        .border-r { border-right-width: 1px; border-right-style: solid; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .border-gray-300 { border-color: #d1d5db; }
+        
+        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+        .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .p-8 { padding: 2rem; }
+        
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-3 { margin-bottom: 0.75rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+        .mr-2 { margin-right: 0.5rem; }
+        .mr-4 { margin-right: 1rem; }
+        .ml-2 { margin-left: 0.5rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .mx-4 { margin-left: 1rem; margin-right: 1rem; }
+        
+        .flex { display: flex; }
+        .inline-flex { display: inline-flex; }
+        .grid { display: grid; }
+        .block { display: block; }
+        .hidden { display: none; }
+        
+        .flex-1 { flex: 1 1 0%; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .text-center { text-align: center; }
+        
+        .space-x-1 > * + * { margin-left: 0.25rem; }
+        .space-x-2 > * + * { margin-left: 0.5rem; }
+        .space-x-4 > * + * { margin-left: 1rem; }
+        .space-x-6 > * + * { margin-left: 1.5rem; }
+        .space-y-2 > * + * { margin-top: 0.5rem; }
+        .space-y-3 > * + * { margin-top: 0.75rem; }
+        
+        .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+        .grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+        .col-span-3 { grid-column: span 3 / span 3; }
+        .col-span-6 { grid-column: span 6 / span 6; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-6 { gap: 1.5rem; }
+        
+        .w-full { width: 100%; }
+        .max-w-md { max-width: 28rem; }
+        
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .top-4 { top: 1rem; }
+        .right-4 { right: 1rem; }
+        .z-50 { z-index: 50; }
+        .z-\[1001\] { z-index: 1001; }
+        
+        .pr-6 { padding-right: 1.5rem; }
+        .pl-6 { padding-left: 1.5rem; }
+        
+        .cursor-pointer { cursor: pointer; }
+        .cursor-not-allowed { cursor: not-allowed; }
+        
+        .opacity-50 { opacity: 0.5; }
+        
+        .transition-colors { transition-property: color, background-color, border-color; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 150ms; }
+        
+        /* Hover States */
+        .hover\:text-blue-700:hover { color: #1d4ed8; }
+        .hover\:text-blue-800:hover { color: #1e40af; }
+        .hover\:text-yellow-400:hover { color: #fbbf24; }
+        .hover\:bg-gray-200:hover { background-color: #e5e7eb; }
+        .hover\:bg-gray-700:hover { background-color: #374151; }
+        .hover\:bg-blue-700:hover { background-color: #1d4ed8; }
+        
+        /* Focus States */
+        .focus\:outline-none:focus { outline: 2px solid transparent; outline-offset: 2px; }
+        .focus\:ring-2:focus { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5); }
+        .focus\:ring-blue-500:focus { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.5); }
+        .focus\:border-transparent:focus { border-color: transparent; }
+        
+        /* Button Specific Styles */
+        button { 
+            background: none; 
+            border: none; 
+            padding: 0; 
+            margin: 0; 
+            font: inherit; 
+            cursor: pointer; 
+            outline: none; 
+        }
+        
+        /* Back to Interview Button */
+        #backToInterviewBtn {
+            background: transparent;
+            border: none;
+            color: #2563eb;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            padding: 0;
+            margin: 0;
+            font-size: inherit;
+            font-weight: inherit;
+            transition: color 0.2s ease;
+        }
+        
+        #backToInterviewBtn:hover {
+            color: #1d4ed8;
+        }
+        
+        /* Tab Button */
+        .tab-btn {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-bottom: none;
+            color: #6b7280;
+            font-weight: 500;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .tab-btn.active {
+            color: #2563eb;
+            border-bottom: 2px solid #2563eb;
+        }
+        
+        /* Edit Button */
+        #editSkillsBtn {
+            background: white;
+            border: 1px solid #e5e7eb;
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        #editSkillsBtn:hover {
+            color: #1e40af;
+        }
+        
+        /* Tab Content */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Form Radio */
+        .form-radio { appearance: none; border: 2px solid #d1d5db; border-radius: 50%; width: 16px; height: 16px; position: relative; }
+        .form-radio:checked { border-color: #1d4ed8; background-color: #1d4ed8; }
+        .form-radio:checked::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 6px; height: 6px; background: white; border-radius: 50%; }
+        
+        /* Star Styles */
+        .fa-star { transition: color 0.2s ease; }
+        .fa-star:hover { color: #fbbf24 !important; }
+        .fa-star.cursor-pointer { cursor: pointer; }
+        
+        /* Media Queries */
+        @media (min-width: 768px) {
+            .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen"
+      data-candidate-name="{{ candidate_name|default:'Candidate Name' }}"
+      data-interviewer-name="{{ interviewer_name|default:'Interviewer Name' }}"
+      data-total-time="{{ total_time|default:'00:00:00' }}"
+      data-candidate-status="{{ candidate_status|default:'joined' }}"
+      data-session-id="{{ session_id|default:'' }}">
+
+    <!-- Main Container -->
+    <div class="min-h-screen bg-gray-100">
+        <!-- Header Section -->
+        <div class="bg-white shadow-md px-6 py-6 mb-6">
+            <!-- Back Button -->
+            <div class="mb-4">
+                <button id="backToInterviewBtn" class="flex items-center text-blue-600 hover:text-blue-700 transition-colors">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    <span>Back to Interview</span>
+                </button>
+            </div>
+            
+            <div class="flex items-center mb-4 space-x-6">
+                <div class="flex items-center">
+                    <span class="text-gray-600 mr-2">Candidate:</span>
+                    <span class="text-gray-800 font-medium" id="candidateNameDisplay">Loading...</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="text-gray-600 mr-2">Interviewer:</span>
+                    <span class="text-gray-800 font-medium" id="interviewerNameDisplay">Loading...</span>
+                </div>
+            </div>
+            <div class="flex items-center justify-between bg-blue-900 text-white p-4 rounded-md">
+                <div class="flex items-center space-x-6">
+                    <div class="text-center">
+                        <p class="text-sm font-medium">TOTAL TIME</p>
+                        <p id="reportTotalTime" class="text-2xl font-bold">00:00:00</p>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="bg-white shadow-md">
+            <div class="flex border-b border-gray-200 px-6">
+                <button class="tab-btn active px-6 py-3 text-sm font-medium text-blue-600 border-b-2 border-blue-600" data-tab="feedback">RATING & FEEDBACK</button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="p-6">
+                <!-- Feedback Tab -->
+                <div id="feedbackTab" class="tab-content active">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- My Feedback Section -->
+                        <div class="p-6 bg-white rounded-lg shadow-md border border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">My Feedback <span class='text-red-500'>*</span></h3>
+                            <div class="flex">
+                                <div class="flex-1 space-y-3 pr-6 border-r border-gray-300">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Solution approach</label>
+                                        <div class="flex items-center space-x-1" data-category="solutionApproach">
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="1"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="2"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="3"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="4"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="5"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Coding language</label>
+                                        <div class="flex items-center space-x-1" data-category="codingLanguage">
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="1"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="2"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="3"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="4"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="5"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Code completeness</label>
+                                        <div class="flex items-center space-x-1" data-category="codeCompleteness">
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="1"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="2"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="3"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="4"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="5"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Use case coverage</label>
+                                        <div class="flex items-center space-x-1" data-category="useCaseCoverage">
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="1"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="2"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="3"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="4"></i>
+                                            <i class="far fa-star text-xl text-gray-400 cursor-pointer" data-rating="5"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="flex-1 space-y-3 pl-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                                            Overall rating <span class="text-red-500">*</span>
+                                        </label>
+                                        <div class="flex items-center space-x-1" data-category="overallRating">
+                                            <i class="fas fa-star text-xl cursor-pointer text-gray-400 hover:text-yellow-400" data-rating="1"></i>
+                                            <i class="fas fa-star text-xl cursor-pointer text-gray-400 hover:text-yellow-400" data-rating="2"></i>
+                                            <i class="fas fa-star text-xl cursor-pointer text-gray-400 hover:text-yellow-400" data-rating="3"></i>
+                                            <i class="fas fa-star text-xl cursor-pointer text-gray-400 hover:text-yellow-400" data-rating="4"></i>
+                                            <i class="fas fa-star text-xl cursor-pointer text-gray-400 hover:text-yellow-400" data-rating="5"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Recommend to hire? <span class="text-red-500">*</span></label>
+                                        <div class="mt-2 space-y-2">
+                                            <label class="inline-flex items-center mr-4">
+                                                <input type="radio" name="hire" value="Qualified" class="form-radio">
+                                                <span class="ml-2 text-gray-700">Qualified</span>
+                                            </label>
+                                            <label class="inline-flex items-center mr-4">
+                                                <input type="radio" name="hire" value="Disqualified" class="form-radio">
+                                                <span class="ml-2 text-gray-700">Disqualified</span>
+                                            </label>
+                                            <label class="inline-flex items-center mr-4">
+                                                <input type="radio" name="hire" value="On Hold" class="form-radio">
+                                                <span class="ml-2 text-gray-700">On Hold</span>
+                                            </label>
+                                            <label class="inline-flex items-center mr-4">
+                                                <input type="radio" name="hire" value="To be Rescheduled" class="form-radio">
+                                                <span class="ml-2 text-gray-700">To be Rescheduled</span>
+                                            </label>
+                                            <label class="inline-flex items-center mr-4">
+                                                <input type="radio" name="hire" value="No Show" class="form-radio">
+                                                <span class="ml-2 text-gray-700">No Show</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Additional Comments Section -->
+                                    <div class="mt-4">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Additional Comments</label>
+                                        <textarea id="additionalComments" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Add any additional feedback or observations..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Action Buttons -->
+                            <div class="mt-6 flex justify-between">
+                                <button id="saveDraftBtn" class="bg-gray-600 text-white px-6 py-2 rounded-md shadow-md hover:bg-gray-700 transition-colors">
+                                    Save as Draft
+                                </button>
+                                <button id="submitFeedbackReportBtn" class="bg-blue-600 text-white px-6 py-2 rounded-md shadow-md hover:bg-blue-700 transition-colors opacity-50 cursor-not-allowed" disabled>
+                                    Submit Feedback
+                                </button>
+                            </div>
+                        </div>
+
+                            <!-- Skill Report Section -->
+                            <div class="p-6 bg-white rounded-lg shadow-md border border-gray-200">
+                                <h3 class="text-lg font-semibold text-gray-800 mb-4">Skill Report</h3>
+                                <p class="text-sm text-gray-600 mb-4">Skill rating is calculated with a weighted average of question difficulty</p>
+                                <div class="space-y-3" id="skillsList">
+                                    <div class="flex items-center justify-between text-sm text-gray-800 font-semibold mb-2">
+                                        <span>Skills</span>
+                                        <div class="flex items-center space-x-4">
+                                            <span>Score</span>
+                                            <button id="editSkillsBtn" class="text-blue-600 hover:text-blue-800 font-semibold">Edit</button>
+                                        </div>
+                                    </div>
+                                    <!-- View mode list -->
+                                    <div id="skillsView">
+                                        <div class="flex items-center justify-between text-sm text-gray-700 skill-row">
+                                            <span class="skill-name">Problem Solving</span>
+                                            <span class="skill-score">0/5</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-sm text-gray-700 skill-row">
+                                            <span class="skill-name">Data Structures</span>
+                                            <span class="skill-score">0/5</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-sm text-gray-700 skill-row">
+                                            <span class="skill-name">Algorithms</span>
+                                            <span class="skill-score">0/5</span>
+                                        </div>
+                                        <div class="flex items-center justify-between text-sm text-gray-700 skill-row">
+                                            <span class="skill-name">Communication</span>
+                                            <span class="skill-score">0/5</span>
+                                        </div>
+                                    </div>
+                                    <!-- Edit mode list (hidden by default) -->
+                                    <div id="skillsEdit" class="hidden">
+                                        <div class="grid grid-cols-12 gap-2 items-center mb-2">
+                                            <label class="col-span-6 text-sm text-gray-700">Problem Solving</label>
+                                           <input type="number" min="0" max="5" value="0" 
+       onkeydown="return false;" 
+       class="col-span-3 border rounded px-2 py-1 text-sm text-gray-800 font-medium" />
+                                            <span class="col-span-3 text-sm text-gray-700">/5</span>
+                                        </div>
+                                        <div class="grid grid-cols-12 gap-2 items-center mb-2">
+                                            <label class="col-span-6 text-sm text-gray-700">Data Structures</label>
+<input type="number" min="0" max="5" value="0" 
+       onkeydown="return false;" 
+       class="col-span-3 border rounded px-2 py-1 text-sm text-gray-800 font-medium" />                                            <span class="col-span-3 text-sm text-gray-700">/5</span>
+                                        </div>
+                                        <div class="grid grid-cols-12 gap-2 items-center mb-2">
+                                            <label class="col-span-6 text-sm text-gray-700">Algorithms</label>
+<input type="number" min="0" max="5" value="0" 
+       onkeydown="return false;" 
+       class="col-span-3 border rounded px-2 py-1 text-sm text-gray-800 font-medium" />                                            <span class="col-span-3 text-sm text-gray-700">/5</span>
+                                        </div>
+                                        <div class="grid grid-cols-12 gap-2 items-center mb-3">
+                                            <label class="col-span-6 text-sm text-gray-700">Communication</label>
+<input type="number" min="0" max="5" value="0" 
+       onkeydown="return false;" 
+       class="col-span-3 border rounded px-2 py-1 text-sm text-gray-800 font-medium" />                                            <span class="col-span-3 text-sm text-gray-700">/5</span>
+                                        </div>
+                                        <div class="flex items-center justify-between">
+                                            <button id="addSkillRowBtn" class="text-sm bg-gray-100 text-gray-800 hover:bg-gray-200 px-3 py-1 rounded">+ Add New Skill</button>
+                                            <div class="space-x-2">
+                                                <button id="cancelSkillsBtn" class="text-sm bg-gray-100 text-gray-800 hover:bg-gray-200 px-3 py-1 rounded">Cancel</button>
+                                                <button id="saveSkillsBtn" class="text-sm bg-blue-600 text-white px-3 py-1 rounded">Save</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Submission Success Popup -->
+    <div id="feedbackSuccessPopup" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1001] hidden">
+        <div class="bg-white rounded-lg shadow-xl p-8 text-center max-w-md mx-4">
+            <div class="text-green-500 text-6xl mb-4">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3 class="text-2xl font-semibold text-gray-800 mb-4">Feedback Submitted!</h3>
+            <p class="text-gray-600 mb-6">Your feedback was submitted successfully.</p>
+            <button id="closeFeedbackPopupBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors duration-200">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Skill Report Edit / Save / Cancel functionality
+            const setupSkillReportEvents = () => {
+                const editBtn = document.getElementById('editSkillsBtn');
+                const skillsView = document.getElementById('skillsView');
+                const skillsEdit = document.getElementById('skillsEdit');
+                const saveBtn = document.getElementById('saveSkillsBtn');
+                const cancelBtn = document.getElementById('cancelSkillsBtn');
+                const addSkillBtn = document.getElementById('addSkillRowBtn');
+
+                // Switch to edit mode
+                editBtn?.addEventListener('click', () => {
+                    skillsView.classList.add('hidden');
+                    skillsEdit.classList.remove('hidden');
+                });
+
+                // Cancel edit
+                cancelBtn?.addEventListener('click', () => {
+                    skillsEdit.classList.add('hidden');
+                    skillsView.classList.remove('hidden');
+                });
+
+                // Save edited skills
+                saveBtn?.addEventListener('click', () => {
+                    const inputs = skillsEdit.querySelectorAll('input[type="number"]');
+                    const rows = skillsView.querySelectorAll('.skill-row');
+
+                    inputs.forEach((input, idx) => {
+                        const value = input.value || "0";
+                        const row = rows[idx];
+                        if (row) {
+                            row.querySelector('.skill-score').textContent = `${value}/5`;
+                        }
+                    });
+
+                    skillsEdit.classList.add('hidden');
+                    skillsView.classList.remove('hidden');
+                });
+
+                // Add new skill row
+                addSkillBtn?.addEventListener('click', () => {
+                    const newRow = document.createElement('div');
+                    newRow.className = "grid grid-cols-12 gap-2 items-center mb-2";
+                    newRow.innerHTML = `
+                        <input type="text" placeholder="Skill Name" class="col-span-6 border rounded px-2 py-1 text-sm text-gray-800 font-medium" />
+                        <input type="number" min="0" max="5" value="0" class="col-span-3 border rounded px-2 py-1 text-sm text-gray-800 font-medium" />
+                        <span class="col-span-3 text-sm text-gray-700">/5</span>
+                    `;
+                    skillsEdit.insertBefore(newRow, skillsEdit.querySelector('div.flex')); // Insert before buttons
+                });
+            };
+
+            // Call inside DOMContentLoaded init
+            setupSkillReportEvents();
+
+            // Get data from URL parameters or body attributes
+            const urlParams = new URLSearchParams(window.location.search);
+            const bodyElement = document.body;
+            
+            // Extract data from URL parameters or body data attributes
+            const candidateName = urlParams.get('candidate') || bodyElement.dataset.candidateName || 'Candidate Name';
+            const interviewerName = urlParams.get('interviewer') || bodyElement.dataset.interviewerName || 'Interviewer Name';
+            const totalTime = urlParams.get('time') || bodyElement.dataset.totalTime || '00:00:00';
+            const candidateStatus = urlParams.get('status') || bodyElement.dataset.candidateStatus || 'joined';
+            const sessionId = urlParams.get('session') || bodyElement.dataset.sessionId || '';
+
+            // Update page elements with the data
+            document.getElementById('candidateNameDisplay').textContent = candidateName;
+            document.getElementById('interviewerNameDisplay').textContent = interviewerName;
+            document.getElementById('reportTotalTime').textContent = totalTime;
+
+            // Set candidate status
+            
+
+            // Interactive Star Rating System
+            const setupInteractiveStarRatings = () => {
+                const starContainers = document.querySelectorAll('[data-category]');
+                starContainers.forEach(container => {
+                    const stars = container.querySelectorAll('.fa-star, .far.fa-star');
+                    const category = container.dataset.category;
+
+                    stars.forEach((star, index) => {
+                        const rating = index + 1;
+                        star.addEventListener('click', () => setStarRating(category, rating, container));
+                        star.addEventListener('mouseenter', () => highlightStars(container, rating));
+                    });
+
+                    container.addEventListener('mouseleave', () => resetStarDisplay(container));
+                });
+            };
+
+            const setStarRating = (category, rating, container) => {
+                const stars = container.querySelectorAll('.fa-star, .far.fa-star');
+                stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.classList.remove('far', 'text-gray-400', 'hover:text-yellow-300');
+                        star.classList.add('fas', 'text-yellow-400');
+                    } else {
+                        star.classList.remove('fas', 'text-yellow-400');
+                        star.classList.add('far', 'text-gray-400', 'hover:text-yellow-300');
+                    }
+                });
+                container.dataset.currentRating = rating;
+                updateFeedbackButtonStates();
+            };
+
+            const highlightStars = (container, rating) => {
+                const stars = container.querySelectorAll('.fa-star, .far.fa-star');
+                stars.forEach((star, index) => {
+                    if (index < rating) {
+                        star.classList.add('text-yellow-300');
+                    }
+                });
+            };
+
+            const resetStarDisplay = (container) => {
+                const currentRating = parseInt(container.dataset.currentRating) || 0;
+                const stars = container.querySelectorAll('.fa-star, .far.fa-star');
+                stars.forEach((star, index) => {
+                    star.classList.remove('text-yellow-300');
+                    if (index >= currentRating) {
+                        star.classList.add('text-gray-400');
+                    }
+                });
+            };
+
+            // Function to update feedback button states
+            const updateFeedbackButtonStates = () => {
+                const requiredCategories = ['solutionApproach', 'codingLanguage', 'codeCompleteness', 'useCaseCoverage', 'overallRating'];
+                
+                const allRated = requiredCategories.every(cat => {
+                    const container = document.querySelector(`[data-category="${cat}"]`);
+                    return container && (parseInt(container.dataset.currentRating) > 0);
+                });
+
+                const hireSelected = !!document.querySelector('input[name="hire"]:checked');
+                const canSubmit = allRated && hireSelected;
+                
+                const submitBtn = document.getElementById('submitFeedbackReportBtn');
+                if (submitBtn) {
+                    submitBtn.disabled = !canSubmit;
+                    submitBtn.classList.toggle('opacity-50', !canSubmit);
+                    submitBtn.classList.toggle('cursor-not-allowed', !canSubmit);
+                }
+            };
+
+            const handleSubmitFeedback = () => {
+                const getRating = (cat) => {
+                    const container = document.querySelector(`[data-category="${cat}"]`);
+                    return container ? parseInt(container.dataset.currentRating, 10) || 0 : 0;
+                };
+
+                const feedbackData = {
+                    token: sessionId, // <-- Fix: use 'token'
+                    candidateName: candidateName,
+                    interviewerName: interviewerName,
+                    totalTime: totalTime,
+                    solutionApproach: getRating('solutionApproach'),
+                    codingLanguage: getRating('codingLanguage'),
+                    codeCompleteness: getRating('codeCompleteness'),
+                    useCaseCoverage: getRating('useCaseCoverage'),
+                    overallRating: getRating('overallRating'),
+                    recommendToHire: document.querySelector('input[name="hire"]:checked')?.value || 'N/A',
+                    additionalComments: document.getElementById('additionalComments').value || ''
+                };
+
+                console.log("Submitting Feedback:", feedbackData);
+                
+                // Send to server
+                fetch('/submit-interview-feedback/', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]')?.value || ''
+                    },
+                    body: JSON.stringify(feedbackData)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showFeedbackSuccessPopup();
+                    } else {
+                        showNotification('Error submitting feedback: ' + data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showNotification('Error submitting feedback', 'error');
+                });
+            };
+
+            const handleSaveDraft = () => {
+                const getRating = (cat) => {
+                    const container = document.querySelector(`[data-category="${cat}"]`);
+                    return container ? parseInt(container.dataset.currentRating, 10) || 0 : 0;
+                };
+
+                const draftData = {
+                    sessionId: sessionId,
+                    candidateName: candidateName,
+                    interviewerName: interviewerName,
+                    solutionApproach: getRating('solutionApproach'),
+                    codingLanguage: getRating('codingLanguage'),
+                    codeCompleteness: getRating('codeCompleteness'),
+                    useCaseCoverage: getRating('useCaseCoverage'),
+                    overallRating: getRating('overallRating'),
+                    recommendToHire: document.querySelector('input[name="hire"]:checked')?.value || '',
+                    additionalComments: document.getElementById('additionalComments').value || '',
+                    isDraft: true
+                };
+
+                console.log("Saving Draft:", draftData);
+                
+                // Save to localStorage as backup
+                localStorage.setItem(`feedback_draft_${sessionId}`, JSON.stringify(draftData));
+                
+                // Show notification
+                showNotification('Draft saved successfully!', 'success');
+            };
+
+            // Popup helpers
+            const showFeedbackSuccessPopup = () => {
+                const popup = document.getElementById('feedbackSuccessPopup');
+                if (popup) popup.classList.remove('hidden');
+            };
+            
+            const hideFeedbackSuccessPopup = () => {
+                const popup = document.getElementById('feedbackSuccessPopup');
+                if (popup) popup.classList.add('hidden');
+            };
+
+            const showNotification = (message, type = 'info') => {
+                const notification = document.createElement('div');
+                notification.className = `fixed top-4 right-4 z-50 p-4 rounded-md shadow-lg text-white ${
+                    type === 'success' ? 'bg-green-500' : 
+                    type === 'error' ? 'bg-red-500' : 'bg-blue-500'
+                }`;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            };
+
+            // Back to Interview functionality
+            const handleBackToInterview = () => {
+                if (sessionId) {
+                    // Go back to interviewer interface with session token
+                    window.location.href = `/live-interview/?token=${sessionId}`;
+                } else {
+                    window.history.back();
+                }
+            };
+
+            // Event Listeners
+            const setupEventListeners = () => {
+                // Submit button
+                const submitFeedbackReportBtn = document.getElementById('submitFeedbackReportBtn');
+                submitFeedbackReportBtn?.addEventListener('click', handleSubmitFeedback);
+
+                // Save draft button
+                const saveDraftBtn = document.getElementById('saveDraftBtn');
+                saveDraftBtn?.addEventListener('click', handleSaveDraft);
+
+                // Back button
+                const backToInterviewBtn = document.getElementById('backToInterviewBtn');
+                backToInterviewBtn?.addEventListener('click', handleBackToInterview);
+
+                // Radio buttons for validation
+                document.querySelectorAll('input[name="hire"]').forEach(radio => {
+                    radio.addEventListener('change', updateFeedbackButtonStates);
+                });
+
+                // Success popup close button
+                const closeFeedbackPopupBtn = document.getElementById('closeFeedbackPopupBtn');
+                closeFeedbackPopupBtn?.addEventListener('click', () => {
+                    hideFeedbackSuccessPopup();
+                    // Redirect to dashboard or close window
+                    if (sessionId) {
+                        window.location.href = `/candidate/`;
+                    }
+                });
+            };
+
+            // Load draft if exists
+            const loadDraft = () => {
+                if (sessionId) {
+                    const draftData = localStorage.getItem(`feedback_draft_${sessionId}`);
+                    if (draftData) {
+                        try {
+                            const draft = JSON.parse(draftData);
+                            
+                            // Restore ratings
+                            Object.keys(draft).forEach(key => {
+                                if (key.includes('Approach') || key.includes('Language') || key.includes('Completeness') || key.includes('Coverage') || key.includes('Rating')) {
+                                    const rating = draft[key];
+                                    if (rating > 0) {
+                                        const container = document.querySelector(`[data-category="${key}"]`);
+                                        if (container) {
+                                            setStarRating(key, rating, container);
+                                        }
+                                    }
+                                }
+                            });
+                            
+                            // Restore recommendation
+                            if (draft.recommendToHire) {
+                                const radio = document.querySelector(`input[name="hire"][value="${draft.recommendToHire}"]`);
+                                if (radio) radio.checked = true;
+                            }
+                            
+                            // Restore comments
+                            if (draft.additionalComments) {
+                                document.getElementById('additionalComments').value = draft.additionalComments;
+                            }
+                            
+                            showNotification('Draft loaded successfully!', 'info');
+                        } catch (e) {
+                            console.error('Error loading draft:', e);
+                        }
+                    }
+                }
+            };
+            // Initialize everything
+            setupInteractiveStarRatings();
+            setupEventListeners();
+            updateFeedbackButtonStates();
+            loadDraft();
+        });
+    </script>
+</body>
+</html>

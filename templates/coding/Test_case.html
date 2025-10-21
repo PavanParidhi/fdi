@@ -1,0 +1,372 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="api-base" content="{{ request.scheme }}://{{ request.get_host }}">
+  <title>Feature 2 - Add Test Cases</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f9fafc; font-size: 14px; padding-top: 100px; }
+.top-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 10; background-color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.brand-title { background-color: #1d2686; color: #fff; font-size: 20px; padding: 10px 20px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.brand-title-text { color: #fff; font-size: 20px; font-weight: bold; text-decoration: none; }
+.header { display: flex; justify-content: space-between; align-items: center; padding: 4px 20px; border-bottom: 1px solid #eee; }
+.breadcrumb { display: flex; align-items: center; gap: 0; font-size: 12px; color: #999; }
+.breadcrumb-link { padding: 5px 0; cursor: pointer; color: #1d2686; font-size: 12px; transition: 0.2s ease; }
+.breadcrumb-heading { text-decoration: none; padding: 5px 0; cursor: pointer; color: #999; font-size: 12px; transition: 0.2s ease; }
+.button-row { display: flex; justify-content: space-between; padding: 10px 20px; align-items: center; background: #fff; border-bottom: 1px solid #ddd; width: 100%; }
+.steps-row { display: flex; justify-content: space-between; flex-grow: 1; margin: 0; padding: 0 10px; }
+.step-tab { padding: 8px 14px; border-radius: 20px; background: #eee; cursor: pointer; font-size: 12px; white-space: nowrap; }
+.step-tab.active { background: #1d2686; color: white; font-weight: bold; }
+.cancel-btn { background: gray; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.primary-btn { background: #1d2686; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.section { background: #fff; padding: 20px; margin: 20px 0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.add-test-case-btn { margin-top: 15px; background-color: #2196F3; color: #fff; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+.test-case-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+.test-case-table th, .test-case-table td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+.test-case-table th { background: #eee; }
+.test-case-table td button { background-color: #1d2686; color: white; padding: 4px 8px; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px; font-size: 12px; }
+.test-case-table td button:last-child { background-color: #f44336; }
+.modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 999; }
+.modal-content { background: white; padding: 20px; border-radius: 8px; width: 700px; max-width: 90%; box-shadow: 0 2px 8px rgba(0,0,0,0.3); position: relative; }
+.modal-close { position: absolute; top: 10px; right: 15px; font-size: 18px; cursor: pointer; }
+.modal-row { display: flex; gap: 20px; margin-bottom: 15px; }
+.modal-group { flex: 1; }
+.upload-link { font-size: 12px; float: right; color: #007bff; cursor: pointer; }
+.required-star { color: red; margin-left: 2px; }
+.custom-message-overlay { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(0,0,0,0.18); z-index: 9998; }
+.custom-message-box { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; color: #222; border-radius: 12px; padding: 32px 32px 24px 32px; z-index: 9999; min-width: 320px; max-width: 90vw; font-size: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.18); text-align: center; border: none; }
+/* Profile Menu Styles */
+.profile-menu-container { position: relative; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #fff; font-weight: bold; }
+.profile-avatar { width: 28px; height: 28px; border-radius: 50%; background-color: #e0e0e0; color: #1d2686; display: flex; justify-content: center; align-items: center; font-size: 12px; text-transform: uppercase; }
+.profile-dropdown { position: absolute; top: 100%; right: 0; background-color: #fff; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); border-radius: 8px; overflow: hidden; min-width: 200px; display: none; z-index: 100; margin-top: 8px; font-family: 'Inter', sans-serif; }
+.profile-dropdown.show { display: block; }
+.profile-dropdown-header { padding: 8px 12px; background-color: #f0f2f5; border-bottom: 1px solid #eee; font-weight: 600; color: #333; }
+.profile-dropdown-header span { font-size: 14px; }
+.profile-dropdown-header small { color: #666; font-weight: 400; font-size: 11px; }
+.profile-dropdown-item { padding: 8px 12px; display: flex; align-items: center; gap: 8px; text-decoration: none; color: #333; font-weight: 500; font-size: 12px; transition: background-color 0.2s; }
+.profile-dropdown-item:hover { background-color: #f5f5f5; }
+.profile-dropdown-item i { color: #1d2686; }
+  </style>
+</head>
+<body>
+  <div class="top-header">
+    <div class="brand-title">
+      <a href="/home/" class="brand-title-text" style="text-decoration: none;">FDI</a>
+      <div class="profile-menu-container" id="profileMenuContainer">
+        <div class="profile-avatar">
+          {% if employer %}
+            {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+          {% else %}
+            G
+          {% endif %}
+        </div>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-dropdown-header">
+            {% if employer %}
+              <span>{{ employer.first_name }}</span><br>
+              <small>{{ employer.email }}</small><br>
+              <small>{{ employer.organization_name }}</small>
+            {% else %}
+              <span>Guest</span><br>
+              <small>Not Logged In</small>
+            {% endif %}
+          </div>
+          <a href="/company-profile/" class="profile-dropdown-item">
+            <i class="fas fa-building"></i> Company Profile
+          </a>
+          <a href="/team-members/" class="profile-dropdown-item">
+            <i class="fas fa-users"></i> Team Members
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-envelope"></i> Email Templates
+          </a>
+          <a href="/question-library/" class="profile-dropdown-item">
+            <i class="fas fa-question-circle"></i> Connect Question Library
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-chart-bar"></i> Plan Usage
+          </a>
+          <a href="/setting/" class="profile-dropdown-item">
+            <i class="fas fa-cog"></i> Setting Options
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-user-circle"></i> My Account
+          </a>
+          <a href="/logout/" class="profile-dropdown-item">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="header">
+      <div class="breadcrumb">
+        <span class="breadcrumb-link" onclick="history.back()">Back</span>
+        <span style="display:inline-block; width:8px;"></span>
+        <a href="#" class="breadcrumb-heading">SUMMARY</a>
+        <span style="margin: 0 4px; color: #ccc;">&gt;</span>
+        <span style="font-weight: bold; color: #1d2686;">QUESTION</span>
+        <span style="margin: 0 4px; color: #ccc;">&gt;</span>
+        <a href="#" class="breadcrumb-heading">INVITE OPTIONS</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="button-row">
+    <div style="margin-bottom: 0px; margin-right: 20px; display: flex; align-items: center;">
+      <label style="display: inline-block; margin-bottom: 0; margin-right: 5px;">Question Type:</label>
+      <span style="font-weight: bold; color: #1d2686;">Coding</span>
+    </div>
+    <div class="steps-row">
+      <div class="step-tab" onclick="goBackToQuestionDetails()" style="cursor: pointer;" data-target="add-question-details"><i class="fas fa-file-alt"></i> 1. ADD QUESTION DETAILS</div>
+      <div class="step-tab active" data-target="add-test-cases"><i class="fas fa-vials"></i> 2. ADD TEST CASES</div>
+      <div class="step-tab" data-target="select-language"><i class="fas fa-code"></i> 3. SELECT LANGUAGE</div>
+    </div>
+    <div>
+      <button class="cancel-btn" onclick="cancelAndClear()">Cancel</button>
+      <button id="proceedToFeature3Btn" class="primary-btn">Save & Proceed</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <p><strong>EVALUATION MODE :</strong>
+      <input type="radio" name="eval" value="Auto evaluate" checked> Auto Evaluate
+      <input type="radio" name="eval" value="Manual evaluation"> Manual Evaluation
+    </p>
+    <table class="test-case-table" id="testCaseTable">
+      <thead>
+        <tr>
+          <th>Sr.No</th><th>Description</th><th>Input</th><th>Output</th><th>Categories</th><th>Options</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <button class="add-test-case-btn" id="addTestCaseMainBtn" onclick="openTestCaseModal()">ADD TEST CASE</button>
+  </div>
+
+  <div class="modal" id="testCaseModal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="closeTestCaseModal()">&times;</span>
+      <h3>Add Test Cases</h3>
+      <div class="modal-row">
+        <div class="modal-group">
+          <label for="input-data">Input<span class="required-star">*</span> <span class="upload-link" onclick="document.getElementById('inputFileInput').click()">UPLOAD FILE</span></label>
+          <input type="file" id="inputFileInput" style="display: none;" onchange="handleExcelUpload(event, 'input')" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+          <textarea id="input-data" rows="3" placeholder="Enter Input Data" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;"></textarea>
+        </div>
+        <div class="modal-group">
+          <label for="output-data">Output<span class="required-star">*</span> <span class="upload-link" onclick="document.getElementById('outputFileInput').click()">UPLOAD FILE</span></label>
+          <input type="file" id="outputFileInput" style="display: none;" onchange="handleExcelUpload(event, 'output')" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+          <textarea id="output-data" rows="3" placeholder="Enter Output Data" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;"></textarea>
+        </div>
+      </div>
+      <div class="modal-row">
+        <div class="modal-group">
+          <label for="test-description">Description</label>
+          <input type="text" id="test-description" placeholder="Enter Description" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;" />
+        </div>
+        <div class="modal-group">
+          <label for="test-categories">Categories</label>
+          <select id="test-categories" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:5px;">
+            <option value="">Select Category</option>
+            <option value="Basic cases">Basic Cases</option>
+            <option value="Boundary cases">Boundary Cases</option>
+            <option value="Dependent cases">Dependent Cases</option>
+            <option value="Functional cases">Functional Cases</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="add-test-case-btn" id="addTestCaseModalBtn">ADD TEST CASE</button>
+        <button class="add-test-case-btn" id="updateTestCaseModalBtn" style="display:none;">UPDATE TEST CASE</button>
+        <button class="add-test-case-btn" id="deleteTestCaseModalBtn" style="display:none; background:#f44336;">DELETE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+let testCaseCounter = 0;
+let editingTestCaseIndex = -1;
+
+// SheetJS loader (on demand)
+(function loadSheetJS(){ if(!window.XLSX){ var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; document.head.appendChild(s);} })();
+
+function showMessageBox(message) {
+  document.querySelectorAll('.custom-message-box').forEach(b => b.remove());
+  document.querySelectorAll('.custom-message-overlay').forEach(o => o.remove());
+  const overlay = document.createElement('div'); overlay.className = 'custom-message-overlay';
+  const box = document.createElement('div'); box.className = 'custom-message-box';
+  const msgDiv = document.createElement('div'); msgDiv.style.marginBottom = '18px'; msgDiv.innerHTML = message;
+  const ok = document.createElement('button'); ok.textContent = 'OK'; ok.style.padding = '8px 28px'; ok.style.background = '#1d2686'; ok.style.color = '#fff'; ok.style.border = 'none'; ok.style.borderRadius = '6px'; ok.onclick = () => { box.remove(); overlay.remove(); };
+  box.appendChild(msgDiv); box.appendChild(ok);
+  document.body.appendChild(overlay); document.body.appendChild(box);
+}
+
+function handleExcelUpload(event, type) {
+  const file = event.target.files[0]; if (!file) return; if (!window.XLSX) { alert('Excel parsing library not loaded.'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e){ const data = new Uint8Array(e.target.result); const workbook = XLSX.read(data, { type: 'array' }); const firstSheetName = workbook.SheetNames[0]; const worksheet = workbook.Sheets[firstSheetName]; const json = XLSX.utils.sheet_to_json(worksheet, { header: 1 }); const text = json.map(row => row.join('\t')).join('\n'); if (type==='input'){ document.getElementById('input-data').value = text; } else { document.getElementById('output-data').value = text; } };
+  reader.readAsArrayBuffer(file); event.target.value='';
+}
+
+function openTestCaseModal(editRow = null) {
+  document.getElementById('testCaseModal').style.display = 'flex';
+  const addBtn = document.getElementById('addTestCaseModalBtn');
+  const updateBtn = document.getElementById('updateTestCaseModalBtn');
+  const deleteBtn = document.getElementById('deleteTestCaseModalBtn');
+  if (editRow) {
+    editingTestCaseIndex = editRow.rowIndex - 1;
+    const cells = editRow.children;
+    document.getElementById('input-data').value = cells[2].querySelector('pre').textContent;
+    document.getElementById('output-data').value = cells[3].querySelector('pre').textContent;
+    document.getElementById('test-description').value = cells[1].textContent === 'N/A' ? '' : cells[1].textContent;
+    document.getElementById('test-categories').value = cells[4].textContent === 'N/A' ? '' : cells[4].textContent;
+    addBtn.style.display = 'none'; updateBtn.style.display = 'inline-block'; deleteBtn.style.display = 'inline-block';
+    updateBtn.onclick = () => updateTestCaseInTable(editRow);
+    deleteBtn.onclick = () => deleteTestCaseFromModal(editRow);
+  } else {
+    editingTestCaseIndex = -1; document.getElementById('input-data').value = ''; document.getElementById('output-data').value = ''; document.getElementById('test-description').value = ''; document.getElementById('test-categories').value = '';
+    addBtn.style.display = 'inline-block'; updateBtn.style.display = 'none'; deleteBtn.style.display = 'none'; addBtn.onclick = addTestCaseToTable;
+  }
+}
+function closeTestCaseModal(){ document.getElementById('testCaseModal').style.display = 'none'; document.getElementById('input-data').value=''; document.getElementById('output-data').value=''; document.getElementById('test-description').value=''; document.getElementById('test-categories').value=''; editingTestCaseIndex=-1; }
+
+function escapeHtml(text){ if (typeof text !== 'string') return text; const map={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#039;'}; return text.replace(/[&<>"']/g, function(m){return map[m];}); }
+
+function addTestCaseToTable() {
+  const tableBody = document.querySelector('.test-case-table tbody');
+  const inputData = document.getElementById('input-data').value; const outputData = document.getElementById('output-data').value; const description = document.getElementById('test-description').value; const categories = document.getElementById('test-categories').value;
+  if (!inputData.trim() || !outputData.trim()) { showMessageBox('Input and Output Data Are Required For A Test Case.'); return; }
+  testCaseCounter++;
+  const newRow = document.createElement('tr');
+  newRow.innerHTML = '<td>' + testCaseCounter + '</td>' +
+    '<td>' + (description || 'N/A') + '</td>' +
+    '<td><pre>' + escapeHtml(inputData) + '</pre></td>' +
+    '<td><pre>' + escapeHtml(outputData) + '</pre></td>' +
+    '<td>' + (categories || 'N/A') + '</td>' +
+    '<td><button onclick="editTestCase(this)">Edit</button><button onclick="deleteTestCase(this)">Delete</button></td>';
+  tableBody.appendChild(newRow);
+  closeTestCaseModal(); showMessageBox('Test Case Added Successfully.'); reindexTestCases();
+}
+
+function updateTestCaseInTable(rowToUpdate){
+  const inputData = document.getElementById('input-data').value; const outputData = document.getElementById('output-data').value; const description = document.getElementById('test-description').value; const categories = document.getElementById('test-categories').value;
+  if (!inputData.trim() || !outputData.trim()) { showMessageBox('Input and Output data Are Required For A Test Case.'); return; }
+  rowToUpdate.children[1].textContent = description || 'N/A';
+  rowToUpdate.children[2].querySelector('pre').textContent = inputData;
+  rowToUpdate.children[3].querySelector('pre').textContent = outputData;
+  rowToUpdate.children[4].textContent = categories || 'N/A';
+  closeTestCaseModal(); showMessageBox('Test Case Updated Successfully.');
+}
+
+function reindexTestCases(){ const rows = document.querySelectorAll('.test-case-table tbody tr'); rows.forEach((row, idx) => row.children[0].textContent = idx + 1); testCaseCounter = rows.length; }
+function editTestCase(btn){ const row = btn.closest('tr'); openTestCaseModal(row); }
+function deleteTestCase(btn){ const row = btn.closest('tr'); row.remove(); reindexTestCases(); showMessageBox('Test Case Deleted successfully.'); }
+function deleteTestCaseFromModal(rowToUpdate){ rowToUpdate.remove(); closeTestCaseModal(); reindexTestCases(); showMessageBox('Test Case Deleted Successfully.'); }
+
+function clearTestCases(){ const tableBody = document.querySelector('#testCaseTable tbody'); if (tableBody){ tableBody.innerHTML=''; } testCaseCounter=0; }
+
+function goBackToQuestionDetails() {
+  // Don't clear sessionStorage, just go back
+  window.location.href = '/coding/question-creation/';
+}
+
+function cancelAndClear() {
+  if (confirm('Are you sure you want to cancel? All data will be lost.')) {
+    sessionStorage.removeItem('codingQuestionData');
+    clearTestCases();
+    window.location.href = '/coding-assessment/';
+  }
+}
+
+function collectAllQuestionData() {
+  // Get question details from sessionStorage
+  const questionDataStr = sessionStorage.getItem('codingQuestionData');
+  if (!questionDataStr) {
+    showMessageBox('Question details not found. Please go back and fill in question details first.');
+    return null;
+  }
+  
+  const questionData = JSON.parse(questionDataStr);
+  
+  // Collect test cases
+  const testCases = [];
+  const rows = document.querySelectorAll('#testCaseTable tbody tr');
+  rows.forEach((row, idx) => {
+    const cells = row.children;
+    testCases.push({
+      description: cells[1].textContent === 'N/A' ? '' : cells[1].textContent,
+      input_data: cells[2].querySelector('pre').textContent,
+      output_data: cells[3].querySelector('pre').textContent,
+      categories: cells[4].textContent === 'N/A' ? '' : cells[4].textContent,
+      weightage: 1.0,
+      is_hidden: idx >= 2
+    });
+  });
+  
+  // Get evaluation mode
+  const evaluationMode = document.querySelector('input[name="eval"]:checked')?.value || 'Auto evaluate';
+  
+  // Combine all data
+  return {
+    ...questionData,
+    test_cases: testCases,
+    evaluation_mode: evaluationMode
+  };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Profile dropdown functionality
+  const profileMenuContainer = document.getElementById('profileMenuContainer');
+  const profileDropdown = document.getElementById('profileDropdown');
+  
+  if (profileMenuContainer) {
+    profileMenuContainer.addEventListener('click', function(event) {
+      event.stopPropagation();
+      if (profileDropdown) profileDropdown.classList.toggle('show');
+    });
+  }
+  
+  // Hide dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    if (profileMenuContainer && !profileMenuContainer.contains(event.target)) {
+      if (profileDropdown) profileDropdown.classList.remove('show');
+    }
+  });
+  
+  // Evaluation mode toggle
+  const evalRadios = document.querySelectorAll('input[name="eval"]');
+  function toggle(){ const auto = document.querySelector('input[name="eval"][value="Auto evaluate"]'); const table = document.getElementById('testCaseTable'); const addBtn = document.getElementById('addTestCaseMainBtn'); if(auto && auto.checked){ table.style.display = 'table'; addBtn.style.display = 'inline-block'; } else { table.style.display = 'none'; addBtn.style.display = 'none'; } }
+  evalRadios.forEach(r => r.addEventListener('change', toggle)); toggle();
+  document.getElementById('proceedToFeature3Btn').addEventListener('click', () => {
+    const autoEvaluateRadio = document.querySelector('input[name="eval"][value="Auto evaluate"]');
+    if (autoEvaluateRadio && autoEvaluateRadio.checked) {
+      const testCaseRows = document.querySelectorAll('#testCaseTable tbody tr');
+      if (testCaseRows.length === 0) { 
+        showMessageBox('Please Add At Least One Test Case Before Proceeding.'); 
+        return; 
+      }
+    }
+    
+    // Collect all data and save
+    const completeData = collectAllQuestionData();
+    if (!completeData) return;
+    
+    // Save complete data back to sessionStorage for next step
+    sessionStorage.setItem('codingQuestionData', JSON.stringify(completeData));
+    
+  
+    setTimeout(() => {
+      window.location.href = '/coding/allowed-languages/';
+    }, 1500);
+  });
+});
+  </script>
+</body>
+</html>
+

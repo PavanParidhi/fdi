@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDI Assessment Platform</title>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts: Inter & Fira Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* General body styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5; /* Light gray background */
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Utility Classes */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-grow { flex-grow: 1; }
+        .flex-shrink-0 { flex-shrink: 0; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-1 { gap: 0.25rem; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .gap-6 { gap: 1.5rem; }
+        .p-1 { padding: 0.25rem; }
+        .p-2 { padding: 0.5rem; }
+        .p-3 { padding: 0.75rem; }
+        .p-4 { padding: 1rem; }
+        .p-8 { padding: 2rem; }
+        .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
+        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+        .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+        .pt-1 { padding-top: 0.25rem; }
+        .pt-2 { padding-top: 0.5rem; }
+        .pb-1 { padding-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mt-6 { margin-top: 1.5rem; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .h-screen { height: 100vh; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-auto { overflow: auto; }
+        .overflow-y-auto { overflow-y: auto; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .fixed { position: fixed; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-50 { z-index: 50; }
+        .hidden { display: none; }
+        .block { display: block; }
+        .rounded-lg { border-radius: 0.5rem; }
+        .rounded-md { border-radius: 0.375rem; }
+        .rounded { border-radius: 0.25rem; }
+        .rounded-t-lg { border-top-left-radius: 0.5rem; border-top-right-radius: 0.5rem; }
+        .border { border: 1px solid; }
+        .border-t { border-top: 1px solid; }
+        .border-b { border-bottom: 1px solid; }
+        .shadow-sm { box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+        .shadow-xl { box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+        .cursor-pointer { cursor: pointer; }
+        .cursor-not-allowed { cursor: not-allowed; }
+        .transition-colors { transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out; }
+        .pointer-events-none { pointer-events: none; }
+        .appearance-none { appearance: none; }
+        .focus\:outline-none:focus { outline: none; }
+        .focus\:ring-2:focus { box-shadow: 0 0 0 2px; }
+        .focus\:border-transparent:focus { border-color: transparent; }
+        .font-mono { font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .text-xs { font-size: 0.75rem; line-height: 1rem; }
+        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+        .text-base { font-size: 1rem; line-height: 1.5rem; }
+        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+        .leading-relaxed { line-height: 1.625; }
+        .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .whitespace-pre-wrap { white-space: pre-wrap; }
+        .-translate-y-1\/2 { transform: translateY(-50%); }
+        .max-w-sm { max-width: 24rem; }
+        .space-y-4 > :not([hidden]) ~ :not([hidden]) { margin-top: 1rem; }
+
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            padding: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            flex-shrink: 0;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-left: 0.25rem;
+            padding-right: 0.25rem;
+        }
+
+        .header-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        .timer-display {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #e6e8ec;
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+
+        .header-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #e5e7eb;
+            padding-top: 0.25rem;
+            padding-left: 0.25rem;
+            padding-right: 0.25rem;
+        }
+
+        .content-tabs {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Button Styles */
+        .btn {
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.375rem;
+            transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .btn-submit {
+            background-color: #059669;
+            color: white;
+            padding: 0.375rem 0.75rem;
+        }
+
+        .btn-submit:hover {
+            background-color: #047857;
+        }
+
+        .btn-primary {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+
+        .btn-secondary:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        /* Tab Styles */
+        .tab {
+            font-size: 0.875rem;
+            padding-bottom: 0.25rem;
+            color: #6b7280;
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .tab:hover {
+            color: #374151;
+        }
+
+        /* Form Styles */
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select {
+            appearance: none;
+            background-color: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+
+        .select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #3b82f6;
+            border-color: transparent;
+        }
+
+        .select-icon {
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-size: 0.75rem;
+            pointer-events: none;
+        }
+
+        /* Main Layout */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            gap: 0.5rem;
+            overflow: hidden;
+            padding: 0.5rem;
+            position: relative;
+        }
+
+        .left-panel {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            width: 35%;
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            width: 65%;
+        }
+
+        /* Question Tabs */
+        .question-tabs {
+            flex-shrink: 0;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+        }
+
+        .question-tab {
+            flex: 1;
+            text-align: center;
+            font-size: 0.875rem;
+            padding: 0.5rem;
+            color: #6b7280;
+            border-top-left-radius: 0.5rem;
+            border-top-right-radius: 0.5rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+
+        .question-content {
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+            padding-top: 0.5rem;
+        }
+
+        .question-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #374151;
+        }
+
+        .question-description {
+            color: #4b5563;
+            font-size: 0.875rem;
+            line-height: 1.625;
+            white-space: pre-wrap;
+        }
+
+        .test-case-section {
+            margin-top: 1rem;
+        }
+
+        .test-case-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .test-case-container {
+            background-color: #f9fafb;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #e5e7eb;
+        }
+
+        .test-case-container > div {
+            margin-top: 1rem;
+        }
+
+        .test-case-container > div:first-child {
+            margin-top: 0;
+        }
+
+        .test-case-header {
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .test-case-label {
+            display: block;
+            font-size: 0.75rem;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .test-case-code {
+            width: 100%;
+            background-color: #e5e7eb;
+            color: #374151;
+            border-radius: 0.25rem;
+            padding: 0.5rem;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+
+        .hint-section {
+            margin-top: 1rem;
+        }
+
+        .hint-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .hint-content {
+            background-color: #fefce8;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #fcd34d;
+            font-size: 0.875rem;
+            color: #92400e;
+        }
+
+        /* Schema Styles */
+        .schema-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .schema-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .schema-refresh {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .schema-refresh:hover {
+            color: #1d4ed8;
+        }
+
+        .schema-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .schema-table-container {
+            background-color: #f3f4f6;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            border: 1px solid #d1d5db;
+        }
+
+        .schema-table-title {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #2563eb;
+        }
+
+        .schema-table {
+            width: 100%;
+            text-align: left;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+        }
+
+        .schema-table thead {
+            background-color: #e5e7eb;
+        }
+
+        .schema-table th, .schema-table td {
+            padding: 0.5rem;
+        }
+
+        .schema-table tbody tr {
+            border-top: 1px solid #d1d5db;
+        }
+
+        /* Editor Styles */
+        .editor-container {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            height: 65%;
+        }
+
+        .console-container {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-top: 0.5rem;
+            height: 35%;
+        }
+
+        .console-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #374151;
+            padding-bottom: 0.25rem;
+            flex-shrink: 0;
+        }
+
+        .console-output {
+            background-color: #1f2937;
+            height: 100%;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.875rem;
+            color: #d1d5db;
+            overflow: auto;
+        }
+
+        .console-output pre {
+            color: #6b7280;
+        }
+
+        .console-output .text-yellow-400 {
+            color: #fbbf24;
+        }
+
+        .console-output .text-green-400 {
+            color: #34d399;
+        }
+
+        /* Color Classes */
+        .text-gray-300 { color: #d1d5db; }
+        .text-gray-500 { color: #6b7280; }
+        .text-gray-600 { color: #4b5563; }
+        .text-gray-700 { color: #374151; }
+        .text-gray-800 { color: #1f2937; }
+        .text-blue-600 { color: #2563eb; }
+        .text-yellow-800 { color: #92400e; }
+        .bg-gray-50 { background-color: #f9fafb; }
+        .bg-gray-100 { background-color: #f3f4f6; }
+        .bg-gray-200 { background-color: #e5e7eb; }
+        .bg-yellow-50 { background-color: #fefce8; }
+        .border-gray-200 { border-color: #e5e7eb; }
+        .border-gray-300 { border-color: #d1d5db; }
+        .border-yellow-200 { border-color: #fcd34d; }
+        .focus\:ring-blue-500:focus { box-shadow: 0 0 0 2px #3b82f6; }
+
+        /* Code highlighting */
+        .inline-code {
+            background-color: #e5e7eb;
+            color: #374151;
+            padding: 0.125rem 0.25rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+        
+        /* Custom scrollbar for the question panel */
+        .panel-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .panel-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+            border-radius: 10px;
+        }
+        .panel-scrollbar::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+        .panel-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #aaa;
+        }
+
+        /* Custom scrollbar for editor and console areas */
+        .editor-console-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .editor-console-scrollbar::-webkit-scrollbar-track {
+            background: #2b3647;
+            border-radius: 10px;
+        }
+        .editor-console-scrollbar::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            border-radius: 10px;
+        }
+        .editor-console-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #718096;
+        }
+
+        /* Styling for active tabs */
+        .tab.active {
+            border-bottom: 2px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        .question-tab.active {
+            background-color: #eef2ff;
+            color: #3b82f6;
+            font-weight: 600;
+        }
+        
+        /* Core Editor Styles */
+        .editor-wrapper {
+            display: flex;
+            overflow: hidden; 
+            position: relative;
+            background-color: #1f2937;
+            height: 100%;
+            border-radius: 0.5rem;
+        }
+
+        #line-numbers-container {
+            font-family: 'Fira Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5; 
+            text-align: right;
+            padding: 1rem 0.5rem; 
+            color: #d1d5db; /* White color for line numbers */
+            background-color: #1f2937;
+            user-select: none;
+            border-right: 1px solid #374151;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        #code-editor {
+            font-family: 'Fira Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.5; 
+            padding: 1rem; 
+            color: #d1d5db;
+            background-color: transparent;
+            border: none;
+            outline: none;
+            resize: none;
+            width: 100%;
+            height: 100%;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow: auto;
+            z-index: 2;
+            position: relative;
+        }
+
+        #current-line-highlight {
+            position: absolute;
+            background-color: #2a313c;
+            pointer-events: none;
+            z-index: 0;
+            transition: top 0.05s ease-out;
+        }
+
+        /* Tab content display settings */
+        .tab-content { display: none; }
+        .tab-content.active { display: flex; flex-direction: column; height: 100%; }
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header style="background-color: #1d2686">
+        <div class="header-top">
+            <h1 class="header-title" style="color: white">FDI</h1>
+            <div class="flex items-center gap-4">
+                <div id="timerDisplay" class="timer-display">
+                    <i class="fa-regular fa-clock"></i>
+                    <span>00:00:00</span>
+                </div>
+                 <button id="submitCodeBtn" class="btn btn-submit">Submit</button>
+            </div>
+        </div>
+    </header>
+    <div class="header-bottom">
+            <!-- Content Tabs moved to header -->
+            <div class="content-tabs">
+                 <button class="tab active" data-tab="questionBank">Question</button>
+                 <button class="tab" data-tab="schema">Schema</button>
+            </div>
+            <div class="header-controls">
+                <div class="select-wrapper">
+                    <select id="languageSelect" class="select">
+                        <!-- Options will be populated by JS -->
+                    </select>
+                    <i class="fas fa-chevron-down select-icon"></i>
+                </div>
+                <button id="runAllTestsBtn" class="btn btn-secondary" disabled title="This feature is not yet enabled.">Run All Test Cases</button>
+                <button id="runCodeBtn" class="btn btn-primary">Run Code</button>
+            </div>
+        </div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+        <!-- Left Panel: Questions/Schema -->
+        <div id="left-panel" class="left-panel">
+            <!-- Question Tabs -->
+            <div id="question-tabs-container" class="question-tabs">
+                <!-- Dynamically generated question tabs will appear here -->
+            </div>
+            
+            <div class="question-content">
+                <div id="questionBank" class="tab-content active panel-scrollbar">
+                    <h2 id="question-title" class="question-title"></h2>
+                    <div id="question-description" class="question-description"></div>
+                    <div id="testCaseContainer" class="test-case-section"></div>
+                    <div id="hintContainer" class="hint-section"></div>
+                </div>
+                <div id="schema" class="tab-content panel-scrollbar">
+                    <div class="schema-header">
+                        <h3 class="schema-title">Database Schema</h3>
+                        <button id="refreshSchemaBtn" class="schema-refresh"><i class="fas fa-sync-alt"></i> Refresh</button>
+                    </div>
+                    <div id="schemaContainer" class="schema-container"><p class="text-gray-500">Schema will appear here for SQL.</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel: Code Editor and Console -->
+        <div id="right-panel" class="right-panel">
+            <!-- Code Editor Section -->
+            <div id="editor-container" class="editor-container">
+                <div class="flex-grow editor-wrapper relative">
+                    <div id="current-line-highlight"></div>
+                    <div id="line-numbers-container"></div>
+                    <textarea id="code-editor" class="editor-console-scrollbar" spellcheck="false"></textarea>
+                </div>
+            </div>
+            
+            <!-- Console/Output Section -->
+            <div id="console-container" class="console-container">
+                <h2 class="console-title">Console</h2>
+                <div class="flex-grow overflow-hidden">
+                    <div id="output" class="console-output">
+                        <pre class="text-gray-500">> Your code output will appear here. Click "Run Code" to start.</pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- LANGUAGE DEFINITIONS ---
+        const languages = {
+            "c": { name: "C (GCC 9.2.0)", demoCode: `#include <stdio.h>\n\nint main() {\n    printf("Hello, C!\\n");\n    return 0;\n}` },
+            "cpp": { name: "C++ (GCC 9.2.0)", demoCode: `#include <iostream>\n\nint main() {\n    std::cout << "Hello, C++!" << std::endl;\n    return 0;\n}` },
+            "java11": { name: "Java (JDK 11.0.4)", demoCode: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Java!");\n    }\n}` },
+            "python3": { name: "Python (3.8.1)", demoCode: `def solve():\n    print("Hello, Python!")\n\nsolve()` },
+            "sql": { name: "SQL (SQLite 3.27.2)", demoCode: `SELECT 'Hello, SQL!' AS message;` },
+            "javascript": { name: "JavaScript (Node.js 12.14.0)", demoCode: `function solve() {\n    console.log("Hello, JavaScript!");\n}\n\nsolve();` },
+            "php": { name: "PHP (7.4.1)", demoCode: `<?php\n\necho "Hello, PHP!";\n\n?>` },
+            "typescript": { name: "TypeScript (3.7.4)", demoCode: `function solve(): void {\n    console.log("Hello, TypeScript!");\n}\n\nsolve();` }
+        };
+
+        const allLanguages = {
+            ...languages,
+            "java8": { name: "Java 8 (OpenJDK 1.8.0)", demoCode: languages.java11.demoCode },
+            "python27": { name: "Python (2.7.17)", demoCode: `def solve():\n    print "Hello, Python 2!"\n\nsolve()` }
+        };
+
+        // --- MOCK DATA FOR QUESTIONS (with hints) ---
+        const questionsData = {};
+
+        // Load question data from sessionStorage if available
+        function loadQuestionDataFromSession() {
+            const previewData = sessionStorage.getItem('previewQuestionData');
+            if (previewData) {
+                try {
+                    const data = JSON.parse(previewData);
+                    
+                    // Convert the data to the expected format
+                    questionsData[1] = {
+                        title: data.title || "Untitled Question",
+                        description: data.description || "No description provided.",
+                        testCases: (data.test_cases || []).map(tc => ({
+                            input: tc.input_data || "",
+                            expected_output: tc.output_data || ""
+                        })),
+                        hint: data.hint || ""
+                    };
+                    
+                    console.log('Loaded question data:', questionsData);
+                    return true;
+                } catch (e) {
+                    console.error('Error parsing preview data:', e);
+                }
+            }
+            return false;
+        }
+
+        // --- DOM ELEMENTS ---
+        const languageSelect = document.getElementById('languageSelect');
+        const codeEditor = document.getElementById('code-editor');
+        const lineNumbersContainer = document.getElementById('line-numbers-container');
+        const highlightElement = document.getElementById('current-line-highlight');
+        const runCodeBtn = document.getElementById('runCodeBtn');
+        const outputDiv = document.getElementById('output');
+        const schemaContainer = document.getElementById('schemaContainer');
+        const refreshSchemaBtn = document.getElementById('refreshSchemaBtn');
+        const questionTabsContainer = document.getElementById('question-tabs-container');
+        const questionTitleEl = document.getElementById('question-title');
+        const questionDescriptionEl = document.getElementById('question-description');
+        const testCaseContainerEl = document.getElementById('testCaseContainer');
+        const hintContainerEl = document.getElementById('hintContainer');
+
+        // --- STATE ---
+        let currentLanguageKey = "python3";
+        let timerInterval = null;
+
+        // --- UTILITY & PREPARATION FUNCTIONS ---
+        function escapeHtml(text) {
+            if (typeof text !== 'string') return text;
+            return text.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[m]);
+        }
+
+        function updateLineNumbers() {
+            const lineCount = codeEditor.value.split('\n').length;
+            lineNumbersContainer.innerHTML = Array.from({ length: lineCount }, (_, i) => `<div>${i + 1}</div>`).join('');
+            updateHighlight();
+        }
+
+        function updateHighlight() {
+            const styles = window.getComputedStyle(codeEditor);
+            const lineHeight = parseFloat(styles.lineHeight);
+            const paddingTop = parseFloat(styles.paddingTop);
+            const textUpToCursor = codeEditor.value.substring(0, codeEditor.selectionStart);
+            const currentLineIndex = textUpToCursor.split('\n').length - 1;
+            const topPosition = (currentLineIndex * lineHeight) + paddingTop - codeEditor.scrollTop;
+            const leftPosition = lineNumbersContainer.offsetWidth;
+            highlightElement.style.top = `${topPosition}px`;
+            highlightElement.style.left = `${leftPosition}px`;
+            highlightElement.style.height = `${lineHeight}px`;
+            highlightElement.style.width = `calc(100% - ${leftPosition}px)`;
+        }
+        
+        function updateSchemaTabVisibility() {
+            const schemaTabBtn = document.querySelector('.tab[data-tab="schema"]');
+            schemaTabBtn.style.display = currentLanguageKey === 'sql' ? 'flex' : 'none';
+            if (currentLanguageKey !== 'sql' && schemaTabBtn.classList.contains('active')) {
+                document.querySelector('.tab[data-tab="questionBank"]').click();
+            }
+        }
+
+        function handleLanguageChange() {
+            currentLanguageKey = languageSelect.value;
+            codeEditor.value = allLanguages[currentLanguageKey].demoCode;
+            updateLineNumbers();
+            updateSchemaTabVisibility();
+            if(currentLanguageKey === 'sql') {
+                loadSchema();
+            }
+        }
+
+        function populateLanguageDropdown() {
+            languageSelect.innerHTML = Object.keys(allLanguages)
+                .map(key => `<option value="${key}">${allLanguages[key].name}</option>`)
+                .join('');
+            languageSelect.value = currentLanguageKey;
+        }
+        
+        // --- QUESTION LOADING & TIMER ---
+        function generateQuestionTabs() {
+            let tabsHtml = '';
+            const questionKeys = Object.keys(questionsData);
+            
+            if (questionKeys.length === 0) {
+                // If no questions, show a placeholder
+                tabsHtml = '<div class="question-tab active">No Questions Available</div>';
+            } else {
+                questionKeys.forEach(id => {
+                    const questionTitle = questionsData[id].title || `Question ${id}`;
+                    // Extract just the question name without the full title
+                    const shortTitle = questionTitle.includes(':') ? 
+                        questionTitle.split(':')[0].trim() : 
+                        `Question ${id}`;
+                    tabsHtml += `<button class="question-tab" data-question-id="${id}">${shortTitle}</button>`;
+                });
+            }
+            
+            questionTabsContainer.innerHTML = tabsHtml;
+            
+            const questionTabs = document.querySelectorAll('.question-tab[data-question-id]');
+            questionTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    questionTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    loadQuestion(tab.dataset.questionId);
+                });
+            });
+            if(questionTabs.length > 0) {
+                questionTabs[0].classList.add('active');
+            }
+        }
+
+        function loadQuestion(questionId) {
+            const data = questionsData[questionId];
+            if (!data) {
+                // Show empty state
+                questionTitleEl.textContent = "No Question Selected";
+                questionDescriptionEl.innerHTML = "Please select a question to view its details.";
+                renderTestCases([]);
+                renderHint("");
+                return;
+            }
+
+            questionTitleEl.textContent = data.title;
+            questionDescriptionEl.innerHTML = data.description.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+            renderTestCases(data.testCases);
+            renderHint(data.hint);
+        }
+
+        function renderTestCases(testCases) {
+            if (!testCases || testCases.length === 0) {
+                testCaseContainerEl.innerHTML = "";
+                return;
+            }
+            let html = `<h3 class="test-case-title">Test Cases</h3>`;
+            html += `<div class="test-case-container">`;
+            testCases.forEach((tc, idx) => {
+                html += `
+                <div>
+                    <p class="test-case-header">Test Case ${idx + 1}</p>
+                    <div>
+                        <span class="test-case-label">Input:</span>
+                        <pre class="test-case-code">${escapeHtml(tc.input)}</pre>
+                    </div>
+                    <div class="mt-2">
+                        <span class="test-case-label">Expected Output:</span>
+                        <pre class="test-case-code">${escapeHtml(tc.expected_output)}</pre>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+            testCaseContainerEl.innerHTML = html;
+        }
+        
+        function renderHint(hint) {
+            if (!hint) {
+                hintContainerEl.innerHTML = "";
+                return;
+            }
+            hintContainerEl.innerHTML = `
+                <h3 class="hint-title">Hint 1</h3>
+                <div class="hint-content">
+                    ${escapeHtml(hint)}
+                </div>
+            `;
+        }
+
+        function formatTime(sec) {
+            const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function startCountdownTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            const timerDisplay = document.querySelector('#timerDisplay span');
+            let countdownSeconds = 1 * 3600; // 1 hour
+            timerDisplay.textContent = formatTime(countdownSeconds);
+
+            timerInterval = setInterval(() => {
+                countdownSeconds--;
+                timerDisplay.textContent = formatTime(countdownSeconds);
+                if (countdownSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "00:00:00";
+                    console.log("Time's up! Interview ended.");
+                }
+            }, 1000);
+        }
+
+        // --- MOCK FUNCTIONS (to be replaced with real API) ---
+        function runCode() {
+            outputDiv.innerHTML = `<pre class="text-yellow-400">> Executing code...\n> NOTE: This is a mock execution. No code was actually run.</pre><pre class="text-green-400 mt-2">Hello, ${currentLanguageKey}!</pre>`;
+        }
+
+        function loadSchema() {
+            schemaContainer.innerHTML = `<p class="text-gray-500">This is a mock schema for demonstration.</p>
+            <div class="schema-table-container">
+                <h4 class="schema-table-title">employees</h4>
+                <table class="schema-table">
+                    <thead><tr><th>Column</th><th>Type</th></tr></thead>
+                    <tbody>
+                        <tr><td>id</td><td>INTEGER</td></tr>
+                        <tr><td>name</td><td>TEXT</td></tr>
+                        <tr><td>role</td><td>TEXT</td></tr>
+                    </tbody>
+                </table>
+            </div>`;
+        }
+
+        // --- EVENT LISTENERS & INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load question data from sessionStorage first
+            const hasQuestionData = loadQuestionDataFromSession();
+            
+            populateLanguageDropdown();
+            handleLanguageChange();
+            generateQuestionTabs();
+            
+            // Only load a question if questions exist
+            const questionKeys = Object.keys(questionsData);
+            if (questionKeys.length > 0) {
+                loadQuestion(questionKeys[0]); // Load the first question by default
+            } else {
+                // Show empty state
+                questionTitleEl.textContent = "No Questions Available";
+                questionDescriptionEl.innerHTML = "Questions will be loaded when available.";
+                testCaseContainerEl.innerHTML = "";
+                hintContainerEl.innerHTML = "";
+            }
+            
+            startCountdownTimer();
+
+            // Editor events
+            codeEditor.addEventListener('input', updateLineNumbers);
+            codeEditor.addEventListener('scroll', () => { 
+                lineNumbersContainer.scrollTop = codeEditor.scrollTop;
+                updateHighlight();
+            });
+            codeEditor.addEventListener('click', updateHighlight);
+            codeEditor.addEventListener('keyup', updateHighlight);
+
+            // Button events
+            languageSelect.addEventListener('change', handleLanguageChange);
+            refreshSchemaBtn.addEventListener('click', loadSchema);
+            runCodeBtn.addEventListener('click', runCode);
+            document.getElementById('submitCodeBtn').addEventListener('click', () => console.log('Code Submitted Successfully'));
+            
+            // Content Tab switching logic
+            const tabButtons = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    tabButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    tabContents.forEach(content => content.classList.remove('active'));
+                    document.getElementById(button.dataset.tab)?.classList.add('active');
+                });
+            });
+
+            // Initial setup
+            updateLineNumbers();
+            setTimeout(updateHighlight, 10); // Initial highlight
+        });
+
+        // --- RESIZER LOGIC ---
+        const mainContent = document.getElementById('main-content');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const editorContainer = document.getElementById('editor-container');
+        const consoleContainer = document.getElementById('console-container');
+
+        let isResizingVertically = false;
+        let isResizingHorizontally = false;
+        const resizeBorderSensitivity = 5;
+
+        document.addEventListener('mousedown', startResize);
+        document.addEventListener('mousemove', handleResize);
+        document.addEventListener('mouseup', stopResize);
+        document.addEventListener('mousemove', updateCursor);
+
+        function startResize(e) {
+            const leftPanelRect = leftPanel.getBoundingClientRect();
+            if (e.clientX > leftPanelRect.right - resizeBorderSensitivity && e.clientX < leftPanelRect.right + resizeBorderSensitivity) {
+                isResizingVertically = true;
+                e.preventDefault(); 
+            }
+
+            const editorRect = editorContainer.getBoundingClientRect();
+            const rightPanelRect = rightPanel.getBoundingClientRect();
+            if (e.clientX > rightPanelRect.left && e.clientX < rightPanelRect.right &&
+                e.clientY > editorRect.bottom - resizeBorderSensitivity && e.clientY < editorRect.bottom + resizeBorderSensitivity) {
+                isResizingHorizontally = true;
+                e.preventDefault();
+            }
+
+            if(isResizingVertically || isResizingHorizontally) {
+                document.body.style.userSelect = 'none';
+            }
+        }
+
+        function handleResize(e) {
+            if (isResizingVertically) {
+                const totalWidth = mainContent.offsetWidth;
+                const gap = parseInt(window.getComputedStyle(mainContent).gap);
+                const mouseX = e.clientX - mainContent.getBoundingClientRect().left;
+                let newLeftWidth = (mouseX / (totalWidth - gap)) * 100;
+                if (newLeftWidth < 20) newLeftWidth = 20; // Min width 20%
+                if (newLeftWidth > 60) newLeftWidth = 60; // Max width 60%
+                leftPanel.style.width = `${newLeftWidth}%`;
+                rightPanel.style.width = `${100 - newLeftWidth}%`;
+            }
+            if (isResizingHorizontally) {
+                const totalHeight = rightPanel.offsetHeight;
+                const mouseY = e.clientY - rightPanel.getBoundingClientRect().top;
+                let newEditorHeight = (mouseY / totalHeight) * 100;
+                if (newEditorHeight < 20) newEditorHeight = 20; // Min height 20%
+                if (newEditorHeight > 80) newEditorHeight = 80; // Max height 80%
+                editorContainer.style.height = `${newEditorHeight}%`;
+                consoleContainer.style.height = `calc(${100 - newEditorHeight}% - 0.5rem)`;
+            }
+        }
+
+        function stopResize() {
+            isResizingVertically = false;
+            isResizingHorizontally = false;
+            document.body.style.userSelect = '';
+            document.body.style.cursor = 'default';
+        }
+
+        function updateCursor(e) {
+            if (isResizingVertically || isResizingHorizontally) return;
+            const leftPanelRect = leftPanel.getBoundingClientRect();
+            const editorRect = editorContainer.getBoundingClientRect();
+            const rightPanelRect = rightPanel.getBoundingClientRect();
+            const onVerticalBorder = e.clientX > leftPanelRect.right - resizeBorderSensitivity && e.clientX < leftPanelRect.right + resizeBorderSensitivity;
+            const onHorizontalBorder = e.clientX > rightPanelRect.left && e.clientX < rightPanelRect.right &&
+                                     e.clientY > editorRect.bottom - resizeBorderSensitivity && e.clientY < editorRect.bottom + resizeBorderSensitivity;
+            if (onVerticalBorder) document.body.style.cursor = 'col-resize';
+            else if (onHorizontalBorder) document.body.style.cursor = 'row-resize';
+            else document.body.style.cursor = 'default';
+        }
+    </script>
+</body>
+</html>

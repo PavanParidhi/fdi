@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Signing out...</title>
+</head>
+<body>
+  <script>
+    // NUCLEAR LOGOUT CLEANUP
+    try {
+      // Clear ALL possible storage
+      sessionStorage.clear();
+      localStorage.clear();
+      
+      // Clear specific auth keys
+      sessionStorage.removeItem('auth_authenticated');
+      sessionStorage.removeItem('auth_session_id');
+      sessionStorage.removeItem('auth_token');
+      sessionStorage.removeItem('auth_timestamp');
+      sessionStorage.removeItem('auth_current_url');
+      sessionStorage.removeItem('isAuthenticated');
+      
+      // Clear any cookies we can
+      document.cookie.split(";").forEach(function(c) { 
+        document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/"); 
+      });
+      
+      console.log('💥 NUCLEAR: All authentication state obliterated');
+    } catch (e) {
+      console.error('Error during nuclear cleanup:', e);
+    }
+    
+    // Force redirect with cache busting
+    setTimeout(function() {
+      window.location.replace('/login/');
+    }, 100);
+  </script>
+  <noscript>
+    JavaScript is required to complete logout. Please <a href="/login/">click here</a> to continue.
+  </noscript>
+</body>
+</html>

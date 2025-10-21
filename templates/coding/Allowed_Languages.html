@@ -1,0 +1,564 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="api-base" content="{{ request.scheme }}://{{ request.get_host }}">
+  <title>Feature 3 - Select Language & Code Stub</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f9fafc; font-size: 14px; padding-top: 100px; }
+.top-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 10; background-color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+.brand-title { background-color: #1d2686; color: #fff; font-size: 20px; padding: 10px 20px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; width: 100%; }
+.brand-title-text { color: #fff; font-size: 20px; font-weight: bold; text-decoration: none; }
+.header { display: flex; justify-content: space-between; align-items: center; padding: 4px 20px; border-bottom: 1px solid #eee; }
+.breadcrumb { display: flex; align-items: center; gap: 0; font-size: 12px; color: #999; }
+.breadcrumb-link { padding: 5px 0; cursor: pointer; color: #1d2686; font-size: 12px; transition: 0.2s ease; }
+.breadcrumb-heading { text-decoration: none; padding: 5px 0; cursor: pointer; color: #999; font-size: 12px; transition: 0.2s ease; }
+.button-row { display: flex; justify-content: space-between; padding: 10px 20px; align-items: center; background: #fff; border-bottom: 1px solid #ddd; width: 100%; }
+.steps-row { display: flex; justify-content: space-between; flex-grow: 1; margin: 0; padding: 0 10px; }
+.step-tab { padding: 8px 14px; border-radius: 20px; background: #eee; cursor: pointer; font-size: 12px; white-space: nowrap; }
+.step-tab.active { background: #1d2686; color: white; font-weight: bold; }
+.cancel-btn { background: gray; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-right: 4px;}
+.primary-btn { background: #1d2686; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+.section { background: #fff; padding: 20px; margin: 20px 0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.language-selection-checkboxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 20px; margin-bottom: 20px; }
+.language-item { display: flex; align-items: center; }
+.language-item input[type="checkbox"] { margin-right: 8px; width: auto; margin-bottom: 0; }
+.code-stub-section { background: #fff; padding: 20px; margin: 20px 0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.row-flex { display: flex; gap: 15px; align-items: center; margin-bottom: 15px; }
+.code-editor-container { position: relative; margin-top: 20px; border: 1px solid #ccc; border-radius: 5px; overflow: hidden; background:#fff; }
+.code-editor-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 15px; background-color: #eee; border-bottom: 1px solid #ddd; gap: 10px; }
+#mainLanguageSelect { background-color: white; color: #333; border: 1px solid #ccc; padding: 6px 10px; border-radius: 4px; min-width: 150px; }
+.code-editor-textarea { width: 100%; min-height: 300px; padding: 15px; font-family: 'Consolas','Monaco','Courier New',monospace; font-size: 14px; border: none; outline: none; resize: vertical; background-color: #000; color: #f8f8f8; }
+.read-only-btn, .clear-all-btn { background-color: transparent; color: #1d2686; border: 1px solid #1d2686; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: 500; }
+.read-only-btn.edit-mode { background-color: #1d2686; color: white; }
+.generate-code-btn { background-color: #1d2686; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+.required-star { color: red; margin-left: 2px; }
+.custom-message-overlay { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(0,0,0,0.18); z-index: 9998; }
+.custom-message-box { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; color: #222; border-radius: 12px; padding: 32px 32px 24px 32px; z-index: 9999; min-width: 320px; max-width: 90vw; font-size: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.18); text-align: center; border: none; }
+/* Profile Menu Styles */
+.profile-menu-container { position: relative; display: flex; align-items: center; gap: 6px; cursor: pointer; color: #fff; font-weight: bold; }
+.profile-avatar { width: 28px; height: 28px; border-radius: 50%; background-color: #e0e0e0; color: #1d2686; display: flex; justify-content: center; align-items: center; font-size: 12px; text-transform: uppercase; }
+.profile-dropdown { position: absolute; top: 100%; right: 0; background-color: #fff; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15); border-radius: 8px; overflow: hidden; min-width: 200px; display: none; z-index: 100; margin-top: 8px; font-family: 'Inter', sans-serif; }
+.profile-dropdown.show { display: block; }
+.profile-dropdown-header { padding: 8px 12px; background-color: #f0f2f5; border-bottom: 1px solid #eee; font-weight: 600; color: #333; }
+.profile-dropdown-header span { font-size: 14px; }
+.profile-dropdown-header small { color: #666; font-weight: 400; font-size: 11px; }
+.profile-dropdown-item { padding: 8px 12px; display: flex; align-items: center; gap: 8px; text-decoration: none; color: #333; font-weight: 500; font-size: 12px; transition: background-color 0.2s; }
+.profile-dropdown-item:hover { background-color: #f5f5f5; }
+.profile-dropdown-item i { color: #1d2686; }
+/* Preview Modal Styles */
+.preview-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.9);
+  z-index: 10000;
+  display: none;
+}
+.preview-modal-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: white;
+  overflow: hidden;
+  box-shadow: none;
+}
+.preview-modal-header {
+  background-color: #1d2686;
+  color: white;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 50px;
+  flex-shrink: 0;
+}
+.preview-modal-body {
+  width: 100%;
+  height: calc(100% - 50px);
+  border: none;
+}
+  </style>
+</head>
+<body>
+  <div class="top-header">
+    <div class="brand-title">
+      <a href="/home/" class="brand-title-text" style="text-decoration: none;">FDI</a>
+      <div class="profile-menu-container" id="profileMenuContainer">
+        <div class="profile-avatar">
+          {% if employer %}
+            {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+          {% else %}
+            G
+          {% endif %}
+        </div>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-dropdown-header">
+            {% if employer %}
+              <span>{{ employer.first_name }}</span><br>
+              <small>{{ employer.email }}</small><br>
+              <small>{{ employer.organization_name }}</small>
+            {% else %}
+              <span>Guest</span><br>
+              <small>Not Logged In</small>
+            {% endif %}
+          </div>
+          <a href="/company-profile/" class="profile-dropdown-item">
+            <i class="fas fa-building"></i> Company Profile
+          </a>
+          <a href="/team-members/" class="profile-dropdown-item">
+            <i class="fas fa-users"></i> Team Members
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-envelope"></i> Email Templates
+          </a>
+          <a href="/question-library/" class="profile-dropdown-item">
+            <i class="fas fa-question-circle"></i> Connect Question Library
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-chart-bar"></i> Plan Usage
+          </a>
+          <a href="/setting/" class="profile-dropdown-item">
+            <i class="fas fa-cog"></i> Setting Options
+          </a>
+          <a href="#" class="profile-dropdown-item">
+            <i class="fas fa-user-circle"></i> My Account
+          </a>
+          <a href="/logout/" class="profile-dropdown-item">
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="header">
+      <div class="breadcrumb">
+        <span class="breadcrumb-link" onclick="history.back()">Back</span>
+        <span style="display:inline-block; width:8px;"></span>
+        <a href="#" class="breadcrumb-heading">SUMMARY</a>
+        <span style="margin: 0 4px; color: #ccc;">&gt;</span>
+        <span style="font-weight: bold; color: #1d2686;">QUESTION</span>
+        <span style="margin: 0 4px; color: #ccc;">&gt;</span>
+        <a href="#" class="breadcrumb-heading">INVITE OPTIONS</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="button-row">
+    <div style="margin-bottom: 0px; margin-right: 20px; display: flex; align-items: center;">
+      <label style="display: inline-block; margin-bottom: 0; margin-right: 5px;">Question Type:</label>
+      <span style="font-weight: bold; color: #1d2686;">Coding</span>
+    </div>
+    <div class="steps-row">
+      <div class="step-tab" onclick="goToQuestionDetails()" style="cursor: pointer;" data-target="add-question-details"><i class="fas fa-file-alt"></i> 1. ADD QUESTION DETAILS</div>
+      <div class="step-tab" onclick="goToTestCases()" style="cursor: pointer;" data-target="add-test-cases"><i class="fas fa-vials"></i> 2. ADD TEST CASES</div>
+      <div class="step-tab active" data-target="select-language"><i class="fas fa-code"></i> 3. SELECT LANGUAGE</div>
+    </div>
+    <div style="display: flex; align-items: center;">
+      <i class="fas fa-eye preview-icon" title="Preview Coding Interface" onclick="openCodingPreview()" style="color: #1d2686; cursor: pointer; font-size: 18px; padding:4px; margin-right: 15px; border-radius: 4px; transition: background-color 0.2s ease; border: 2px solid #f6f2f2; border-color: #1d2686;" onmouseover="this.style.backgroundColor='#f0f0f0'" onmouseout="this.style.backgroundColor='transparent'"></i>
+      <button class="cancel-btn" onclick="cancelAndClearAll()">Cancel</button>
+      <button id="saveQuestionBtn" class="primary-btn">Save Question</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div>
+      <h2><strong>ALLOWED LANGUAGES</strong><span class="required-star">*</span></h2>
+      <input type="text" id="languageSearch" placeholder="Q: Search" style="margin-top:10px; margin-bottom:20px; width:50%; padding:8px; border:1px solid #ccc; border-radius:5px;">
+      <div class="language-selection-checkboxes">
+        <div class="language-item"><input type="checkbox" id="lang-c" value="c" class="lang-checkbox" data-type="programming"><label for="lang-c">C</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-cpp" value="cpp" class="lang-checkbox" data-type="programming"><label for="lang-cpp">C++</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-java8" value="java8" class="lang-checkbox" data-type="programming"><label for="lang-java8">Java 8</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-java11" value="java11" class="lang-checkbox" data-type="programming"><label for="lang-java11">Java 11</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-javascript" value="javascript" class="lang-checkbox" data-type="programming"><label for="lang-javascript">Java Script</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-php" value="php" class="lang-checkbox" data-type="programming"><label for="lang-php">PHP</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-python27" value="python27" class="lang-checkbox" data-type="programming"><label for="lang-python27">Python 2.7</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-python3" value="python3" class="lang-checkbox" data-type="programming"><label for="lang-python3">Python 3</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-typescript" value="typescript" class="lang-checkbox" data-type="programming"><label for="lang-typescript">Type Script</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-reactjs" value="reactjs" class="lang-checkbox" data-type="programming"><label for="lang-reactjs">React JS</label></div>
+        <div class="language-item"><input type="checkbox" id="lang-sql" value="sql" class="lang-checkbox" data-type="sql"><label for="lang-sql">SQL</label></div>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <button class="primary-btn" onclick="selectAllLanguages()">SELECT ALL</button>
+        <button class="primary-btn" onclick="clearAllLanguages()">CLEAR ALL</button>
+      </div>
+    </div>
+
+    <h2 style="margin-top:20px;"><strong>CODE STUB</strong></h2>
+    <div class="code-stub-section">
+      <div class="row-flex">
+        <div class="form-group" style="flex:1;">
+          <label for="functionName" style="font-weight: bold; display:block; margin-bottom: 4px;">Function Name</label>
+          <input type="text" id="functionName" placeholder="Ex.Solution" style="width:100%; min-width:200px; height:44px; padding:8px; border:1px solid #ccc; border-radius:5px;"/>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label for="returnType" style="display:block; margin-bottom: 4px;">Select Type</label>
+          <select id="returnType" style="width:100%; min-width:150px; height:44px; padding:8px; border:1px solid #ccc; border-radius:5px;">
+            <option value="">Select Type</option>
+            <option value="int">Integer</option>
+            <option value="String">String</option>
+            <option value="long">Long</option>
+            <option value="float">Float</option>
+            <option value="double">Double</option>
+            <option value="char">Character</option>
+            <option value="boolean">Boolean</option>
+            <option value="int[]">Array</option>
+            <option value="String[]">String</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section" style="margin:0; background:#f9f9f9;">
+        <label>Parameters</label>
+        <div id="functionParametersContainer"></div>
+        <button class="primary-btn" style="margin-top:10px;" onclick="addFunctionParameter()">ADD +</button>
+      </div>
+
+      <div style="margin-top:10px;">
+        <button class="generate-code-btn" onclick="showGenerateCodeConfirm()">GENERATE CODE</button>
+      </div>
+    </div>
+
+    <div class="code-editor-container">
+      <div class="code-editor-toolbar">
+        <div>
+          <select id="mainLanguageSelect" onchange="updateMainCodeEditor(this.value)"></select>
+        </div>
+        <div>
+          <button class="read-only-btn" onclick="toggleReadOnly(this)">READ ONLY</button>
+          <button class="clear-all-btn" onclick="clearCodeEditor()">CLEAR ALL</button>
+        </div>
+      </div>
+      <textarea class="code-editor-textarea" id="demo-code-display" spellcheck="false">Select A Language To See Demo Code.</textarea>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="preview-modal">
+    <div class="preview-modal-content">
+      <div class="preview-modal-header">
+        <h2>FDI</h2>
+        <i class="fas fa-times" onclick="closePreview()" style="cursor: pointer; font-size: 18px;"></i>
+      </div>
+      <iframe id="previewFrame" class="preview-modal-body" src=""></iframe>
+    </div>
+  </div>
+
+  <script>
+let selectedLanguages = [];
+let codeStubs = {};
+
+const languageTemplates = {
+  java8: 'class Solution {\n    public {{returnType}} {{functionName}}({{parameters}}) {\n\n    }\n}\n',
+  java11: 'class Solution {\n    public {{returnType}} {{functionName}}({{parameters}}) {\n\n    }\n}\n',
+  python27: 'class Solution:\n    def {{functionName}}(self, {{parameters}}):\n        pass\n',
+  python3: 'class Solution:\n    def {{functionName}}(self, {{parameters}}):\n        pass\n',
+  cpp: 'class Solution {\npublic:\n    {{returnType}} {{functionName}}({{parameters}}) {\n\n    }\n};\n',
+  c: '{{returnType}} {{functionName}}({{parameters}}) {\n\n}\n',
+  typescript: 'class Solution {\n  public {{functionName}}({{parameters}}): {{returnType}} {\n\n  }\n}\n',
+  sql: '-- SQL stub here' 
+};
+
+function showMessageBox(message) { document.querySelectorAll('.custom-message-box').forEach(b=>b.remove()); document.querySelectorAll('.custom-message-overlay').forEach(o=>o.remove()); const overlay=document.createElement('div'); overlay.className='custom-message-overlay'; const box=document.createElement('div'); box.className='custom-message-box'; const msg=document.createElement('div'); msg.style.marginBottom='18px'; msg.innerHTML=message; const ok=document.createElement('button'); ok.textContent='OK'; ok.style.padding='8px 28px'; ok.style.background='#1d2686'; ok.style.color='#fff'; ok.style.border='none'; ok.style.borderRadius='6px'; ok.onclick=()=>{box.remove(); overlay.remove();}; box.appendChild(msg); box.appendChild(ok); document.body.appendChild(overlay); document.body.appendChild(box); }
+
+function getLanguageSpecificType(lang, genericType){ const type=(genericType||'').toLowerCase(); switch(lang){ case 'python27': case 'python3': if(type.includes('[]')) return 'list'; return { 'string':'str','boolean':'bool','int':'int','long':'int','float':'float','double':'float' }[type]||'object'; case 'typescript': if(type.includes('[]')) return getLanguageSpecificType(lang, type.replace('[]','')) + '[]'; return type||'any'; case 'cpp': if(type==='string') return 'std::string'; if(type.includes('[]')) return 'std::vector<' + getLanguageSpecificType(lang, type.replace('[]','')) + '>'; return type||'auto'; case 'c': if(type.includes('[]')) return getLanguageSpecificType(lang, type.replace('[]','')) + '*'; return type||'int'; default: return genericType||'void'; } }
+
+function addFunctionParameter(){ const container=document.getElementById('functionParametersContainer'); const row=document.createElement('div'); row.style.display='flex'; row.style.alignItems='center'; row.style.gap='10px'; row.style.marginBottom='10px'; row.innerHTML = '<input type="text" class="function-param-name" placeholder="Parameter Name" style="flex:1; height:38px; padding:8px; border:1px solid #ccc; border-radius:5px;"/>' + '<select class="function-param-type" style="flex:1; height:38px; padding:8px; border:1px solid #ccc; border-radius:5px;">' + '<option value="">Select Type</option><option value="int">Integer</option><option value="String">String</option><option value="long">Long Integer</option><option value="float">Float</option><option value="double">Double</option><option value="char">Character</option><option value="boolean">Boolean</option><option value="int[]">Integer Array</option><option value="String[]">String Array</option></select>' + '<button style="background:#f44336; color:#fff; height:38px; width:38px; border:none; border-radius:4px; cursor:pointer;" onclick="this.parentNode.remove()">-</button>';
+  container.appendChild(row); }
+
+function populateMainLanguageDropdown(){ const dropdown=document.getElementById('mainLanguageSelect'); dropdown.innerHTML=''; if(selectedLanguages.length===0){ const opt=document.createElement('option'); opt.value=''; opt.textContent='No Language Selected.'; dropdown.appendChild(opt); dropdown.disabled=true; } else { dropdown.disabled=false; selectedLanguages.forEach(lang=>{ const opt=document.createElement('option'); opt.value=lang; opt.textContent=formatLanguageName(lang); dropdown.appendChild(opt); }); } }
+
+function updateMainCodeEditor(selectedLang){ const editor=document.getElementById('demo-code-display'); if (editor) { editor.value = codeStubs[selectedLang] || ('// Code Stub For ' + formatLanguageName(selectedLang) + ' Is Not Available. Generate It First.'); } }
+
+function toggleReadOnly(btn){ const editor=document.getElementById('demo-code-display'); editor.readOnly = !editor.readOnly; if(editor.readOnly){ btn.textContent='READ ONLY'; btn.classList.add('edit-mode'); } else { btn.textContent='EDIT MODE'; btn.classList.remove('edit-mode'); } }
+function clearCodeEditor(){ document.getElementById('demo-code-display').value=''; }
+
+function updateSelectedLanguages(){ const languageCheckboxes=document.querySelectorAll('.language-selection-checkboxes input[type="checkbox"]'); selectedLanguages = Array.from(languageCheckboxes).filter(cb=>cb.checked).map(cb=>cb.value); populateMainLanguageDropdown(); if(selectedLanguages.length===0){ document.getElementById('demo-code-display').value='Select A Language To See Demo Code.'; } else { document.getElementById('mainLanguageSelect').value = selectedLanguages[0]; updateMainCodeEditor(selectedLanguages[0]); } }
+
+function selectAllLanguages(){ document.querySelectorAll('.lang-checkbox[data-type="programming"]').forEach(cb=>{ cb.checked=true; cb.disabled=false; }); const sqlCb=document.querySelector('.lang-checkbox[data-type="sql"]'); if(sqlCb){ sqlCb.checked=false; sqlCb.disabled=true; } updateSelectedLanguages(); }
+function clearAllLanguages(){ document.querySelectorAll('.language-selection-checkboxes input[type="checkbox"]').forEach(cb=>{ cb.checked=false; cb.disabled=false; }); updateSelectedLanguages(); }
+
+function handleLanguageSelection(event){ const clicked=event.target; if(!clicked.classList.contains('lang-checkbox')) return; const sqlCheckbox=document.querySelector('.lang-checkbox[data-type="sql"]'); const programming=document.querySelectorAll('.lang-checkbox[data-type="programming"]'); if(clicked.dataset.type==='sql' && clicked.checked){ programming.forEach(cb=>{ cb.checked=false; cb.disabled=true; }); } else if(clicked.dataset.type==='sql' && !clicked.checked){ programming.forEach(cb=>{ cb.disabled=false; }); } else { const anyProgrammingChecked = Array.from(programming).some(cb=>cb.checked); if(anyProgrammingChecked){ sqlCheckbox.checked=false; sqlCheckbox.disabled=true; } else { sqlCheckbox.disabled=false; } } updateSelectedLanguages(); }
+
+function formatLanguageName(lang){ const names={ c:'C', cpp:'C++', java8:'Java 8', java11:'Java 11', python27:'Python 2.7', python3:'Python 3', typescript:'Typescript', sql:'SQL' }; return names[lang] || lang; }
+
+function showGenerateCodeConfirm(){ const currentCode = document.getElementById('demo-code-display').value.trim(); const defaultPlaceholder = 'Select A Language To See Demo Code.'; if(currentCode!=='' && currentCode!==defaultPlaceholder){ const overlay=document.createElement('div'); overlay.className='custom-message-overlay'; const box=document.createElement('div'); box.className='custom-message-box'; box.innerHTML='<p>Any Manually Added Code Will Be Replaced.</p>'; const row=document.createElement('div'); row.style.display='flex'; row.style.gap='10px'; row.style.justifyContent='center'; row.style.marginTop='12px'; const ok=document.createElement('button'); ok.className='primary-btn'; ok.textContent='Generate Code'; const cancel=document.createElement('button'); cancel.className='cancel-btn'; cancel.textContent='Cancel'; ok.onclick=()=>{ generateCodeStub(); box.remove(); overlay.remove(); }; cancel.onclick=()=>{ box.remove(); overlay.remove(); }; row.appendChild(ok); row.appendChild(cancel); box.appendChild(row); document.body.appendChild(overlay); document.body.appendChild(box); } else { generateCodeStub(); } }
+
+function generateCodeStub(){ const functionName=(document.getElementById('functionName').value.trim()||'solution'); const returnType=document.getElementById('returnType').value; const params=Array.from(document.querySelectorAll('#functionParametersContainer .function-param-name')).map((el,idx)=>{ const name=el.value.trim(); const type=document.querySelectorAll('#functionParametersContainer .function-param-type')[idx].value; return {name, type}; }).filter(p=>p.name); codeStubs={}; if(selectedLanguages.length===0){ showMessageBox('Please Select At Least One Language First.'); document.getElementById('demo-code-display').value=''; populateMainLanguageDropdown(); return; }
+  selectedLanguages.forEach(lang=>{ const template=languageTemplates[lang]; if(!template){ codeStubs[lang] = '// Code Stub For ' + formatLanguageName(lang) + ' Is Not Available.'; return; } let langReturnType=getLanguageSpecificType(lang, returnType); let langParams = params.map(p=>{ const paramType=getLanguageSpecificType(lang, p.type); switch(lang){ case 'python27': case 'python3': return p.name; case 'typescript': return p.name + ': ' + (paramType||'any'); case 'cpp': case 'c': default: return (paramType||'int') + ' ' + p.name; } }).join(', ');
+  const code = template.replace(/\{\{functionName\}\}/g, functionName).replace(/\{\{returnType\}\}/g, langReturnType||'void').replace(/\{\{parameters\}\}/g, langParams); codeStubs[lang]=code.trim(); }); populateMainLanguageDropdown(); if(selectedLanguages.length>0){ const first=selectedLanguages[0]; document.getElementById('mainLanguageSelect').value=first; updateMainCodeEditor(first); } showMessageBox('Code Stubs Generated Successfully For All Selected Languages.'); }
+
+function clearLanguageSelection(){ clearAllLanguages(); document.getElementById('functionName').value=''; document.getElementById('returnType').value=''; const container=document.getElementById('functionParametersContainer'); container.innerHTML=''; addFunctionParameter(); codeStubs={}; document.getElementById('demo-code-display').value='Select A Language To See Demo Code.'; populateMainLanguageDropdown(); }
+
+// Preview Modal Functions
+function openCodingPreview() {
+  // Collect all data from sessionStorage
+  const completeData = collectCompleteQuestionData();
+  
+  // Store the preview data temporarily
+  sessionStorage.setItem('previewQuestionData', JSON.stringify(completeData));
+  
+  const modal = document.getElementById('previewModal');
+  const frame = document.getElementById('previewFrame');
+  
+  // Set the iframe source to the coding preview page
+  window.location.href = '/coding/preview-question/';
+  
+  // Show the modal
+  modal.style.display = 'block';
+  
+  // Prevent body scroll when modal is open
+  document.body.style.overflow = 'hidden';
+}
+
+function closePreview() {
+  const modal = document.getElementById('previewModal');
+  const frame = document.getElementById('previewFrame');
+  
+  // Hide the modal
+  modal.style.display = 'none';
+  
+  // Clear the iframe source
+  frame.src = '';
+  
+  // Restore body scroll
+  document.body.style.overflow = 'auto';
+}
+
+// Close modal when clicking outside of it
+function handleModalClick(event) {
+  const modal = document.getElementById('previewModal');
+  if (event.target === modal) {
+    closePreview();
+  }
+}
+
+function goToQuestionDetails() {
+  // Navigate back to question details
+  window.location.href = '/coding/question-creation/';
+}
+
+function goToTestCases() {
+  // Navigate back to test cases
+  window.location.href = '/coding/test-case/';
+}
+
+function cancelAndClearAll() {
+  if (confirm('Are you sure you want to cancel? All data will be lost.')) {
+    sessionStorage.removeItem('codingQuestionData');
+    clearLanguageSelection();
+    window.location.href = '/coding-assessment/';
+  }
+}
+
+function loadSavedQuestionData() {
+  const savedDataStr = sessionStorage.getItem('codingQuestionData');
+  if (!savedDataStr) return;
+  
+  try {
+    const savedData = JSON.parse(savedDataStr);
+    
+    // Load allowed languages if previously selected
+    if (savedData.allowed_languages && Array.isArray(savedData.allowed_languages)) {
+      savedData.allowed_languages.forEach(lang => {
+        const checkbox = document.getElementById('lang-' + lang);
+        if (checkbox) checkbox.checked = true;
+      });
+      updateSelectedLanguages();
+    }
+    
+    // Load code stubs if previously generated
+    if (savedData.code_stubs && typeof savedData.code_stubs === 'object') {
+      codeStubs = savedData.code_stubs;
+      populateMainLanguageDropdown();
+      if (selectedLanguages.length > 0) {
+        const first = selectedLanguages[0];
+        document.getElementById('mainLanguageSelect').value = first;
+        updateMainCodeEditor(first);
+      }
+    }
+    
+    // Load function details if saved
+    if (savedData.function_name) document.getElementById('functionName').value = savedData.function_name;
+    if (savedData.return_type) document.getElementById('returnType').value = savedData.return_type;
+    
+    // Load function parameters if saved
+    if (savedData.function_parameters && Array.isArray(savedData.function_parameters)) {
+      const container = document.getElementById('functionParametersContainer');
+      container.innerHTML = '';
+      savedData.function_parameters.forEach(param => {
+        addFunctionParameter();
+        const rows = container.querySelectorAll('div');
+        const lastRow = rows[rows.length - 1];
+        lastRow.querySelector('.function-param-name').value = param.name;
+        lastRow.querySelector('.function-param-type').value = param.type;
+      });
+      if (savedData.function_parameters.length === 0) {
+        addFunctionParameter();
+      }
+    }
+  } catch (e) {
+    console.error('Error loading saved question data:', e);
+  }
+}
+
+function collectCompleteQuestionData() {
+  // Get question details from sessionStorage
+  const questionDataStr = sessionStorage.getItem('codingQuestionData');
+  if (!questionDataStr) {
+    showMessageBox('Question details not found. Please go back and complete previous steps.');
+    return null;
+  }
+  
+  const questionData = JSON.parse(questionDataStr);
+  
+  // Collect function parameters
+  const functionParameters = [];
+  document.querySelectorAll('#functionParametersContainer > div').forEach(row => {
+    const name = row.querySelector('.function-param-name')?.value.trim();
+    const type = row.querySelector('.function-param-type')?.value;
+    if (name && type) {
+      functionParameters.push({ name, type });
+    }
+  });
+  
+  // Combine all data
+  return {
+    ...questionData,
+    allowed_languages: selectedLanguages,
+    code_stubs: codeStubs,
+    function_name: document.getElementById('functionName').value.trim(),
+    return_type: document.getElementById('returnType').value,
+    function_parameters: functionParameters
+  };
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  // Profile dropdown functionality
+  const profileMenuContainer = document.getElementById('profileMenuContainer');
+  const profileDropdown = document.getElementById('profileDropdown');
+  
+  if (profileMenuContainer) {
+    profileMenuContainer.addEventListener('click', function(event) {
+      event.stopPropagation();
+      if (profileDropdown) profileDropdown.classList.toggle('show');
+    });
+  }
+  
+  // Hide dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    if (profileMenuContainer && !profileMenuContainer.contains(event.target)) {
+      if (profileDropdown) profileDropdown.classList.remove('show');
+    }
+  });
+  
+  // Load any previously saved data
+  loadSavedQuestionData();
+  
+  document.querySelector('.language-selection-checkboxes').addEventListener('change', handleLanguageSelection);
+  document.getElementById('languageSearch').addEventListener('keyup', (e)=>{ const term=e.target.value.toLowerCase(); document.querySelectorAll('.language-selection-checkboxes .language-item').forEach(item=>{ const labelText=item.querySelector('label').textContent.toLowerCase(); item.style.display = labelText.includes(term) ? 'flex' : 'none'; }); });
+  
+  // Add initial parameter row if no saved data
+  const container = document.getElementById('functionParametersContainer');
+  if (container.children.length === 0) {
+  addFunctionParameter();
+  }
+  
+  document.getElementById('saveQuestionBtn').addEventListener('click', async ()=>{
+    updateSelectedLanguages();
+    if(!selectedLanguages || selectedLanguages.length===0){ 
+      showMessageBox('Please select at least one allowed language before saving.'); 
+      return; 
+    }
+    
+    // Collect all question data
+    const completeData = collectCompleteQuestionData();
+    if (!completeData) return;
+    
+    // Prepare data for backend API
+    const apiData = {
+      title: completeData.title,
+      description: completeData.description,
+      difficulty: completeData.difficulty,
+      depth_of_knowledge: completeData.depth_of_knowledge,
+      points: parseInt(completeData.points) || 1,
+      time_to_answer: completeData.time_to_answer,
+      domain: 'Programming',
+      tags: completeData.tags || '',
+      hint: completeData.hint || '',
+      instructions: completeData.instructions || '',
+      available_in_interview: completeData.interview || false,
+      enable_watermark: completeData.watermark !== undefined ? completeData.watermark : true,
+      deliver_fullscreen: completeData.fullscreen || false,
+      selected_topics: completeData.selected_topics || [],
+      selected_languages: completeData.allowed_languages || [],
+      code_stubs: completeData.code_stubs || {},
+      test_cases: (completeData.test_cases || []).map(tc => ({
+        description: tc.description || '',
+        input_data: tc.input_data || '',
+        output_data: tc.output_data || '',
+        categories: tc.categories || '',
+        weightage: parseFloat(tc.weightage) || 1.0
+      }))
+    };
+    
+    // Get CSRF token
+    const csrftoken = document.querySelector('[name=csrf-token]')?.getAttribute('content') || '';
+    
+    // Save to backend
+    try {
+      showMessageBox('Saving question to library...');
+      
+      const response = await fetch('/assessment/manual/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': csrftoken
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify(apiData)
+      });
+      
+      const result = await response.json();
+      
+      if (response.ok && result.status === 'success') {
+        // Clear sessionStorage
+        sessionStorage.removeItem('codingQuestionData');
+        
+        // Show success and redirect to review page using the URL from backend
+        showMessageBox('Question saved successfully!');
+        setTimeout(() => {
+          window.location.href = result.redirect_url || '/coding/review-page/';
+        }, 1500);
+      } else {
+        showMessageBox('Error saving question: ' + (result.message || 'Unknown error'));
+      }
+    } catch (error) {
+      console.error('Save error:', error);
+      showMessageBox('Failed to save question. Please try again.');
+    }
+  });
+  
+  // Add modal click event listener
+  document.getElementById('previewModal').addEventListener('click', handleModalClick);
+  
+  // Add ESC key listener to close modal
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closePreview();
+    }
+  });
+});
+  </script>
+</body>
+</html>
+

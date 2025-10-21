@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Report</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Universal box-sizing for consistent layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        /* Base body styles with padding for the fixed header */
+        body {
+            font-family: 'Inter',Calibri, sans-serif;
+            
+            background-color: #f9fafc;
+            font-size: 14px;
+            padding-top: 100px; /* Added padding to prevent content from being hidden by the fixed header */
+        }
+        /* Fixed top header for consistent placement */
+        .top-header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 10;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        /* Brand title section - dark blue bar at the very top */
+        .brand-title {
+            background-color: #1d2686;
+            color: #fff;
+            font-size: 20px;
+            padding: 10px 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        /* Text within the brand title */
+        .brand-title-text {
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        /* Main header below the brand title, containing breadcrumbs and status */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px;
+            border-bottom: 1px solid #eee;
+        }
+        /* Breadcrumb navigation */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            font-size: 12px;
+            color: #999;
+        }
+        /* "Back" link in breadcrumb */
+        .breadcrumb-link {
+            padding: 5px 10px;
+            cursor: pointer;
+            color: #1d2686;
+            font-size: 12px;
+            transition: 0.2s ease;
+            margin-right: 8px;
+            margin-left: -4px;
+        }
+        /* Headings within the breadcrumb */
+        .breadcrumb-heading {
+            color: #999;
+            text-decoration: none;
+            transition: color 0.2s;
+            font-size: 12px;
+        }
+        .breadcrumb-heading:hover {
+            color: #1d2686;
+        }
+        /* Separator icon in breadcrumb ('>') */
+        .breadcrumb-separator {
+            font-size: 16px;
+            color: #ccc;
+            margin-left: 4px;
+            margin-right: 4px;
+            font-weight: normal;
+        }
+        /* Status section (Active, Candidate, Invite) */
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 13px;
+        }
+        /* Active dot indicator */
+        .status .active-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #28a745;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        /* Invite button */
+        .invite-btn {
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Profile Menu Container (S, dropdown arrow) */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+        /* Profile avatar (the 'S' circle) */
+        .profile-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #1d2686;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        /* Styles for the new question mark icon next to 'S' */
+        .profile-help-icon {
+            color: #fff;
+            font-size: 20px;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        /* Profile dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 200px;
+            display: none;
+            z-index: 100;
+            margin-top: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+        .profile-dropdown.show {
+            display: block;
+        }
+        /* Header within the dropdown (Sri, email, company) */
+        .profile-dropdown-header {
+            padding: 8px 12px;
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+        .profile-dropdown-header span {
+            font-size: 14px;
+        }
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px;
+        }
+        /* Individual items in the dropdown menu */
+        .profile-dropdown-item {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+        .profile-dropdown-item i {
+            color: #1d2686;
+        }
+
+        /* --- Replaced Tailwind CSS Classes --- */
+        .main-container {
+            display: flex;
+            justify-content: center;
+        }
+        .report-card {
+            background-color: #fff;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 0.5rem;
+            width: 100%;
+            max-width: 36rem; /* 576px */
+            padding: 1rem 1.5rem; /* p-4 sm:p-6 lg:p-8 */
+        }
+        @media (min-width: 640px) {
+            .report-card {
+                padding: 1.5rem;
+            }
+        }
+        @media (min-width: 1024px) {
+            .report-card {
+                padding: 2rem;
+            }
+        }
+        .header-content {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .report-title {
+            color: #1d2686;
+            font-size: 2.25rem;
+            line-height: 2.5rem;
+            font-weight: 600;
+            
+            margin-bottom: 1.5rem; /* Increased space at the bottom */
+            text-align: center;
+        }
+        @media (min-width: 640px) {
+            .report-title {
+                font-size: 2.5rem;
+                line-height: 1;
+            }
+        }
+        .report-details {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #374151;
+            font-size: 1rem;
+        }
+        @media (min-width: 640px) {
+            .report-details {
+                justify-content: space-between;
+                text-align: left;
+            }
+        }
+        .detail-item {
+            margin-bottom: 0.5rem;
+            margin-right: 1rem;
+        }
+        @media (min-width: 640px) {
+            .detail-item {
+                margin-bottom: 0;
+            }
+        }
+        .detail-label {
+            font-weight: 500;
+            color: #4b5563;
+        }
+        .detail-value {
+            font-weight: 600;
+            color: #111827;
+            margin-left: 0.25rem;
+        }
+        .section-text {
+            color: #374151;
+            line-height: 1.625;
+        }
+        .assessment-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .assessment-title {
+            font-size: 1.5rem; /* Decreased font size */
+            line-height: 2rem;
+            font-weight: 700;
+            color: #1d2686;
+            margin-bottom: 0.5rem;
+        }
+        @media (min-width: 640px) {
+            .assessment-title {
+                font-size: 1.75rem; /* Decreased font size for larger screens */
+                line-height: 2.25rem;
+            }
+        }
+        .results-button {
+            background-color: #2563eb;
+            color: #fff;
+            font-weight: 600;
+            padding-top: 0.375rem;
+            padding-bottom: 0.375rem;
+            padding-left: 1rem;
+            padding-right: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition-property: background-color, color, fill, stroke, opacity, box-shadow, transform;
+            transition-duration: 300ms;
+            border: none;
+            text-decoration: none; /* Add this to remove the underline from the anchor tag */
+        }
+        .results-button:hover {
+            background-color: #1d4ed8;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            text-align: center;
+        }
+        @media (min-width: 640px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        .stat-card {
+            background-color: #f9fafb;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .stat-label {
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+            font-weight: 500;
+            color: #4b5563;
+        }
+        .stat-value {
+            font-size: 1.25rem;
+            line-height: 1.75rem;
+            font-weight: 700;
+            color: #111827;
+        }
+        .stat-value-green {
+            color: #16a34a;
+        }
+        .stat-value-red {
+            color: #dc2626;
+        }
+        .stat-value-yellow {
+            color: #d97706;
+        }
+        .center-stat {
+            grid-column-start: 1;
+        }
+        @media (min-width: 640px) {
+            .center-stat {
+                grid-column-start: 2;
+            }
+        }
+        .breakdown-section {
+            margin-top: 3rem; /* Increased space above the heading */
+            margin-bottom: 0;
+        }
+        .breakdown-title {
+            font-size: 1.5rem;
+            line-height: 2rem;
+            font-weight: 600;
+            color: #1d2686;
+            margin-bottom: 0.25rem;
+            text-align: center;
+        }
+        @media (min-width: 640px) {
+            .breakdown-title {
+                font-size: 1.5rem;
+                line-height: 2rem;
+            }
+        }
+        .chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center; /* Center vertically */
+            gap: 40px;
+            padding: 20px;
+        }
+        .custom-legend {
+            display: flex;
+            flex-direction: column;
+            font-family: sans-serif;
+            font-size: 14px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .legend-box {
+            width: 14px;
+            height: 14px;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        .chart-wrapper {
+            width: 150px;
+            height: 150px;
+        }
+        .stat-value {
+            font-size: 16px;  /* or 14px, adjust as needed */
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="top-header">
+        <div class="brand-title">
+            <span class="brand-title-text">FDI</span>
+            <div class="profile-menu-container" id="profileMenuContainer">
+                <div class="profile-avatar">S</div>
+                <i class="fas fa-question-circle profile-help-icon" id="helpIcon"></i>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="profile-dropdown-header">
+                        <span>Sri</span><br>
+                        <small>srharshak@nexnoratech.onmicros....</small><br>
+                        <small>Nexnoratech</small>
+                    </div>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-building"></i> Company Profile
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-users"></i> Team Members
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-envelope"></i> Email Templates
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-question-circle"></i> Connect Question Library
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-chart-bar"></i> Plan Usage
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-cog"></i> Setting Options
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-user-circle"></i> My Account
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <div class="main-container">
+        <div class="report-card">
+            <header class="header-content">
+                <h1 class="report-title" style="font-family: Monaco;">Assessment Report</h1>
+                <div class="report-details">
+                    <p class="detail-item" style ="margin-bottom: 1rem;">
+                        <span class="detail-label">Candidate Name:</span>
+                        <span class="detail-value">{{ candidate.name }}</span>
+                    </p>
+                    <p class="detail-item" style ="margin-bottom: 1rem;">
+                        <span class="detail-label">Email:</span>
+                        <span class="detail-value">{{ candidate.email }}</span>
+                    </p>
+                     <p class="detail-item">
+                        <span class="detail-label">ID/PAN:</span>
+                        <span class="detail-value">{{ candidate.pan_number }}</span>
+                    </p>
+                </div>
+            </header>
+            <section class="section-text">
+                <div class="assessment-header">
+                    <h2 class="assessment-title">Assessment Overview</h2>
+                    <a href="{% url 'result_overview' candidate.id %}" class="results-button">
+                        Result Overview
+                    </a>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <p class="stat-label">Total Questions:</p>
+                        <p class="stat-value" id="totalQuestions">{{ total_questions }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Correct Answers:</p>
+                        <p class="stat-value stat-value-green" id="correctAnswers">{{ correct_answers }}</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Wrong Answers:</p>
+                        <p class="stat-value stat-value-red" id="wrongAnswers">{{ wrong_answers }}</p>
+                    </div>
+                    <div class="stat-card center-stat">
+                        <p class="stat-label">Not Attempted:</p>
+                        <p class="stat-value stat-value-yellow" id="notAttemptedAnswers">{{ not_attempted }}</p>
+                    </div>
+                    <div class="stat-card center-stat">
+        <p class="stat-label">Selection Status:</p>
+        <p class="stat-value" id="selectionStatus">
+            {% if is_selected %}
+                <span class="stat-value-green">Selected</span>
+            {% else %}
+                <span class="stat-value-red">Not Selected</span>
+            {% endif %}
+        </p>
+    </div>
+                </div>
+                <div class="breakdown-section">
+                    <h3 class="breakdown-title">Performance Breakdown</h3>
+                    <div class="chart-container">
+                        <div class="custom-legend">
+                            <div class="legend-item">
+                                <span class="legend-box" style="background:#119e44;"></span> Correct Answers
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-box" style="background:#ff0000;"></span> Wrong Answers
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-box" style="background:#ffc107;"></span> Not Attempted
+                            </div>
+                        </div>
+                        <div class="chart-wrapper">
+                             <canvas id="myChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const profileMenuContainer = document.getElementById('profileMenuContainer');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const helpIcon = document.getElementById('helpIcon');
+
+        profileMenuContainer.addEventListener('click', function(event) {
+            if (event.target === helpIcon || helpIcon.contains(event.target)) {
+                event.stopPropagation();
+            } else {
+                event.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            }
+        });
+        document.addEventListener('click', function(event) {
+            if (!profileMenuContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+
+        // --- FIX IS HERE ---
+        // Replace placeholders with actual numbers
+        const totalQuestions = Number("{{ total_questions|escapejs }}");
+        const correctAnswers = Number("{{ correct_answers|escapejs }}");
+        const wrongAnswers = Number("{{ wrong_answers|escapejs }}");
+        const notAttemptedAnswers = Number("{{ not_attempted|escapejs }}");
+        // --- END OF FIX ---
+
+        const correctPercentage = (correctAnswers / totalQuestions) * 100;
+        const wrongPercentage = (wrongAnswers / totalQuestions) * 100;
+        const notAttemptedPercentage = (notAttemptedAnswers / totalQuestions) * 100;
+        const ctx = document.getElementById('myChart').getContext('2d');
+        const performanceChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ['Correct Answers', 'Wrong Answers', 'Not Attempted'],
+                datasets: [{
+                    data: [correctPercentage, wrongPercentage, notAttemptedPercentage],
+                    backgroundColor: [
+                        'rgba(17, 158, 68, 0.8)',
+                        'rgba(255, 0, 0, 0.8)',
+                        'rgba(255, 193, 7, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(7, 158, 63, 1)',
+                        'rgba(255, 0, 0, 1)',
+                        'rgba(255, 193, 7, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // Set to false to allow CSS to control size
+                layout: {
+                    padding: {
+                        top: 0,
+                        bottom: 0,
+                        left: 0,
+                        right: 0
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed.toFixed(2) + '%';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

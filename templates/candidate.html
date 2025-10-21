@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+   {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Dashboard</title>
+    <!-- Inter font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        /* General body styling */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+            color: #212529;
+            zoom: 0.8;
+        }
+
+        /* Main container for the dashboard */
+        .dashboard-container {
+            max-width: 100%;
+            margin: 0;
+            background-color: #ffffff;
+        }
+
+        /* --- Converted Tailwind CSS --- */
+
+        /* Header */
+        .main-header {
+            position: relative;
+            z-index: 50;
+        }
+
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #1d2686;
+            color: white;
+            padding: 0.75rem 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-left > *:not(:last-child) {
+            margin-right: 1.5rem;
+        }
+
+        .brand-title {
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .main-nav {
+            display: none; /* hidden */
+            font-size: 0.875rem; /* text-sm */
+        }
+        
+        .main-nav > *:not(:last-child) {
+             margin-right: 1.5rem; /* space-x-6 */
+        }
+        
+        @media (min-width: 768px) { /* md: */
+            .main-nav {
+                display: flex;
+            }
+        }
+
+        .nav-link {
+            color: #d1d5db; /* text-gray-300 */
+            transition: color 0.2s;
+            text-decoration: none;
+        }
+
+        .nav-link:hover {
+            color: #60a5fa; /* hover:text-blue-400 */
+        }
+        
+        .nav-link-active {
+            color: #60a5fa; /* text-blue-400 */
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .nav-chevron {
+            margin-left: 0.25rem;
+            font-size: 0.75rem; /* text-xs */
+        }
+
+        .dropdown-menu {
+            display: none; /* hidden */
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 0.5rem;
+            background-color: white;
+            border-radius: 0.375rem; /* rounded-md */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* shadow-lg */
+            padding: 0.25rem 0; /* py-1 */
+            z-index: 1000;
+            min-width: 160px;
+            border: 1px solid #e5e7eb;
+            opacity: 0;
+            visibility: hidden;
+        }
+        .dropdown-menu.show-dropdown {
+            display: block;
+            opacity: 1;
+            visibility: visible;
+        }
+        .dropdown-menu:not(.hidden) {
+            display: block !important;
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* Ensure dropdown container has relative positioning */
+        .relative {
+            position: relative;
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 0.5rem 1rem; /* px-4 py-2 */
+            font-size: 0.875rem; /* text-sm */
+            color: #374151; /* text-gray-700 */
+            transition: background-color 0.2s;
+            text-decoration: none;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f3f4f6; /* hover:bg-gray-100 */
+        }
+
+        .header-top-icons {
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-top-icons > *:not(:last-child) {
+            margin-right: 1rem; /* space-x-4 */
+        }
+        
+        /* Toolbar */
+        .toolbar {
+            flex-shrink: 0;
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            width: 100%;
+        }
+
+        @media (min-width: 768px) { /* md: */
+            .toolbar {
+                flex-direction: row;
+            }
+        }
+        
+        .toolbar-dark {
+            background-color: #010000;
+            color: white;
+        }
+        
+        .toolbar-light {
+             background-color: white;
+             border-bottom: 1px solid #e5e7eb;
+             color: #1f2937;
+             gap: 0.75rem;
+        }
+        
+        /* ALIGNMENT FIX START */
+        .toolbar-section {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem; /* Modern spacing */
+        }
+        
+        .toolbar > .toolbar-section:first-child {
+            justify-content: flex-start;
+        }
+
+        .toolbar > .toolbar-section:last-child {
+            justify-content: flex-end;
+        }
+        /* ALIGNMENT FIX END */
+
+        .toolbar-title {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600; /* font-semibold */
+            white-space: nowrap;
+            margin-bottom: 0.5rem;
+        }
+
+         @media (min-width: 768px) { /* md: */
+            .toolbar-title {
+                 margin-bottom: 0;
+            }
+        }
+        
+        .toolbar-button {
+            padding: 0.375rem 1rem;
+            border-radius: 0.375rem;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+        }
+
+        .toolbar-button > *:not(:last-child) {
+            margin-right: 0.5rem;
+        }
+        
+        .toolbar-button[disabled] {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #duration-button {
+            background-color: #1e3a8a; /* bg-blue-900 */
+            border: 1px solid #1e40af; /* border-blue-700 */
+            color: white;
+            justify-content: space-between;
+            width: 10rem; /* w-40 */
+        }
+        
+        #download-button {
+             background-color: #1e3a8a; /* bg-blue-900 */
+             color: white;
+        }
+
+        #delete-selected-btn {
+            background-color: #ef4444; /* bg-red-500 */
+            color: white;
+            padding: 0.5rem;
+        }
+        #delete-selected-btn:hover {
+            background-color: #dc2626; /* hover:bg-red-600 */
+        }
+
+        #bulk-actions-btn {
+            background-color: #e5e7eb; /* bg-gray-200 */
+            color: #374151; /* text-gray-700 */
+            padding: 0.5rem;
+        }
+        #bulk-actions-btn:hover {
+            background-color: #d1d5db; /* hover:bg-gray-300 */
+        }
+
+        .search-container {
+            position: relative;
+        }
+        .search-icon {
+            color: #9ca3af; /* text-gray-400 */
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        #search-input {
+            width: 100%;
+            background-color: #f3f4f6;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.375rem 1rem 0.375rem 2.5rem; /* py-1.5 pl-10 pr-4 */
+        }
+        #search-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 1px #3b82f6; /* focus:ring-1 focus:ring-blue-500 */
+        }
+        
+        #filters-btn {
+            color: #2563eb; /* text-blue-600 */
+            font-weight: 600;
+            font-size: 0.875rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        #filters-btn:hover {
+            color: #1d4ed8; /* hover:text-blue-800 */
+        }
+        
+        /* Status Pills */
+        .status-pill {
+            padding: 0.25rem 0.75rem; /* px-3 py-1 */
+            font-size: 0.875rem; /* text-sm */
+            font-weight: 600; /* font-semibold */
+            border-radius: 9999px; /* rounded-full */
+            display: inline-flex;
+            align-items: center;
+        }
+        .status-pill i {
+            margin-right: 0.25rem; /* mr-1 */
+        }
+        .status-qualified { color: #047857; background-color: #d1fae5; }
+        .status-disqualified, .status-terminated { color: #991b1b; background-color: #fee2e2; }
+        .status-completed { color: #1d4ed8; background-color: #dbeafe; }
+        .status-in-progress { color: #92400e; background-color: #fef3c7; }
+        .status-no-show { color: #374151; background-color: #f3f4f6; }
+        .status-on-hold { color: #9a3412; background-color: #ffedd5; }
+        .status-rescheduled { color: #5b21b6; background-color: #ede9fe; }
+        .status-default { color: #374151; background-color: #f3f4f6; }
+        .status-pending { color: #6b7280; }
+
+        /* Feedback Stars */
+        .feedback-stars {
+            display: flex;
+            align-items: center;
+        }
+
+        .feedback-stars > *:not(:last-child) {
+            margin-right: 0.25rem;
+        }
+
+        .star-filled { color: #f59e0b; font-size: 0.875rem; }
+        .star-empty { color: #d1d5db; font-size: 0.875rem; }
+        .feedback-rating-text {
+            font-size: 0.875rem;
+            color: #4b5563; /* text-gray-600 */
+            margin-left: 0.5rem;
+        }
+        .no-feedback-text {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+        }
+
+        .modal-sm { max-width: 24rem; /* max-w-sm */ padding: 1.5rem;}
+        .modal-md { max-width: 28rem; /* max-w-md */ padding: 1.5rem; }
+        .modal-lg { max-width: 32rem; /* max-w-lg */ padding: 2rem; }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        
+        .modal-close-btn {
+            color: #6b7280;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .modal-close-btn:hover {
+            color: #1f2937;
+        }
+
+        .modal-body > *:not(:last-child) {
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #4b5563;
+            margin-bottom: 0.25rem;
+        }
+
+        .form-input {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px #bfdbfe;
+        }
+        .range-preview {
+            font-size: 0.875rem;
+            color: #374151;
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.375rem;
+            padding: 0.75rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .modal-footer > *:not(:last-child) {
+            margin-right: 1rem;
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 600;
+        }
+        .btn-secondary {
+            padding: 0.625rem 2rem;
+            background-color: #e5e7eb;
+            color: #1f2937;
+            border-radius: 9999px;
+        }
+        .btn-secondary:hover { background-color: #d1d5db; }
+
+        .btn-primary {
+            padding: 0.625rem 2.5rem;
+            background-color: #2563eb;
+            color: white;
+            border-radius: 9999px;
+        }
+        .btn-primary:hover { background-color: #1d4ed8; }
+
+        /* Utility Classes */
+        .hidden {
+            display: none;
+        }
+
+
+        /* Styles for the header profile icon */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px; 
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .profile-avatar {
+            width: 28px; 
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #1d2686;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer; /* Add cursor pointer to avatar */
+        }
+
+        /* --- Styles for Profile Dropdown from header.html --- */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 250px;
+            display: none;
+            z-index: 1000;
+            margin-top: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown-header {
+            padding: 8px 12px;
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-dropdown-header span {
+            font-size: 14px;
+        }
+
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px;
+        }
+
+        .profile-dropdown-item {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 12px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+
+        .profile-dropdown-item i {
+            color: #1d2686;
+            width: 20px;
+            text-align: center;
+        }
+
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* Original Table styling from interviewdashboard.html */
+        .interview-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .interview-table th,
+        .interview-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .interview-table thead th {
+            font-size: 12px;
+            font-weight: 500;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .interview-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .candidate-cell {
+            display: flex;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .avatar-a { background-color: #28a745; }
+        .avatar-j { background-color: #ffc107; }
+
+        .candidate-info .name {
+            font-weight: 500;
+            color: #212529;
+        }
+        .candidate-info .email {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .interviewer-cell {
+            display: flex;
+            align-items: center;
+        }
+        .interviewer-initial {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #007bff;
+            background-color: #e7f1ff;
+            font-weight: bold;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 4px;
+            color: #007bff;
+        }
+        .status i {
+            margin-right: 6px;
+        }
+
+        .action-btn {
+            padding: 6px 16px;
+            border-radius: 6px;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: opacity 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .btn-start { background-color: #28a745; }
+        .btn-feedback { background-color: #007bff; margin-left: 8px; }
+
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+        }
+        
+        .btn-feedback {
+            background-color: #3b82f6;
+        }
+        .btn-feedback i {
+            margin-right: 4px;
+        }
+        #bulk-actions-btn,
+        #bulk-actions-dropdown {
+            display: none !important;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-shrink: 0;
+        }
+        .header-title {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        <header class="main-header">
+            <div class="header-bar">
+                <div class="header-left">
+                    <div class="header-left" onclick="redirectToFDI()">
+                        <span class="header-title">FDI</span>
+                    </div>
+                    <nav class="main-nav">
+                        <a href="/candidateinformation/" class="nav-link">ASSESSMENT</a>
+                        <div class="relative" id="interview-menu-container">
+                            <a href="#" id="interview-menu-toggle" class="nav-link nav-link-active">
+                                INTERVIEW
+                                <i id="interview-chevron" class="fas fa-chevron-down nav-chevron"></i>
+                            </a>
+                            <div id="interview-dropdown" class="dropdown-menu">
+                                <a href="/live-interview/" class="dropdown-item">
+                                    LIVE INTERVIEW
+                                </a>
+                                <a href="/manage-tasks/" class="dropdown-item">
+                                    MANAGE TASKS
+                                </a>
+                            </div>
+                        </div>
+                    </nav>
+                </div>
+
+                <div class="header-top-icons">
+                    <div class="profile-menu-container" id="profile-menu-container">
+                        <div class="profile-avatar" id="profile-avatar">
+                           {% if employer %}
+                               {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+                           {% else %}
+                               G
+                           {% endif %}
+                        </div>
+                        
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <div class="profile-dropdown-header">
+                                {% if employer %}
+                                    <span>{{ employer.first_name }}</span><br>
+                                    <small>{{ employer.email }}</small><br>
+                                    <small>{{ employer.organization_name }}</small>
+                                {% else %}
+                                    <span>Guest</span><br>
+                                    <small>Not Logged In</small>
+                                {% endif %}
+                            </div>
+                            <a href="/company-profile/" class="profile-dropdown-item">
+                                <i class="fas fa-building"></i> Company Profile
+                            </a>
+                            <a href="/team-members/" class="profile-dropdown-item">
+                                <i class="fas fa-users"></i> Team Members
+                            </a>
+                            <a href="/email-templates/" class="profile-dropdown-item">
+                                <i class="fas fa-envelope"></i> Email Templates
+                            </a>
+                            <a href="/question-library/" class="profile-dropdown-item">
+                                <i class="fas fa-question-circle"></i> Connect Question Library
+                            </a>
+                            <a href="/plan-usage/" class="profile-dropdown-item">
+                                <i class="fas fa-chart-bar"></i> Plan Usage
+                            </a>
+                            <a href="/settings/" class="profile-dropdown-item">
+                                <i class="fas fa-cog"></i> Setting Options
+                            </a>
+                            <a href="/my-account/" class="profile-dropdown-item">
+                                <i class="fas fa-user-circle"></i> My Account 
+                            </a>
+                            <a href="/logout/" class="profile-dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="toolbar toolbar-dark">
+            <div class="toolbar-section">
+                <h1 class="toolbar-title">Live Interviews</h1>
+            </div>
+        
+            <div class="toolbar-section">
+                <div class="relative" id="duration-container">
+                    <button id="duration-button" class="toolbar-button">
+                        <span id="duration-label">Select duration</span>
+                        <i id="duration-chevron" class="fas fa-chevron-down nav-chevron"></i>
+                    </button>
+                    <div id="duration-dropdown" class="dropdown-menu hidden">
+                        <a href="#" class="dropdown-item" data-value="Select duration">Select duration</a>
+                        <a href="#" class="dropdown-item" data-value="Last 30 days">Last 30 days</a>
+                        <a href="#" class="dropdown-item" data-value="Last 60 days">Last 60 days</a>
+                        <a href="#" class="dropdown-item" data-value="Last 90 days">Last 90 days</a>
+                        <a href="#" class="dropdown-item" data-value="Custom">Custom</a>
+                    </div>
+                </div>
+
+                <button id="download-button" class="toolbar-button" disabled title="Select a duration and ensure data is available to download">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:1rem; height:1rem;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span>Download Report</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="toolbar toolbar-light">
+            <div class="toolbar-section">
+                <button id="delete-selected-btn" class="toolbar-button" disabled title="Delete Selected">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+                <div class="relative">
+                    <button id="bulk-actions-btn" class="toolbar-button" disabled>
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div id="bulk-actions-dropdown" class="dropdown-menu hidden" style="width: 14rem;">
+                        <a href="#" class="dropdown-item" data-action="Edit Details"><i class="fas fa-edit" style="width: 1.25rem; margin-right: 0.5rem; color: #6b7280;"></i> Edit Details</a>
+                        <a href="#" class="dropdown-item" data-action="Re-Schedule"><i class="fas fa-calendar-alt" style="width: 1.25rem; margin-right: 0.5rem; color: #6b7280;"></i> Re-Schedule</a>
+                        <a href="#" class="dropdown-item" data-action="Mark as Completed"><i class="fas fa-check-circle" style="width: 1.25rem; margin-right: 0.5rem; color: #6b7280;"></i> Mark as Completed</a>
+                        <a href="#" class="dropdown-item" data-action="Cancel Interview"><i class="fas fa-times-circle" style="width: 1.25rem; margin-right: 0.5rem; color: #6b7280;"></i> Cancel Interview</a>
+                        <a href="#" class="dropdown-item" data-action="Shortlist"><i class="fas fa-star" style="width: 1.25rem; margin-right: 0.5rem; color: #6b7280;"></i> Shortlist</a>
+                        <a href="#" class="dropdown-item" data-action="Disqualify"><i class="fas fa-ban" style="width: 1.25rem; margin-right: 0.5rem; color: #6b7280;"></i> Disqualify</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toolbar-section">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Q Search">
+                </div>
+                <button id="filters-btn">Filters</button>
+            </div>
+        </div>
+
+        <table class="interview-table">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="select-all-checkbox"></th>
+                    <th>Candidate</th>
+                    <th>Schedule Date</th>
+                    <th>Interviewers</th>
+                    <th>Status</th>
+                    <th>Feedback Score</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="interview-table-body">
+                {% for candidate in candidates %}
+<tr>
+    <td><input type="checkbox" class="candidate-checkbox" data-id="{{ candidate.id }}"></td>
+    <td>
+        <div class="candidate-cell">
+            <div class="avatar avatar-a">{{ candidate.candidate_name|slice:":1"|upper }}</div>
+            <div class="candidate-info">
+                <div class="name">{{ candidate.candidate_name }}</div>
+                <div class="email">{{ candidate.email }}</div>
+            </div>
+        </div>
+    </td>
+    <td>
+        <div>{{ candidate.interview_start_time|date:"d M, Y" }}</div>
+        <div style="font-size: 14px; color: #6c757d;">{{ candidate.interview_start_time|date:"h:i A" }} ({{ candidate.time_zone }})</div>
+        <div class="status">
+            <i class="fas fa-calendar-alt"></i>
+            <span>{{ candidate.status }}</span>
+        </div>
+    </td>
+    <td>
+        <div class="interviewer-cell">
+            <div class="interviewer-initial">
+                {% if candidate.interviewer %}
+                    {{ candidate.interviewer.first_name|slice:":1"|upper }}
+                {% else %}
+                    G
+                {% endif %}
+            </div>
+            <span>
+                {% if candidate.interviewer %}
+                    {{ candidate.interviewer.first_name }}
+                {% else %}
+                    Guest
+                {% endif %}
+            </span>
+        </div>
+    </td>
+    <td>
+        {% if candidate.status %}
+            {% if candidate.status == "Qualified" %}
+                <span class="status-pill status-qualified"><i class="fas fa-check-circle"></i>Qualified</span>
+            {% elif candidate.status == "Disqualified" %}
+                <span class="status-pill status-disqualified"><i class="fas fa-times-circle"></i>Disqualified</span>
+            {% elif candidate.status == "Terminated" %}
+                <span class="status-pill status-terminated"><i class="fas fa-exclamation-triangle"></i>Terminated</span>
+            {% elif candidate.status == "Completed" %}
+                <span class="status-pill status-completed"><i class="fas fa-check"></i>Completed</span>
+            {% elif candidate.status == "In Progress" %}
+                <span class="status-pill status-in-progress"><i class="fas fa-clock"></i>In Progress</span>
+            {% elif candidate.status == "No Show" %}
+                <span class="status-pill status-no-show"><i class="fas fa-user-slash"></i>No Show</span>
+            {% elif candidate.status == "On Hold" %}
+                <span class="status-pill status-on-hold"><i class="fas fa-pause-circle"></i>On Hold</span>
+            {% elif candidate.status == "To be Rescheduled" %}
+                <span class="status-pill status-rescheduled"><i class="fas fa-calendar-plus"></i>To be Rescheduled</span>
+            {% else %}
+                <span class="status-pill status-default">{{ candidate.status }}</span>
+            {% endif %}
+        {% else %}
+            <span class="status-pending">Pending</span>
+        {% endif %}
+    </td>
+    <td>
+        {% if candidate.feedback %}
+            <div class="feedback-stars">
+                {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= candidate.feedback.overall_rating %}
+                        <span class="star-filled">★</span>
+                    {% else %}
+                        <span class="star-empty">★</span>
+                    {% endif %}
+                {% endfor %}
+                <span class="feedback-rating-text">({{ candidate.feedback.overall_rating }}/5)</span>
+            </div>
+        {% else %}
+            <span class="no-feedback-text">No Feedback</span>
+        {% endif %}
+    </td>
+    <td>
+        <a class="action-btn btn-start" href="/live-interview/?token={{ candidate.token }}" target="_blank">Start Now</a>
+        
+        {% if candidate.feedback %}
+            <a class="action-btn btn-feedback" href="/view-feedback/{{ candidate.id }}/" title="View Feedback">
+                <i class="fas fa-comment-dots"></i>
+                Feedback
+            </a>
+        {% else %}
+            <span style="color: #9ca3af; font-size: 0.875rem; margin-left: 0.5rem;">No Feedback</span>
+        {% endif %}
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="7" style="text-align: center; padding: 2.5rem 0; color: #6b7280;">No candidates found.</td>
+</tr>
+{% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Custom Date Range Picker Modal -->
+    <div id="date-range-modal" class="modal-overlay hidden">
+        <div class="modal-content modal-lg">
+            <h2 class="modal-title">Select Date Range</h2>
+            <div class="modal-body">
+                <div>
+                    <label for="start-date" class="form-label">From Date</label>
+                    <input type="date" id="start-date" class="form-input">
+                </div>
+                <div>
+                    <label for="end-date" class="form-label">To Date</label>
+                    <input type="date" id="end-date" class="form-input">
+                </div>
+                <div>
+                    <div id="range-preview" class="range-preview">
+                        Select a start and end date
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-date-range" class="btn btn-secondary">Cancel</button>
+                <button id="apply-date-range" class="btn btn-primary">Apply</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Filter Candidates Modal -->
+    <div id="filter-modal" class="modal-overlay hidden">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h2 class="modal-title">Filter Candidates</h2>
+                <button id="close-filter-modal-btn" class="modal-close-btn">&times;</button>
+            </div>
+            <div id="filter-options-container" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                <!-- Filter options will be injected here by JavaScript -->
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end;">
+                <button id="clear-filters-btn" class="btn btn-secondary" style="padding: 0.5rem 1.5rem; border-radius: 0.375rem;">Clear All</button>
+                <button id="apply-filters-btn" class="btn btn-primary" style="padding: 0.5rem 2rem; border-radius: 0.375rem;">Apply Filters</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Details Modal -->
+    <div id="edit-details-modal" class="modal-overlay hidden">
+        <div class="modal-content modal-md">
+            <h2 class="modal-title" style="margin-bottom: 1rem;">Edit Candidate Details</h2>
+            <div style="margin-bottom: 1rem;">
+                <label for="edit-name" class="form-label">Candidate Name</label>
+                <input id="edit-name" type="text" class="form-input">
+            </div>
+            <div style="margin-bottom: 1rem;">
+                <label for="edit-email" class="form-label">Candidate Email</label>
+                <input id="edit-email" type="email" class="form-input">
+            </div>
+            <div class="modal-footer" style="justify-content: flex-end;">
+                <button id="cancel-edit-btn" class="btn btn-secondary" style="border-radius: 0.25rem; padding: 0.5rem 1rem;">Cancel</button>
+                <button id="save-edit-btn" class="btn btn-primary" style="border-radius: 0.25rem; padding: 0.5rem 1rem;">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // The original JavaScript is unchanged as it manipulates classes 
+        // like 'hidden' and 'show' which have been defined in the CSS above.
+        // It should continue to work as expected.
+function redirectToFDI() {
+    window.location.href = '/home/'; 
+}
+        // --- Global state for candidates ---
+        // Initialize candidates array from Django template data
+        let allCandidates = [];
+        
+        // Extract candidate data from the existing table
+        function initializeCandidatesFromTable() {
+            const tableRows = document.querySelectorAll('#interview-table-body tr');
+            allCandidates = [];
+            
+            tableRows.forEach(row => {
+                const checkbox = row.querySelector('.candidate-checkbox');
+                if (checkbox) {
+                    const candidateId = parseInt(checkbox.dataset.id);
+                    const nameElement = row.querySelector('.candidate-info .name');
+                    const emailElement = row.querySelector('.candidate-info .email');
+                    const avatarElement = row.querySelector('.avatar');
+                    const dateElements = row.querySelectorAll('td')[2].children;
+                    const startButton = row.querySelector('.btn-start');
+                    
+                    // Extract interviewer information from the table
+                    const interviewerCell = row.querySelectorAll('td')[3]; // 4th column (0-indexed)
+                    const interviewerInitial = interviewerCell?.querySelector('.interviewer-initial')?.textContent?.trim() || 'I';
+                    const interviewerName = interviewerCell?.querySelector('span')?.textContent?.trim() || 'Interviewer';
+                    
+                    // Extract status from the correct column (5th column, index 4)
+                    const statusCell = row.querySelectorAll('td')[4]; // Status column
+                    const statusElement = statusCell?.querySelector('span');
+                    const status = statusElement ? statusElement.textContent.trim() : 'Unknown';
+                    
+                    // Extract feedback information from the table (6th column, index 5)
+                    const feedbackCell = row.querySelectorAll('td')[5]; // Feedback Score column
+                    let feedback = null;
+                    if (feedbackCell) {
+                        const ratingElement = feedbackCell.querySelector('.feedback-rating-text');
+                        if (ratingElement) {
+                            const ratingText = ratingElement.textContent.trim();
+                            const ratingMatch = ratingText.match(/\((\d+)\/5\)/);
+                            if (ratingMatch) {
+                                feedback = {
+                                    overall_rating: parseInt(ratingMatch[1])
+                                };
+                            }
+                        }
+                    }
+                    
+                    if (nameElement && emailElement) {
+                        const candidate = {
+                            id: candidateId,
+                            name: nameElement.textContent.trim(),
+                            email: emailElement.textContent.trim(),
+                            avatarInitial: avatarElement ? avatarElement.textContent.trim() : 'G',
+                            avatarClass: avatarElement ? avatarElement.className.split(' ').find(c => c.startsWith('avatar-')) || 'avatar-a' : 'avatar-a',
+                            scheduleDate: dateElements[0] ? dateElements[0].textContent.trim() : 'N/A',
+                            scheduleTime: dateElements[1] ? dateElements[1].textContent.trim() : '',
+                            status: status,
+                            interviewers: [{ initial: interviewerInitial, name: interviewerName }],
+                            createdBy: { initial: 'C', name: 'Creator' },
+                            feedback: feedback,
+                            startHref: startButton ? startButton.href : `/live-interview/?candidate_id=${candidateId}`
+                        };
+                        allCandidates.push(candidate);
+                    }
+                }
+            });
+        }
+        
+        // This will hold the currently displayed candidates after filtering
+        let displayedCandidates = [];
+        let selectedCandidateIds = [];
+        let activeStatusFilters = ['All'];
+        let candidateToEditId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Immediately hide all dropdowns on page load
+            const allDropdowns = document.querySelectorAll('.dropdown-menu');
+            allDropdowns.forEach(dropdown => {
+                dropdown.classList.add('hidden');
+                dropdown.style.display = 'none';
+                dropdown.style.opacity = '0';
+                dropdown.style.visibility = 'hidden';
+            });
+            
+            const searchInput = document.getElementById('search-input');
+            const deleteSelectedBtn = document.getElementById('delete-selected-btn');
+            const bulkActionsBtn = document.getElementById('bulk-actions-btn');
+            const bulkActionsDropdown = document.getElementById('bulk-actions-dropdown');
+            const selectAllCheckbox = document.getElementById('select-all-checkbox');
+            const profileMenuContainer = document.getElementById('profile-menu-container');
+            const profileAvatar = document.getElementById('profile-avatar');
+            const profileDropdown = document.getElementById('profileDropdown');
+            const interviewMenuToggle = document.getElementById('interview-menu-toggle');
+            const interviewDropdown = document.getElementById('interview-dropdown');
+            const interviewChevron = document.getElementById('interview-chevron');
+            const durationContainer = document.getElementById('duration-container');
+            const durationButton = document.getElementById('duration-button');
+            const durationLabel = document.getElementById('duration-label');
+            const durationChevron = document.getElementById('duration-chevron');
+            const durationDropdown = document.getElementById('duration-dropdown');
+            const downloadButton = document.getElementById('download-button');
+            const dateRangeModal = document.getElementById('date-range-modal');
+            const applyDateRangeBtn = document.getElementById('apply-date-range');
+            const cancelDateRangeBtn = document.getElementById('cancel-date-range');
+            const startDateInput = document.getElementById('start-date');
+            const endDateInput = document.getElementById('end-date');
+            const rangePreview = document.getElementById('range-preview');
+            const filterModal = document.getElementById('filter-modal');
+            const filtersBtn = document.getElementById('filters-btn');
+            const closeFilterModalBtn = document.getElementById('close-filter-modal-btn');
+            const applyFiltersBtn = document.getElementById('apply-filters-btn');
+            const clearFiltersBtn = document.getElementById('clear-filters-btn');
+            const editDetailsModal = document.getElementById('edit-details-modal');
+            const cancelEditBtn = document.getElementById('cancel-edit-btn');
+            const saveEditBtn = document.getElementById('save-edit-btn');
+            const editNameInput = document.getElementById('edit-name');
+            const editEmailInput = document.getElementById('edit-email');
+
+            if (startDateInput && endDateInput) {
+                startDateInput.addEventListener('change', () => {
+                    const s = startDateInput.value;
+                    if (s) {
+                        endDateInput.min = s;
+                        if (endDateInput.value && endDateInput.value < s) {
+                            endDateInput.value = s;
+                        }
+                    } else {
+                        endDateInput.removeAttribute('min');
+                    }
+                    updateRangePreview();
+                });
+                endDateInput.addEventListener('change', () => {
+                    const e = endDateInput.value;
+                    if (e) {
+                        startDateInput.max = e;
+                        if (startDateInput.value && startDateInput.value > e) {
+                            startDateInput.value = e;
+                        }
+                    } else {
+                        startDateInput.removeAttribute('max');
+                    }
+                    updateRangePreview();
+                });
+            }
+
+            function updateRangePreview() {
+                if (!rangePreview) return;
+                if (startDateInput.value && endDateInput.value) {
+                    rangePreview.textContent = `Selected range: ${startDateInput.value} to ${endDateInput.value}`;
+                } else if (startDateInput.value) {
+                    rangePreview.textContent = `Start: ${startDateInput.value}. Select end date.`;
+                } else if (endDateInput.value) {
+                    rangePreview.textContent = `End: ${endDateInput.value}. Select start date.`;
+                } else {
+                    rangePreview.textContent = 'Select a start and end date';
+                }
+            }
+
+            profileAvatar.addEventListener('click', (event) => {
+                event.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+
+            interviewMenuToggle.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                
+                // Toggle the hidden class
+                const isHidden = interviewDropdown.classList.contains('hidden');
+                if (isHidden) {
+                    interviewDropdown.classList.remove('hidden');
+                    interviewDropdown.style.display = 'block';
+                    interviewDropdown.style.opacity = '1';
+                    interviewDropdown.style.visibility = 'visible';
+                } else {
+                    interviewDropdown.classList.add('hidden');
+                    interviewDropdown.style.display = 'none';
+                    interviewDropdown.style.opacity = '0';
+                    interviewDropdown.style.visibility = 'hidden';
+                }
+                
+                // Toggle chevron direction
+                interviewChevron.classList.toggle('fa-chevron-up');
+                interviewChevron.classList.toggle('fa-chevron-down');
+            });
+
+            durationButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                
+                // Toggle the hidden class
+                const isHidden = durationDropdown.classList.contains('hidden');
+                if (isHidden) {
+                    durationDropdown.classList.remove('hidden');
+                    durationDropdown.style.display = 'block';
+                    durationDropdown.style.opacity = '1';
+                    durationDropdown.style.visibility = 'visible';
+                } else {
+                    durationDropdown.classList.add('hidden');
+                    durationDropdown.style.display = 'none';
+                    durationDropdown.style.opacity = '0';
+                    durationDropdown.style.visibility = 'hidden';
+                }
+                
+                // Toggle chevron direction
+                durationChevron.classList.toggle('fa-chevron-up');
+                durationChevron.classList.toggle('fa-chevron-down');
+            });
+
+            durationDropdown.addEventListener('click', (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                const target = event.target;
+                if (target.tagName === 'A') {
+                    const value = target.dataset.value;
+                    if (value === 'Custom') {
+                        durationDropdown.classList.add('hidden');
+                        durationDropdown.style.display = 'none';
+                        durationDropdown.style.opacity = '0';
+                        durationDropdown.style.visibility = 'hidden';
+                        durationChevron.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                        window.customDateRange = null;
+                        startDateInput.value = '';
+                        endDateInput.value = '';
+                        startDateInput.removeAttribute('max');
+                        endDateInput.removeAttribute('min');
+                        if (rangePreview) rangePreview.textContent = 'Select a start and end date';
+                        dateRangeModal.classList.remove('hidden');
+                    } else if (value === 'Select duration') {
+                        durationLabel.textContent = 'Select duration';
+                        startDateInput.value = '';
+                        endDateInput.value = '';
+                        startDateInput.removeAttribute('max');
+                        endDateInput.removeAttribute('min');
+                        window.customDateRange = null; 
+                        if (rangePreview) rangePreview.textContent = 'Select a start and end date';
+                        displayedCandidates = [...allCandidates];
+                        applyAllFilters();
+                        return;
+                    } else {
+                        durationLabel.textContent = value;
+                        durationDropdown.classList.add('hidden');
+                        durationDropdown.style.display = 'none';
+                        durationDropdown.style.opacity = '0';
+                        durationDropdown.style.visibility = 'hidden';
+                        durationChevron.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                        startDateInput.value = '';
+                        endDateInput.value = '';
+                        window.customDateRange = null; 
+                        if (rangePreview) rangePreview.textContent = 'Select a start and end date';
+
+                        let days = 0;
+                        if (value === "Last 30 days") days = 30;
+                        if (value === "Last 60 days") days = 60;
+                        if (value === "Last 90 days") days = 90;
+
+                        if (days > 0) {
+                            const endDate = new Date();
+                            const startDate = new Date();
+                            startDate.setDate(startDate.getDate() - days);
+                            filterCandidatesByDateRange(startDate, endDate);
+                            const filteredCandidates = getCandidatesForCurrentSelection();
+                            updateDownloadButtonState(filteredCandidates);
+                        } else {
+                            displayedCandidates = [...allCandidates];
+                            applyAllFilters();
+                            updateDownloadButtonState(displayedCandidates);
+                        }
+                    }
+                }
+            });
+
+            applyDateRangeBtn.addEventListener('click', () => {
+                if (startDateInput.value && endDateInput.value) {
+                    const startDate = new Date(startDateInput.value);
+                    const endDate = new Date(endDateInput.value);
+                    if (startDate > endDate) {
+                        alert('Start date cannot be later than end date.');
+                        return;
+                    }
+                    window.customDateRange = { start: startDateInput.value, end: endDateInput.value };
+                    dateRangeModal.classList.add('hidden');
+                    durationLabel.textContent = `${startDateInput.value} to ${endDateInput.value}`;
+                    applyAllFilters();
+                    const filteredCandidates = getCandidatesForCurrentSelection();
+                    updateDownloadButtonState(filteredCandidates);
+                } else {
+                    alert('Please select both start and end dates.');
+                }
+            });
+
+            function filterCandidatesByDateRange(startDate, endDate) {
+                displayedCandidates = allCandidates.filter(candidate => {
+                    const candidateDateStr = candidate.scheduleDate;
+                    if (!candidateDateStr || candidateDateStr === 'N/A') return false;
+                    try {
+                        const candidateDate = parseCandidateDate(candidateDateStr);
+                        candidateDate.setHours(0, 0, 0, 0);
+                        startDate.setHours(0, 0, 0, 0);
+                        endDate.setHours(0, 0, 0, 0);
+                        return candidateDate >= startDate && candidateDate <= endDate;
+                    } catch (error) {
+                        console.log(`Error parsing candidate date ${candidateDateStr}:`, error);
+                        return false;
+                    }
+                });
+                applyAllFilters();
+            }
+
+            function parseCandidateDate(dateStr) {
+                const months = { 'Jan': 0, 'Feb': 1, 'Mar': 2, 'Apr': 3, 'May': 4, 'Jun': 5, 'Jul': 6, 'Aug': 7, 'Sep': 8, 'Oct': 9, 'Nov': 10, 'Dec': 11 };
+                const parts = dateStr.split(' ');
+                if (parts.length >= 3) {
+                    const day = parseInt(parts[0]);
+                    const month = months[parts[1]];
+                    const year = parseInt(parts[2].replace(',', ''));
+                    if (!isNaN(day) && month !== undefined && !isNaN(year)) {
+                        return new Date(year, month, day);
+                    }
+                }
+                return new Date(dateStr);
+            }
+
+            function hasActiveDateRange() {
+                return durationLabel.textContent !== 'Select duration';
+            }
+
+            function candidateInSelectedDateRange(candidate) {
+                if (!hasActiveDateRange()) return true;
+                const candidateDateStr = candidate.scheduleDate;
+                if (!candidateDateStr || candidateDateStr === 'N/A') return false;
+                try {
+                    const candidateDate = parseCandidateDate(candidateDateStr);
+                    candidateDate.setHours(0,0,0,0);
+                    let start, end;
+                    if (window.customDateRange && window.customDateRange.start && window.customDateRange.end) {
+                        start = new Date(window.customDateRange.start);
+                        end = new Date(window.customDateRange.end);
+                    } else {
+                        const durationText = durationLabel.textContent;
+                        let days = 0;
+                        if (durationText === "Last 30 days") days = 30;
+                        else if (durationText === "Last 60 days") days = 60;
+                        else if (durationText === "Last 90 days") days = 90;
+                        else if (durationText.includes(" to ")) {
+                            const parts = durationText.split(" to ");
+                            if (parts.length === 2) {
+                                start = new Date(parts[0]);
+                                end = new Date(parts[1]);
+                            }
+                        }
+                        if (days > 0) {
+                            end = new Date();
+                            start = new Date();
+                            start.setDate(start.getDate() - days);
+                        }
+                    }
+                    if (start && end) {
+                        start.setHours(0,0,0,0);
+                        end.setHours(0,0,0,0);
+                        return candidateDate >= start && candidateDate <= end;
+                    }
+                    return true;
+                } catch (error) {
+                    console.log(`Error parsing candidate date ${candidateDateStr}:`, error);
+                    return false;
+                }
+            }
+
+            function applyAllFilters() {
+                const searchTerm = document.getElementById('search-input').value.toLowerCase();
+                const filteredCandidates = allCandidates.filter(candidate => {
+                    const matchesDate = candidateInSelectedDateRange(candidate);
+                    const matchesSearch = searchTerm === '' || candidate.name.toLowerCase().includes(searchTerm) || candidate.email.toLowerCase().includes(searchTerm);
+                    const matchesStatus = activeStatusFilters.includes('All') || activeStatusFilters.includes(candidate.status);
+                    return matchesDate && matchesSearch && matchesStatus;
+                });
+
+                if (hasActiveDateRange() && filteredCandidates.length === 0) {
+                    document.getElementById('interview-table-body').innerHTML = '<tr><td colspan="7" class="text-center py-10 text-gray-500">No candidates found in selected date range.</td></tr>';
+                    updateDownloadButtonState(filteredCandidates);
+                    return;
+                }
+                populateTable(filteredCandidates);
+                updateDownloadButtonState(filteredCandidates);
+            }
+
+            function getCandidatesForCurrentSelection() {
+                const searchTerm = document.getElementById('search-input').value.toLowerCase();
+                return allCandidates.filter(candidate => {
+                    const matchesDate = candidateInSelectedDateRange(candidate);
+                    const matchesSearch = searchTerm === '' || candidate.name.toLowerCase().includes(searchTerm) || candidate.email.toLowerCase().includes(searchTerm);
+                    const matchesStatus = activeStatusFilters.includes('All') || activeStatusFilters.includes(candidate.status);
+                    return matchesDate && matchesSearch && matchesStatus;
+                });
+            }
+
+            function updateDownloadButtonState(candidates) {
+                const hasData = candidates && candidates.length > 0;
+                const hasValidDuration = durationLabel.textContent !== 'Select duration';
+                const shouldEnable = hasValidDuration && hasData;
+                downloadButton.disabled = !shouldEnable;
+                if (shouldEnable) {
+                    downloadButton.title = `Download report for ${candidates.length} candidate(s) in ${durationLabel.textContent}`;
+                } else if (!hasValidDuration) {
+                    downloadButton.title = 'Select a duration to enable download';
+                } else {
+                    downloadButton.title = 'No candidate data available for the selected duration';
+                }
+            }
+
+            cancelDateRangeBtn.addEventListener('click', () => {
+                dateRangeModal.classList.add('hidden');
+                startDateInput.value = '';
+                endDateInput.value = '';
+                startDateInput.removeAttribute('max');
+                endDateInput.removeAttribute('min');
+                window.customDateRange = null;
+                if (rangePreview) rangePreview.textContent = 'Select a start and end date';
+                durationLabel.textContent = 'Select duration';
+                displayedCandidates = [...allCandidates];
+                applyAllFilters();
+                updateDownloadButtonState(displayedCandidates);
+            });
+
+            downloadButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                if(downloadButton.disabled) return;
+                const candidatesToExport = getCandidatesForCurrentSelection();
+                if (candidatesToExport.length === 0) {
+                    alert('No candidate data available for the selected duration.');
+                    return;
+                }
+                downloadCSV();
+            });
+
+            searchInput.addEventListener('input', () => {
+                applyAllFilters();
+                updateDownloadButtonState(getCandidatesForCurrentSelection());
+            });
+
+            bulkActionsBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                bulkActionsDropdown.classList.toggle('hidden');
+            });
+            
+            bulkActionsDropdown.addEventListener('click', (e) => {
+                e.preventDefault();
+                const action = e.target.closest('a')?.dataset.action;
+                if (!action || selectedCandidateIds.length === 0) return;
+                bulkActionsDropdown.classList.add('hidden');
+
+                if (['Edit Details', 'Re-Schedule'].includes(action)) {
+                    if (selectedCandidateIds.length > 1) {
+                        console.warn(`'${action}' is a single-candidate action. Applying to the first selected item.`);
+                    }
+                    const firstSelectedId = selectedCandidateIds[0];
+                    const candidate = allCandidates.find(c => c.id === firstSelectedId);
+                    if (!candidate) return;
+                    if (action === 'Edit Details') {
+                        candidateToEditId = candidate.id;
+                        editNameInput.value = candidate.name;
+                        editEmailInput.value = candidate.email;
+                        editDetailsModal.classList.remove('hidden');
+                    } else if (action === 'Re-Schedule') {
+                        handleReschedule(candidate);
+                    }
+                } else {
+                    allCandidates = allCandidates.map(c => {
+                        if (selectedCandidateIds.includes(c.id)) {
+                            switch (action) {
+                                case 'Mark as Completed': return { ...c, status: 'Completed' };
+                                case 'Cancel Interview': return { ...c, status: 'Cancelled' };
+                                case 'Shortlist': return { ...c, shortlisted: true };
+                                case 'Disqualify': return { ...c, status: 'Disqualified' };
+                            }
+                        }
+                        return c;
+                    });
+                    applyAllFilters();
+                    selectedCandidateIds = [];
+                    updateBulkActionButtonsState();
+                }
+            });
+
+            deleteSelectedBtn.addEventListener('click', () => {
+                if (selectedCandidateIds.length === 0) return;
+                allCandidates = allCandidates.filter(c => !selectedCandidateIds.includes(c.id));
+                selectedCandidateIds = [];
+                applyAllFilters();
+                updateBulkActionButtonsState();
+            });
+
+            selectAllCheckbox.addEventListener('change', (e) => {
+                const isChecked = e.target.checked;
+                const checkboxes = document.querySelectorAll('#interview-table-body .candidate-checkbox');
+                selectedCandidateIds = [];
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = isChecked;
+                    if (isChecked) {
+                        selectedCandidateIds.push(parseInt(checkbox.dataset.id));
+                    }
+                });
+                updateBulkActionButtonsState();
+            });
+            
+            filtersBtn.addEventListener('click', () => {
+                renderFilterOptions();
+                filterModal.classList.remove('hidden');
+            });
+            closeFilterModalBtn.addEventListener('click', () => filterModal.classList.add('hidden'));
+            filterModal.addEventListener('click', (e) => {
+                if(e.target.id === 'filter-modal') filterModal.classList.add('hidden');
+            });
+
+            applyFiltersBtn.addEventListener('click', () => {
+                const selectedCheckboxes = document.querySelectorAll('#filter-options-container input[type="checkbox"]:checked');
+                activeStatusFilters = Array.from(selectedCheckboxes).map(cb => cb.value);
+                if(activeStatusFilters.length === 0) activeStatusFilters.push('All');
+                applyAllFilters();
+                updateDownloadButtonState(getCandidatesForCurrentSelection());
+                filterModal.classList.add('hidden');
+            });
+
+            clearFiltersBtn.addEventListener('click', () => {
+                document.querySelectorAll('#filter-options-container input[type="checkbox"]').forEach(cb => cb.checked = false);
+                document.querySelector('#filter-options-container input[value="All"]').checked = true;
+                activeStatusFilters = ['All'];
+                applyAllFilters();
+                updateDownloadButtonState(getCandidatesForCurrentSelection());
+            });
+
+            cancelEditBtn.addEventListener('click', () => {
+                editDetailsModal.classList.add('hidden');
+                candidateToEditId = null;
+            });
+            
+            saveEditBtn.addEventListener('click', () => {
+                if (candidateToEditId !== null) {
+                    const newName = editNameInput.value.trim();
+                    const newEmail = editEmailInput.value.trim();
+                    if (!newName || !newEmail) {
+                        alert('Please fill in both name and email fields.'); return;
+                    }
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(newEmail)) {
+                        alert('Please enter a valid email address.'); return;
+                    }
+                    fetch(`/update-candidate/${candidateToEditId}/`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                        body: JSON.stringify({ name: newName, email: newEmail })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            allCandidates = allCandidates.map(c => c.id === candidateToEditId ? { ...c, name: newName, email: newEmail } : c);
+                            applyAllFilters();
+                            editDetailsModal.classList.add('hidden');
+                            candidateToEditId = null;
+                            alert('Candidate details updated successfully!');
+                        } else {
+                            alert('Error: ' + (data.error || 'Unknown error occurred'));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error updating candidate. Please try again.');
+                    });
+                }
+            });
+
+            window.addEventListener('click', (event) => {
+                if (!profileMenuContainer.contains(event.target)) profileDropdown.classList.remove('show');
+                if (!interviewMenuToggle.parentElement.contains(event.target)) {
+                   interviewDropdown.classList.add('hidden');
+                   interviewDropdown.style.display = 'none';
+                   interviewDropdown.style.opacity = '0';
+                   interviewDropdown.style.visibility = 'hidden';
+                   interviewChevron.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                }
+                if (!durationContainer.contains(event.target)) {
+                    durationDropdown.classList.add('hidden');
+                    durationDropdown.style.display = 'none';
+                    durationDropdown.style.opacity = '0';
+                    durationDropdown.style.visibility = 'hidden';
+                    durationChevron.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                }
+                if (!bulkActionsBtn.parentElement.contains(event.target)) {
+                    bulkActionsDropdown.classList.add('hidden');
+                }
+                if (!dateRangeModal.classList.contains('hidden') && !event.target.closest('#date-range-modal > div')) {
+                    dateRangeModal.classList.add('hidden');
+                }
+            });
+
+            initializeCandidatesFromTable();
+            displayedCandidates = [...allCandidates];
+            updateDownloadButtonState(allCandidates);
+            applyAllFilters();
+            
+            // Ensure dropdown is properly hidden on page load
+            if (durationDropdown) {
+                durationDropdown.classList.add('hidden');
+                durationDropdown.style.display = 'none';
+                durationDropdown.style.opacity = '0';
+                durationDropdown.style.visibility = 'hidden';
+            }
+
+            function downloadCSV() {
+                try {
+                    const dateRange = document.getElementById('duration-label').textContent;
+                    const candidatesToExport = getCandidatesForCurrentSelection();
+                    if (candidatesToExport.length === 0) {
+                        alert('No data to export.'); return;
+                    }
+                    const csvHeaders = ['Candidate Name', 'Email', 'Schedule Date', 'Schedule Time', 'Status', 'Interviewer', 'Feedback Score'];
+                    const csvRows = [csvHeaders.join(',')];
+                    candidatesToExport.forEach(candidate => {
+                        const row = [`"${candidate.name || 'N/A'}"`, `"${candidate.email || 'N/A'}"`, `"${candidate.scheduleDate || 'N/A'}"`, `"${candidate.scheduleTime || 'N/A'}"`, `"${candidate.status || 'N/A'}"`, `"${candidate.interviewers[0]?.name || 'N/A'}"`, `"${candidate.feedback ? candidate.feedback.overall_rating + '/5' : 'No Feedback'}"`];
+                        csvRows.push(row.join(','));
+                    });
+                    const csvContent = csvRows.join('\n');
+                    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                    const link = document.createElement('a');
+                    const url = URL.createObjectURL(blob);
+                    link.setAttribute('href', url);
+                    const timestamp = new Date().toISOString().split('T')[0];
+                    const filename = `candidates_${dateRange.replace(/[^a-zA-Z0-9]/g, '_')}_${timestamp}.csv`;
+                    link.setAttribute('download', filename);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } catch (error) {
+                    console.error('Error during CSV download:', error);
+                    alert('Error downloading CSV file: ' + error.message);
+                }
+            }
+        });
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function populateTable(data) {
+            const tableBody = document.getElementById('interview-table-body');
+            tableBody.innerHTML = ''; 
+
+            if (data.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2.5rem 0; color: #6b7280;">No candidates found.</td></tr>';
+                return;
+            }
+
+            data.forEach(candidate => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><input type="checkbox" class="candidate-checkbox" data-id="${candidate.id}"></td>
+                    <td>
+                        <div class="candidate-cell">
+                            <div class="avatar ${candidate.avatarClass}">${candidate.avatarInitial}</div>
+                            <div class="candidate-info">
+                                <div class="name">${candidate.name}</div>
+                                <div class="email">${candidate.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>${candidate.scheduleDate || 'N/A'}</div>
+                        <div style="font-size: 14px; color: #6c757d;">${candidate.scheduleTime || ''}</div>
+                        <div class="status">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>${candidate.status}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="interviewer-cell">
+                            <div class="interviewer-initial">${candidate.interviewers[0].initial}</div>
+                            <span>${candidate.interviewers[0].name}</span>
+                        </div>
+                    </td>
+                    <td>${getStatusHTML(candidate.status)}</td>
+                    <td>${getFeedbackHTML(candidate.feedback)}</td>
+                    <td>
+                        <a class="action-btn btn-start" href="${candidate.startHref}" target="_blank">Start Now</a>
+                        ${getFeedbackButtonHTML(candidate)}
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.querySelectorAll('.candidate-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const id = parseInt(e.target.dataset.id);
+                    if (e.target.checked) {
+                        if (!selectedCandidateIds.includes(id)) selectedCandidateIds.push(id);
+                    } else {
+                        selectedCandidateIds = selectedCandidateIds.filter(cid => cid !== id);
+                    }
+                    updateBulkActionButtonsState();
+                });
+            });
+            updateBulkActionButtonsState();
+        }
+        
+        function getStatusHTML(status) {
+            const icons = { Qualified: 'fa-check-circle', Disqualified: 'fa-times-circle', Terminated: 'fa-exclamation-triangle', Completed: 'fa-check', 'In Progress': 'fa-clock', 'No Show': 'fa-user-slash', 'On Hold': 'fa-pause-circle', 'To be Rescheduled': 'fa-calendar-plus' };
+            const classes = { Qualified: 'status-qualified', Disqualified: 'status-disqualified', Terminated: 'status-terminated', Completed: 'status-completed', 'In Progress': 'status-in-progress', 'No Show': 'status-no-show', 'On Hold': 'status-on-hold', 'To be Rescheduled': 'status-rescheduled' };
+            if (status && classes[status]) {
+                return `<span class="status-pill ${classes[status]}"><i class="fas ${icons[status]}"></i>${status}</span>`;
+            } else if (status) {
+                return `<span class="status-pill status-default">${status}</span>`;
+            }
+            return `<span class="status-pending">Pending</span>`;
+        }
+        
+        function getFeedbackHTML(feedback) {
+            if (feedback && feedback.overall_rating) {
+                let starsHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHTML += `<span class="${i <= feedback.overall_rating ? 'star-filled' : 'star-empty'}">★</span>`;
+                }
+                return `<div class="feedback-stars">${starsHTML}<span class="feedback-rating-text">(${feedback.overall_rating}/5)</span></div>`;
+            }
+            return '<span class="no-feedback-text">No Feedback</span>';
+        }
+
+        function getFeedbackButtonHTML(candidate) {
+            if (candidate.feedback && candidate.feedback.overall_rating) {
+                return `<a class="action-btn btn-feedback" href="/view-feedback/${candidate.id}/" title="View Feedback"><i class="fas fa-comment-dots"></i>Feedback</a>`;
+            }
+            return `<span style="color: #9ca3af; font-size: 0.875rem; margin-left: 0.5rem;">No Feedback</span>`;
+        }
+
+        function updateBulkActionButtonsState() {
+            const hasSelection = selectedCandidateIds.length > 0;
+            const deleteBtn = document.getElementById('delete-selected-btn');
+            const bulkActionsBtn = document.getElementById('bulk-actions-btn');
+            deleteBtn.disabled = !hasSelection;
+            bulkActionsBtn.disabled = !hasSelection;
+        }
+
+        function getFilterCounts() {
+            const counts = { All: allCandidates.length };
+            allCandidates.forEach(c => {
+                counts[c.status] = (counts[c.status] || 0) + 1;
+            });
+            return counts;
+        }
+
+        function renderFilterOptions() {
+            const container = document.getElementById('filter-options-container');
+            const counts = getFilterCounts();
+            const availableStatuses = Object.keys(counts).filter(status => status !== 'All' && counts[status] > 0);
+            const filterCategories = ['All', ...availableStatuses];
+            container.innerHTML = '';
+            filterCategories.forEach(category => {
+                const isChecked = activeStatusFilters.includes(category);
+                const count = counts[category] !== undefined ? counts[category] : 0;
+                const label = document.createElement('label');
+                label.className = `flex items-center justify-between py-1.5 px-4 rounded-md cursor-pointer transition-colors duration-200 ${isChecked ? 'bg-blue-100 text-blue-700 font-semibold' : 'text-gray-700 hover:bg-gray-100'}`;
+                label.innerHTML = `
+                    <div class="flex items-center">
+                        <input type="checkbox" value="${category}" class="form-checkbox text-blue-600 rounded mr-3" ${isChecked ? 'checked' : ''} />
+                        <span>${category}</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-xs font-medium ${isChecked ? 'bg-blue-200 text-blue-800' : 'bg-gray-200 text-gray-600'}">${count}</span>`;
+                container.appendChild(label);
+            });
+        }
+
+        function handleReschedule(candidate) {
+            const newDate = prompt(`Enter new interview date for ${candidate.name} (YYYY-MM-DD):`);
+            const newTime = prompt(`Enter new interview time (HH:MM):`);
+            if (newDate && newTime) {
+                fetch(`/reschedule-candidate/${candidate.id}/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                    body: JSON.stringify({ new_date: newDate, new_time: newTime })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        allCandidates = allCandidates.map(c => c.id === candidate.id ? { ...c, scheduleDate: new Date(newDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace(',', ','), scheduleTime: newTime } : c);
+                        applyAllFilters();
+                        alert(`Interview rescheduled successfully for ${candidate.name}`);
+                    } else {
+                        alert('Error: ' + (data.error || 'Unknown error occurred'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error rescheduling interview. Please try again.');
+                });
+            }
+        }
+    </script>
+
+</body>
+</html>
+

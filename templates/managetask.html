@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    
+   {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FDI Manage Task Templates</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- React, ReactDOM, and Babel for in-browser JSX transpilation -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* General body styling for full-screen layout */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f1ed; /* Equivalent to Tailwind's bg-gray-100 */
+            height:100vh;
+            margin: 0; /* Ensure no default body margin */
+            padding: 0; /* Ensure no default body padding */
+            width: 100vw; /* Ensure body takes full viewport width */
+        }
+        body::-webkit-scrollbar {
+            width: 0;
+            background: transparent;
+        }
+
+        main::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        main::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        main::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        main {
+            scrollbar-width: thin;
+            scrollbar-color: #888 #f1f1f1;
+        }
+
+        .hide-scrollbar {
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE 10+ */
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        .slide-in-field {
+            animation: slideInField 0.5s ease-out forwards;
+            opacity: 0; /* Start invisible */
+        }
+
+        @keyframes slideInField {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+         /* Styles for the video layout from dummy2.html */
+        .candidate-video-container { /* This will be the main, large video */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000;
+            border-radius: 0.5rem;
+            overflow: hidden;
+        }
+
+        .my-video-container { /* This will be your smaller video in the corner */
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            width: 160px;
+            height: 120px;
+            background-color: #000;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            border: 2px solid #fff;
+            z-index: 10;
+        }
+        .video-feed {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 0.5rem;
+        }
+        .video-control-button {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            transition: background-color 0.2s;
+            flex-shrink: 0;
+            padding: 0.25rem;
+        }
+         .video-control-button i {
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body>
+    
+    <div id="root" className="flex flex-col h-screen w-full"></div>
+
+    <script type="text/babel" data-presets="react">
+        // Helper function to format time
+        const formatTime = (seconds) => {
+            const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
+            const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
+            const s = (seconds % 60).toString().padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        };
+
+        // Global helper function for avatar color
+        const getAvatarColor = (name) => {
+            if (!name) return '000000';
+            const colors = ['#EF4444', '#F97316', '#EAB308', '#84CC16', '#22C55E', '#10B981', '#06B6D4', '#3B82F6', '#6366F1', '#A855F7', '#EC4899', '#F43F5E'];
+            const charCode = name.charCodeAt(0);
+            return colors[charCode % colors.length].substring(1);
+        };
+
+        // Default feedback ratings structure
+        const defaultFeedbackRatings = {
+            solutionApproach: 0,
+            codingLanguage: 0,
+            codeComplepleteness: 0,
+            useCaseCoverage: 0,
+            codeEfficiency: 0,
+            codeOrganization: 0,
+            algorithms: 0,
+            codeSecurity: 0,
+            codeComments: 0,
+            communication: 0,
+            workload: 0,
+            team: 0,
+            dataAnalytics: 0,
+            quessmate: 0,
+            others: 0,
+        };
+
+        // Reusable StarRating component
+        const StarRating = ({ category, currentRating, onRatingChange }) => {
+            return (
+                <div className="flex items-center space-x-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                        <i
+                            key={star}
+                            className={`fa-star text-xl cursor-pointer ${star <= currentRating ? 'fas text-yellow-400' : 'far text-gray-400'}`}
+                            onClick={() => onRatingChange(category, star)}
+                        ></i>
+                    ))}
+                </div>
+            );
+        };
+
+        // FeedbackModal Component (UPDATED to accept initialFeedbackData and validation)
+        const FeedbackModal = ({ onClose, onSubmitFeedback, candidateName, initialFeedbackData }) => {
+            const [overallRating, setOverallRating] = React.useState(initialFeedbackData?.overallRating || 0);
+            const [recommendToHire, setRecommendToHire] = React.useState(initialFeedbackData?.recommendToHire || '');
+            const [interviewConductedDate, setInterviewConductedDate] = React.useState(initialFeedbackData?.interviewConductedDate || new Date().toISOString().slice(0, 10));
+            const [modeOfInterview, setModeOfInterview] = React.useState(initialFeedbackData?.modeOfInterview || '');
+            const [notes, setNotes] = React.useState(initialFeedbackData?.notes || '');
+            const [feedbackRatings, setFeedbackRatings] = React.useState(
+                initialFeedbackData?.feedbackRatings 
+                    ? { ...defaultFeedbackRatings, ...initialFeedbackData.feedbackRatings } 
+                    : defaultFeedbackRatings
+            );
+            const [errorMessage, setErrorMessage] = React.useState(''); // New state for error message
+
+            const handleRatingChange = (category, score) => {
+                setFeedbackRatings(prevRatings => ({
+                    ...prevRatings,
+                    [category]: score
+                }));
+                // Clear error message if overall rating is now valid
+                if (category === 'overallRating' && score > 0) {
+                    setErrorMessage('');
+                }
+            };
+
+            const handleSubmit = () => {
+                let errors = [];
+            
+                // Validate overall rating
+                if (overallRating === 0) {
+                    errors.push('Overall rating is mandatory.');
+                }
+            
+                // Validate recommend to hire
+                if (!recommendToHire) {
+                    errors.push('Recommendation to hire is mandatory.');
+                }
+            
+                if (errors.length > 0) {
+                    setErrorMessage(errors.join('\n'));
+                    return;
+                }
+            
+                const feedbackData = {
+                    overallRating,
+                    recommendToHire,
+                    interviewConductedDate,
+                    modeOfInterview,
+                    feedbackRatings,
+                    notes
+                };
+                onSubmitFeedback(feedbackData);
+                onClose();
+            };
+
+            return (
+                <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-gray-800/90 rounded-lg shadow-xl p-6 w-full max-w-4xl mx-auto relative text-white">
+                        <button
+                            onClick={onClose}
+                            className="absolute top-4 right-4 text-gray-400 hover:text-white text-2xl"
+                        >
+                            &times;
+                        </button>
+
+                        <h2 className="text-xl font-semibold mb-5">Feedback {candidateName && <span className="text-blue-300">for {candidateName}</span>}</h2>
+
+                        {errorMessage && (
+                            <div className="bg-red-700/30 border border-red-600 text-red-300 text-sm p-3 rounded-md mb-4 flex items-center flex-col text-center">
+                                <i className="fas fa-exclamation-triangle mr-2"></i>
+                                {errorMessage.split('\n').map((msg, index) => (
+                                    <span key={index}>{msg}</span>
+                                ))}
+                            </div>
+                        )}
+
+                        <div className="flex space-x-6 flex-grow max-h-[calc(100vh-180px)] overflow-y-auto hide-scrollbar">
+                            <div className="flex-1 space-y-4 pr-6 border-r border-gray-700">
+                                <h3 className="block text-sm font-medium text-gray-300 capitalize">My Feedback <span className="text-red-500">*</span></h3>
+                                {Object.keys(feedbackRatings).map(key => (
+                                    <div key={key} className="flex items-center justify-between">
+                                        <label className="block text-sm font-medium text-gray-300 capitalize">
+                                            {key.replace(/([A-Z])/g, ' $1').trim()}
+                                        </label>
+                                        <StarRating 
+                                            category={key} 
+                                            currentRating={feedbackRatings[key]} 
+                                            onRatingChange={handleRatingChange} 
+                                        />
+                                    </div>
+                                ))}
+                                <div className="flex items-center justify-end">
+                                    <button className="text-blue-400 text-sm hover:text-blue-300 flex items-center">
+                                        <i className="fas fa-plus mr-1"></i> Add more
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex-1 space-y-4 pl-6">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-300 mb-1">
+                                        Overall rating <span className="text-red-500">*</span> 
+                                    </label>
+                                    <StarRating 
+                                        category="overallRating" 
+                                        currentRating={overallRating} 
+                                        onRatingChange={(cat, score) => {
+                                            setOverallRating(score);
+                                            // Clear error if rating is selected, but only for overallRating specifically
+                                            if (score > 0 && errorMessage.includes('Overall rating is mandatory.')) {
+                                                setErrorMessage(prev => prev.replace('Overall rating is mandatory.', '').trim());
+                                            }
+                                        }} 
+                                    />
+                                    <p className="text-xs text-gray-500 mt-1">The overall rating is determined by the skill rating and can be modified.</p>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-300 mb-1">Recommend to hire <span className="text-red-500">*</span></label>
+                                    <div className="mt-2 space-y-2">
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="hire" value="qualified" className="form-radio text-blue-600" checked={recommendToHire === 'qualified'} onChange={() => { setRecommendToHire('qualified'); setErrorMessage(prev => prev.replace('Recommendation to hire is mandatory.', '').trim()); }} />
+                                            <span className="ml-2 text-gray-300">Qualified</span>
+                                        </label>
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="hire" value="disqualified" className="form-radio text-red-600" checked={recommendToHire === 'disqualified'} onChange={() => { setRecommendToHire('disqualified'); setErrorMessage(prev => prev.replace('Recommendation to hire is mandatory.', '').trim()); }} />
+                                            <span className="ml-2 text-gray-300">Disqualified</span>
+                                        </label>
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="hire" value="on_hold" className="form-radio text-yellow-600" checked={recommendToHire === 'on_hold'} onChange={() => { setRecommendToHire('on_hold'); setErrorMessage(prev => prev.replace('Recommendation to hire is mandatory.', '').trim()); }} />
+                                            <span className="ml-2 text-gray-300">On Hold</span>
+                                        </label>
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="hire" value="to_be_rescheduled" className="form-radio text-purple-600" checked={recommendToHire === 'to_be_rescheduled'} onChange={() => { setRecommendToHire('to_be_rescheduled'); setErrorMessage(prev => prev.replace('Recommendation to hire is mandatory.', '').trim()); }} />
+                                            <span className="ml-2 text-gray-300">To be Rescheduled</span>
+                                        </label>
+                                        <label className="inline-flex items-center">
+                                            <input type="radio" name="hire" value="no_show" className="form-radio text-gray-600" checked={recommendToHire === 'no_show'} onChange={() => { setRecommendToHire('no_show'); setErrorMessage(prev => prev.replace('Recommendation to hire is mandatory.', '').trim()); }} />
+                                            <span className="ml-2 text-gray-300">No Show</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label htmlFor="interviewConductedDate" className="block text-sm font-medium text-gray-300 mb-1">Interview conducted date</label>
+                                    <input
+                                        type="date"
+                                        id="interviewConductedDate"
+                                        className="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-sm text-white focus:ring-blue-500 focus:border-blue-500"
+                                        value={interviewConductedDate}
+                                        onChange={(e) => setInterviewConductedDate(e.target.value)}
+                                    />
+                                </div>
+
+                                <div>
+                                    <label htmlFor="modeOfInterview" className="block text-sm font-medium text-gray-300 mb-1">Mode of interview</label>
+                                    <select
+                                        id="modeOfInterview"
+                                        className="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-sm text-white focus:ring-blue-500 focus:border-blue-500"
+                                        value={modeOfInterview}
+                                        onChange={(e) => setModeOfInterview(e.target.value)}
+                                    >
+                                        <option value="">Please Select</option>
+                                        <option value="online">Online</option>
+                                        <option value="in-person">In-Person</option>
+                                        <option value="phone">Phone</option>
+                                    </select>
+                                </div>
+                                {/* Notes Section */}
+                                <div>
+                                    <label htmlFor="notes" className="block text-sm font-medium text-gray-300 mb-1">Notes</label>
+                                    <textarea
+                                        id="notes"
+                                        className="w-full bg-gray-700 border border-gray-600 rounded-md p-2 text-sm text-white focus:ring-blue-500 focus:border-blue-500"
+                                        rows="4"
+                                        placeholder="Enter your feedback about the candidate..."
+                                        maxLength="2500"
+                                        value={notes}
+                                        onChange={(e) => setNotes(e.target.value)}
+                                    ></textarea>
+                                    <p className="text-xs text-gray-500 mt-1">Maximum 2500 characters</p>
+                                </div>
+                                <div className="bg-red-700/30 border border-red-600 text-red-300 text-xs p-2 rounded-md flex items-center">
+                                    <i className="fas fa-exclamation-triangle mr-2"></i>
+                                    <span>Please note: This interview will be concluded and reopening will not be possible.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="flex justify-end mt-6 space-x-4">
+                            <button
+                                onClick={onClose}
+                                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-full text-sm"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={handleSubmit}
+                                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-full text-sm"
+                            >
+                                Submit Feedback
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // InterviewReportPage Component
+        const InterviewReportPage = ({ interviewDetails, onBackToManageTasks }) => {
+            const candidateName = interviewDetails.candidateName || 'N/A';
+            const interviewType = interviewDetails.interviewType || 'N/A';
+            const interviewers = interviewDetails.interviewers || ['N/A'];
+            const [activeTab, setActiveTab] = React.useState('feedback');
+            const [isSkillsEditable, setIsSkillsEditable] = React.useState(false);
+            const [skillsData, setSkillsData] = React.useState([
+                { id: 1, name: 'Problem Solving', score: 0, maxScore: 5 }, // Default to 0
+                { id: 2, name: 'Data Structures', score: 0, maxScore: 5 }, // Default to 0
+                { id: 3, name: 'Algorithms', score: 0, maxScore: 5 },    // Default to 0
+                { id: 4, name: 'Communication', score: 0, maxScore: 5 }, // Default to 0
+            ]);
+
+            const [feedbackError, setFeedbackError] = React.useState('');
+            const [recommendToHire, setRecommendToHire] = React.useState('');
+
+            const [feedbackRatings, setFeedbackRatings] = React.useState({
+                solutionApproach: 0,
+                codingLanguage: 0,
+                codeCompleteness: 0,
+                useCaseCoverage: 0,
+                overall: 0,
+            });
+
+            const handleRatingChange = (category, rating) => {
+                setFeedbackRatings(prev => ({ ...prev, [category]: rating }));
+            };
+
+            const handleSubmitFeedback = () => {
+                let errors = [];
+                if (feedbackRatings.solutionApproach === 0) errors.push('Solution approach');
+                if (feedbackRatings.codingLanguage === 0) errors.push('Coding language');
+                if (feedbackRatings.codeCompleteness === 0) errors.push('Code completeness');
+                if (feedbackRatings.useCaseCoverage === 0) errors.push('Use case coverage');
+                if (feedbackRatings.overall === 0) errors.push('Overall rating');
+                if (!recommendToHire) errors.push('Recommendation to hire');
+                if (errors.length > 0) {
+                    setFeedbackError('Please fill the required feedback fields: ' + errors.join(', '));
+                    return;
+                }
+                setFeedbackError('');
+                alert('Feedback submitted!');
+            };
+
+            const toggleSkillsEditMode = () => setIsSkillsEditable(!isSkillsEditable);
+
+            const handleSkillChange = (id, field, value) => {
+                setSkillsData(prevSkills => 
+                    prevSkills.map(skill => 
+                        skill.id === id ? { ...skill, [field]: value } : skill
+                    )
+                );
+            };
+
+            const handleAddSkill = () => {
+                const newId = skillsData.length > 0 ? Math.max(...skillsData.map(s => s.id)) + 1 : 1;
+                setSkillsData(prevSkills => [...prevSkills, { id: newId, name: '', score: 0, maxScore: 5 }]);
+            };
+            
+            return (
+                <div className="flex flex-col h-screen w-full bg-gray-100 text-gray-800 font-sans">
+                    <div className="flex-shrink-0 bg-gray-200 shadow-md py-2 px-4 flex items-center justify-start w-full">
+                        <button onClick={onBackToManageTasks} className="text-gray-700 hover:text-gray-900 mr-4">
+                            <i className="fas fa-arrow-left text-xl"></i>
+                        </button>
+                        <h2 className="text-xl font-semibold text-gray-800">Interviews <span className="text-blue-600">&gt; {candidateName} ({interviewType})</span></h2>
+                    </div>
+                    <div className="flex-grow overflow-y-auto py-6">
+                        <div className="bg-white rounded-lg shadow-md px-6 py-6 mb-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <h2 className="text-xl font-semibold text-gray-800">Interviews &gt; {candidateName} <span className="text-blue-600">({interviewType})</span></h2>
+                                <div className="flex items-center space-x-4">
+                                    <button className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors duration-200">
+                                        <i className="fas fa-download mr-2"></i> Download Report
+                                    </button>
+                                    <button className="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors duration-200" onClick={onBackToManageTasks}>
+                                        <i className="fas fa-arrow-left mr-2"></i> Back to Manage Tasks
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="flex items-center mb-4">
+                                <span className="text-gray-600 mr-2">Interviewers:</span>
+                                <div className="flex items-center">
+                                    {interviewers.map((interviewer, index) => (
+                                        <React.Fragment key={index}>
+                                            <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-blue-200 text-blue-800 text-xs font-bold mr-1">{interviewer.charAt(0)}</span>
+                                            <span className="ml-2">{interviewer}</span>
+                                        </React.Fragment>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-between bg-blue-900 text-white p-4 rounded-md">
+                                <div className="flex items-center space-x-6">
+                                    <div className="text-center">
+                                        <p className="text-sm font-medium">TOTAL SCORE</p>
+                                        <p className="text-2xl font-bold">N/A</p>
+                                    </div>
+                                    <div className="text-center">
+                                        <p className="text-sm font-medium">TOTAL TIME</p>
+                                        <p className="text-2xl font-bold">00:00:00</p>
+                                    </div>
+                                </div>
+                                <span className="bg-orange-500 text-white text-sm font-semibold px-3 py-1 rounded-full">Candidate did not join</span>
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-lg shadow-md">
+                            <div className="flex border-b border-gray-200 px-6">
+                                <button 
+                                    className={`px-6 py-3 text-sm font-medium ${activeTab === 'feedback' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600'} transition-colors duration-200`}
+                                    onClick={() => setActiveTab('feedback')}
+                                >
+                                    RATING & FEEDBACK
+                                </button>
+                                <button 
+                                    className={`px-6 py-3 text-sm font-medium ${activeTab === 'monitoring' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600'} transition-colors duration-200`}
+                                    onClick={() => setActiveTab('monitoring')}
+                                >
+                                    MONITORING REPORT
+                                </button>
+                                <button 
+                                    className={`px-6 py-3 text-sm font-medium ${activeTab === 'interview' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-600 hover:text-blue-600 hover:border-b-2 hover:border-blue-600'} transition-colors duration-200`}
+                                    onClick={() => setActiveTab('interview')}
+                                >
+                                    INTERVIEW REPORT
+                                </button>
+                            </div>
+
+                            <div className="p-6">
+                                {activeTab === 'feedback' && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="p-6 bg-white rounded-lg shadow-md">
+                                    <h3 className="text-lg font-semibold text-gray-800 mb-4">My Feedback <span className='text-red-500'>*</span></h3>
+                                    <div className="flex">
+                                        <div className="flex-1 space-y-3 pr-6 border-r border-gray-300">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Solution approach</label>
+                                            <StarRating category="solutionApproach" currentRating={feedbackRatings.solutionApproach} onRatingChange={handleRatingChange} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Coding language</label>
+                                            <StarRating category="codingLanguage" currentRating={feedbackRatings.codingLanguage} onRatingChange={handleRatingChange} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Code completeness</label>
+                                            <StarRating category="codeCompleteness" currentRating={feedbackRatings.codeCompleteness} onRatingChange={handleRatingChange} />
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Use case coverage</label>
+                                            <StarRating category="useCaseCoverage" currentRating={feedbackRatings.useCaseCoverage} onRatingChange={handleRatingChange} />
+                                        </div>
+                                        </div>
+
+                                        <div className="flex-1 space-y-3 pl-6">
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                            Overall rating <span className="text-red-500">*</span>
+                                            </label>
+                                            <StarRating category="overall" currentRating={feedbackRatings.overall} onRatingChange={handleRatingChange} />
+                                            <p className="text-xs text-gray-500 mt-1">The overall rating is determined by the skill rating and can be modified.</p>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Recommend to hire <span className="text-red-500">*</span></label>
+                                        
+                                            <div className="mt-2 space-y-2 recommendation-options">
+                                            <label><input type="radio" name="hire" value="qualified" checked={recommendToHire === 'qualified'} onChange={() => setRecommendToHire('qualified')} /><span>Qualified</span></label>
+                                            <label><input type="radio" name="hire" value="disqualified" checked={recommendToHire === 'disqualified'} onChange={() => setRecommendToHire('disqualified')} /><span>Disqualified</span></label>
+                                            <label><input type="radio" name="hire" value="on_hold" checked={recommendToHire === 'on_hold'} onChange={() => setRecommendToHire('on_hold')} /><span>On Hold</span></label>
+                                            <label><input type="radio" name="hire" value="to_be_rescheduled" checked={recommendToHire === 'to_be_rescheduled'} onChange={() => setRecommendToHire('to_be_rescheduled')} /><span>To be Rescheduled</span></label>
+                                            <label><input type="radio" name="hire" value="no_show" checked={recommendToHire === 'no_show'} onChange={() => setRecommendToHire('no_show')} /><span>No Show</span></label>
+                                            </div>
+ 
+
+                                        </div>
+                                        </div>
+                                    </div> 
+                                        {feedbackError && (
+                                          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded mt-4">
+                                            {feedbackError}
+                                          </div>
+                                        )}
+                                        <button
+                                          onClick={handleSubmitFeedback}
+                                          className="mt-6 bg-blue-600 text-white px-6 py-2 rounded-md shadow-md hover:bg-blue-700 transition-colors duration-200"
+                                        >
+                                          Submit Feedback
+                                        </button>
+                                    </div>
+
+                                        <div className="p-6 bg-white rounded-lg shadow-md">
+                                            <h3 className="text-lg font-semibold text-gray-800 mb-4">Skill Report</h3>
+                                            <p className="text-sm text-gray-600 mb-4">Skill rating is calculated with a weighted average of question difficulty</p>
+                                            <div className="space-y-3">
+                                                <div className="flex items-center justify-between text-sm text-gray-700 font-semibold mb-2">
+                                                    <span>Skills</span>
+                                                    <div className="flex items-center space-x-4">
+                                                        <span>Score</span>
+                                                        <button 
+                                                            className="text-blue-600 hover:text-blue-800 font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 rounded px-1 -mx-1" 
+                                                            onClick={toggleSkillsEditMode}
+                                                        >
+                                                            {isSkillsEditable ? 'Save' : 'Edit'}
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                {skillsData.map(skill => (
+                                                    <div key={skill.id} className="flex items-center justify-between text-sm text-gray-700">
+                                                        {isSkillsEditable ? (
+                                                            <>
+                                                                <input 
+                                                                    type="text" 
+                                                                    value={skill.name} 
+                                                                    onChange={(e) => handleSkillChange(skill.id, 'name', e.target.value)}
+                                                                    className="w-2/3 p-1 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                                                />
+                                                                <div className="flex items-center space-x-1">
+                                                                    <input 
+                                                                        type="number" 
+                                                                        value={skill.score} 
+                                                                        onChange={(e) => handleSkillChange(skill.id, 'score', Math.min(Math.max(0, parseInt(e.target.value) || 0), skill.maxScore))}
+                                                                        className="w-16 p-1 border border-gray-300 rounded-md text-center focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                                                        min="0"
+                                                                        max={skill.maxScore}
+                                                                    />
+                                                                    <span>/{skill.maxScore}</span>
+                                                                </div>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <span>{skill.name}</span>
+                                                                <span>{skill.score}/{skill.maxScore}</span>
+                                                            </>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            {isSkillsEditable && (
+                                                <button 
+                                                    className="mt-6 bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors duration-200"
+                                                    onClick={handleAddSkill}
+                                                >
+                                                    <i className="fas fa-plus mr-2"></i> Add New Skill
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeTab === 'monitoring' && (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        <div className="p-6 bg-white rounded-lg shadow-md">
+                                            <div className="flex justify-between items-center mb-4">
+                                                <h3 className="text-lg font-semibold text-gray-800">Monitoring summary</h3>
+                                                <div className="flex items-center space-x-2">
+                                                    <button className="text-gray-500 hover:text-gray-700"><i className="fas fa-download"></i></button>
+                                                    <button className="text-gray-500 hover:text-gray-700"><i className="fas fa-sync-alt"></i></button>
+                                                </div>
+                                            </div>
+                                            <div className="text-center py-10 text-gray-500">
+                                                <i className="fas fa-exclamation-circle text-4xl mb-4"></i>
+                                                <p>No monitoring activity found</p>
+                                            </div>
+                                        </div>
+
+                                        <div className="p-6 bg-white rounded-lg shadow-md">
+                                            <h3 className="text-lg font-semibold text-gray-800 mb-4">Resume</h3>
+                                            <div className="border border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-500 mb-6">
+                                                <i className="fas fa-cloud-upload-alt text-4xl mb-3"></i>
+                                                <p className="text-sm mb-2">Drag & Drop or Browse Resume file</p>
+                                                <p className="text-xs">Supported formats: PDF, DOC, DOCX. Max size: 5MB</p>
+                                            </div>
+
+                                            <h3 className="text-lg font-semibold text-gray-800 mb-4">Candidate identity proof</h3>
+                                            <div className="border border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-500">
+                                                <i className="fas fa-camera text-4xl mb-3"></i>
+                                                <p>No identity proof found</p>
+                                                <p className="text-xs">Please ask the candidate to upload their identity proof</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeTab === 'interview' && (
+                                    <div className="p-6">
+                                        <div className="p-6 bg-white rounded-lg shadow-md">
+                                            <h3 className="text-lg font-semibold text-gray-800 mb-4">Interview Report Content</h3>
+                                            <p className="text-gray-600">This section would contain the detailed interview report.</p>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // AddNewTemplateModal Component
+        const AddNewTemplateModal = ({ onClose, onContinue }) => {
+            const [templateName, setTemplateName] = React.useState('');
+            const [shareWith, setShareWith] = React.useState('Not shared');
+            const [dropdown1, setDropdown1] = React.useState('FDI - Default');
+            const [showShareOptions, setShowShareOptions] = React.useState(false);
+            const [sharePermission, setSharePermission] = React.useState('viewOnly');
+            const [errorMessage, setErrorMessage] = React.useState('');
+
+            const handleShareWithChange = (e) => {
+                setShareWith(e.target.value);
+                if (e.target.value !== 'Not shared' && e.target.value !== '') {
+                    setShowShareOptions(true);
+                } else {
+                    setShowShareOptions(false);
+                }
+            };
+
+            const handleOrganizationClick = () => {
+                setShareWith('Organization');
+                setShowShareOptions(true);
+            };
+
+            const handleNotSharedClick = () => {
+                setShareWith('Not shared');
+                setShowShareOptions(false);
+            };
+
+            const handleContinue = () => {
+                if (templateName.trim() === '') {
+                    setErrorMessage('Template name cannot be empty.');
+                    return;
+                }
+                setErrorMessage('');
+                onContinue({ templateName, shareWith, dropdown1, sharePermission: showShareOptions ? sharePermission : 'N/A' });
+            };
+
+            return (
+                <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-auto relative">
+                        <button
+                            onClick={onClose}
+                            className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl"
+                        >
+                            &times;
+                        </button>
+
+                        <h2 className="text-xl font-semibold text-gray-800 mb-6">Add New Template</h2>
+
+                        <div className="space-y-4">
+                            <div>
+                                <label htmlFor="templateName" className="block text-sm font-medium text-gray-700 mb-1">Template name <span className="required-star">*</span></label>
+                                <input
+                                    type="text"
+                                    id="templateName"
+                                    className={`w-full border ${errorMessage ? 'border-red-500' : 'border-gray-300'} rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500`}
+                                    placeholder="Untitled template"
+                                    value={templateName}
+                                    onChange={(e) => {
+                                        setTemplateName(e.target.value);
+                                        if (e.target.value.trim() !== '') {
+                                            setErrorMessage('');
+                                        }
+                                    }}
+                                />
+                                {errorMessage && <p className="text-red-500 text-xs mt-1">{errorMessage}</p>}
+                            </div>
+                            <div>
+                                <label htmlFor="shareWith" className="block text-sm font-medium text-gray-700 mb-1">Share with</label>
+                                <div className="flex items-center space-x-2">
+                                    <div className="relative flex-grow flex items-center border border-gray-300 rounded-md">
+                                        <i className="fas fa-share-alt text-gray-400 ml-3 mr-2"></i>
+                                        <input
+                                            type="text"
+                                            id="shareWith"
+                                            className="w-full p-2 text-sm focus:outline-none bg-transparent"
+                                            value={shareWith}
+                                            onChange={handleShareWithChange}
+                                            onFocus={() => { if (shareWith === 'Not shared') setShareWith(''); setShowShareOptions(true); }}
+                                            onBlur={() => { if (shareWith === '') setShareWith('Not shared'); }}
+                                        />
+                                    </div>
+                                    <button 
+                                        className="bg-gray-200 text-gray-700 px-3 py-2 rounded-md hover:bg-gray-300 transition-colors duration-200 flex items-center space-x-1 text-sm whitespace-nowrap"
+                                        onClick={handleOrganizationClick}
+                                    >
+                                        <i className="fas fa-building"></i> <span>Organization</span>
+                                    </button>
+                                    <button 
+                                        className="bg-gray-200 text-gray-700 px-3 py-2 rounded-md hover:bg-gray-300 transition-colors duration-200 flex items-center space-x-1 text-sm whitespace-nowrap"
+                                        onClick={handleNotSharedClick}
+                                    >
+                                        <i className="fas fa-ban"></i> <span>Not shared</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            {showShareOptions && (
+                                <div className="flex items-center space-x-4 mt-2 ml-2">
+                                    <label className="inline-flex items-center">
+                                        <input
+                                            type="radio"
+                                            name="sharePermission"
+                                            value="viewOnly"
+                                            checked={sharePermission === 'viewOnly'}
+                                            onChange={() => setSharePermission('viewOnly')}
+                                            className="form-radio text-blue-600"
+                                        />
+                                        <span className="ml-2 text-sm text-gray-700">View only</span>
+                                    </label>
+                                    <label className="inline-flex items-center">
+                                        <input
+                                            type="radio"
+                                            name="sharePermission"
+                                            value="canEdit"
+                                            checked={sharePermission === 'canEdit'}
+                                            onChange={() => setSharePermission('canEdit')}
+                                            className="form-radio text-blue-600"
+                                        />
+                                        <span className="ml-2 text-sm text-gray-700">Can edit</span>
+                                    </label>
+                                </div>
+                            )}
+
+                            <div>
+                                <select
+                                    id="dropdown1"
+                                    className="w-full border border-gray-300 rounded-md p-2 text-sm focus:ring-blue-500 focus:border-blue-500 mt-2"
+                                    value={dropdown1}
+                                    onChange={(e) => setDropdown1(e.target.value)}
+                                >
+                                    {/* Only FDI - Default option remains */}
+                                    <option>FDI - Default</option> 
+                                </select>
+                                <i className="fas fa-info-circle text-gray-400 text-xs ml-2"></i>
+                            </div>
+                        </div>
+
+                        <div className="flex justify-center mt-6">
+                            <button
+                                onClick={handleContinue}
+                                className="bg-blue-600 text-white px-8 py-2 rounded-full hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center"
+                            >
+                                Continue <i className="fas fa-chevron-right ml-2 text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // LiveInterviewModal from dummy2.html
+        const LiveInterviewModal = ({ onClose, onLaunchInterview }) => {
+            const [feedbackTemplate, setFeedbackTemplate] = React.useState('FDI - Default');
+
+            return (
+                <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg shadow-xl p-8 w-full max-w-3xl mx-auto relative">
+                        <button
+                            onClick={onClose}
+                            className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl"
+                        >
+                            &times;
+                        </button>
+
+                        <h2 className="text-2xl font-semibold text-gray-800 mb-6">Live Interview</h2>
+
+                        <div className="mb-8">
+                            <label htmlFor="feedbackTemplate" className="block text-sm font-medium text-gray-700 mb-2">Feedback Template</label>
+                            <select
+                                id="feedbackTemplate"
+                                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md"
+                                value={feedbackTemplate}
+                                onChange={(e) => setFeedbackTemplate(e.target.value)}
+                            >
+                                {/* Only FDI - Default option remains */}
+                                <option>FDI - Default</option>
+                            </select>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div 
+                                className="flex flex-col items-center p-6 border border-gray-200 rounded-lg cursor-pointer hover:shadow-lg hover:border-blue-500 transition-shadow duration-200 text-center"
+                                onClick={() => onLaunchInterview('Live Interview Candidate', 'live@example.com', ['Sri'], 'Coding & Video', false, 'coding')} 
+                            >
+                                <div className="flex items-center justify-center mb-3">
+                                    <i className="fas fa-code text-blue-500 text-4xl"></i>
+                                    <i className="fas fa-video text-blue-500 text-4xl ml-2"></i>
+                                </div>
+                                <p className="font-semibold text-gray-800 text-base mt-2">Coding & Video</p>
+                                <p className="text-sm text-gray-600 mt-2">Conduct remote technical interviews with real programming environment including video</p>
+                            </div>
+                            <div 
+                                className="flex flex-col items-center p-6 border border-gray-200 rounded-lg cursor-pointer hover:shadow-md transition-shadow duration-200 text-center"
+                                onClick={() => onLaunchInterview('Live Interview Candidate', 'live@example.com', ['Sri'], 'Video Interview', false, 'textpad')} // Changed initialTab to 'textpad' for Video Interview
+                            >
+                                <i className="fas fa-video text-green-500 text-4xl mb-3"></i>
+                                <p className="font-semibold text-gray-800 text-base mt-2">Video Interview</p>
+                                <p className="text-sm text-gray-600 mt-2">Conduct video interview while evaluating candidates on questions from your task list</p>
+                            </div>
+                            <div 
+                                className="flex flex-col items-center p-6 border border-gray-200 rounded-lg cursor-pointer hover:shadow-md transition-shadow duration-200 text-center"
+                                onClick={() => onLaunchInterview('Live Interview Candidate', 'live@example.com', ['Sri'], 'Coding', false, 'coding')} 
+                            >
+                                <div className="flex items-center justify-center mb-3">
+                                    <i className="fas fa-laptop-code text-purple-500 text-4xl mb-3"></i>
+                                </div>
+                                <p className="font-semibold text-gray-800 text-base mt-2">Coding</p>
+                                <p className="text-sm text-gray-600 mt-2">Conduct remote technical interviews with shared code area, does not include video and audio</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // EndInterviewConfirmationModal Component
+        const EndInterviewConfirmationModal = ({ onConfirmEnd, onJoinLater, onDismiss }) => {
+            console.log("EndInterviewConfirmationModal is being rendered."); // Added for debugging
+            return (
+                <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-[999]"> {/* Increased z-index significantly */}
+                    <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl mx-auto relative">
+                        <button
+                            onClick={onDismiss}
+                            className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl"
+                        >
+                            &times;
+                        </button>
+
+                        <h2 className="text-xl font-semibold text-gray-800 mb-6 text-center">Do you want to join later or end it?</h2>
+
+                        <div className="flex flex-col md:flex-row justify-center gap-6 mb-6">
+                            <div className="flex flex-col items-center p-6 border border-gray-200 rounded-lg text-center flex-1">
+                                <p className="font-semibold text-gray-800 text-base mb-4">This will end the interview for you</p>
+                                <button
+                                    onClick={onJoinLater}
+                                    className="bg-blue-600 text-white py-2 px-6 rounded-md shadow-sm hover:bg-blue-700 transition duration-200 text-base font-semibold mt-auto"
+                                >
+                                    Join Later
+                                </button>
+                            </div>
+
+                            <div className="flex flex-col items-center p-6 border border-gray-200 rounded-lg text-center flex-1">
+                                <p className="font-semibold text-gray-800 text-base mb-4">This will end the interview for all and mark it as completed.</p>
+                                <ul className="text-sm text-gray-600 text-left list-disc list-inside mb-4">
+                                    <li>No Show, if candidate did not join the interview</li>
+                                    <li>Qualified/Disqualified, if offline discussion happened with the candidate</li>
+                                </ul>
+                                <button
+                                    onClick={onConfirmEnd}
+                                    className="bg-red-600 text-white py-2 px-6 rounded-md shadow-lg hover:bg-red-700 transition duration-200 text-base font-semibold mt-auto"
+                                >
+                                    End Interview with Feedback
+                                </button>
+                            </div>
+                        </div>
+                        <div className="text-center">
+                            <button
+                                onClick={onDismiss}
+                                className="bg-gray-100 text-gray-700 py-2 px-6 rounded-md shadow-sm hover:bg-gray-200 transition duration-200 text-base font-semibold"
+                            >
+                                Dismiss
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // LiveCodingAndVideo component - Reintroducing full functionality
+        const LiveCodingAndVideo = ({ onEndInterview, onLeaveInterview, interviewDetails }) => {
+            const videoRef = React.useRef(null);
+            const candidateVideoRef = React.useRef(null);
+            const streamRef = React.useRef(null);
+            const [timer, setTimer] = React.useState(0);
+            const [isMicOn, setIsMicOn] = React.useState(true);
+            const [isCameraOn, setIsCameraOn] = React.useState(true);
+            const [activeTab, setActiveTab] = React.useState(interviewDetails.initialTab || 'coding');
+            const [showEndInterviewConfirmModal, setShowEndInterviewConfirmModal] = React.useState(false);
+            const [isCandidateMicMuted, setIsCandidateMicMuted] = React.useState(false);
+            const [showFullScreenVideoModal, setShowFullScreenVideoModal] = React.useState(false);
+            const [mediaDeviceError, setMediaDeviceError] = React.useState(false);
+
+            React.useEffect(() => {
+                const interval = setInterval(() => {
+                    setTimer(prevTimer => prevTimer + 1);
+                }, 1000);
+                return () => clearInterval(interval);
+            }, []);
+
+            React.useEffect(() => {
+                let isMounted = true;
+
+                const startCamera = async () => {
+                    console.log("Attempting to start camera and microphone...");
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                        if (isMounted) {
+                            streamRef.current = stream;
+                            if (videoRef.current) {
+                                videoRef.current.srcObject = stream;
+                            }
+                            const audioTracks = stream.getAudioTracks();
+                            if (audioTracks.length > 0) {
+                                audioTracks[0].enabled = true;
+                                setIsMicOn(true);
+                            } else {
+                                setIsMicOn(false);
+                            }
+                            setIsCameraOn(stream.getVideoTracks().some(track => stream.getVideoTracks()[0].enabled));
+                            console.log("Media stream started successfully for your camera.");
+                            setMediaDeviceError(false);
+                        } else {
+                            stream.getTracks().forEach(track => track.stop());
+                            console.log("Media stream stopped because component unmounted.");
+                        }
+                    } catch (err) {
+                        if (isMounted) {
+                            console.error("Error accessing media devices for your camera:", err);
+                            setMediaDeviceError(true);
+                        }
+                    }
+                };
+
+                const showVideoFeeds = interviewDetails.interviewType === 'Coding & Video' || interviewDetails.interviewType === 'Video Interview';
+                if (showVideoFeeds) {
+                    startCamera();
+                } else {
+                    stopStream();
+                    setIsMicOn(false);
+                    setIsCameraOn(false);
+                }
+
+                return () => {
+                    isMounted = false;
+                    stopStream();
+                };
+            }, [interviewDetails.interviewType]);
+
+            const stopStream = () => {
+                if (streamRef.current) {
+                    streamRef.current.getTracks().forEach(track => track.stop());
+                    streamRef.current = null;
+                }
+            };
+
+            const handleEndInterviewClick = () => {
+                setShowEndInterviewConfirmModal(true);
+            };
+
+            const handleConfirmEndInterview = () => {
+                setShowEndInterviewConfirmModal(false);
+                stopStream();
+                onEndInterview(interviewDetails);
+            };
+
+            const handleJoinLater = () => {
+                    setShowEndInterviewConfirmModal(false);
+                    stopStream();
+                    onLeaveInterview();
+            };
+
+            const handleDismissEndInterviewModal = () => setShowEndInterviewConfirmModal(false);
+
+            const toggleMic = () => {
+                if (streamRef.current) {
+                    streamRef.current.getAudioTracks().forEach(track => {
+                        track.enabled = !track.enabled;
+                        setIsMicOn(track.enabled);
+                    });
+                }
+            };
+
+            const toggleCamera = () => {
+                if (streamRef.current) {
+                    streamRef.current.getVideoTracks().forEach(track => {
+                        track.enabled = !track.enabled;
+                        setIsCameraOn(track.enabled);
+                    });
+                }
+            };
+
+            const toggleCandidateMic = () => {
+                setIsCandidateMicMuted(prevState => !prevState);
+            };
+            
+            const showVideoFeeds = interviewDetails.interviewType === 'Coding & Video' || interviewDetails.interviewType === 'Video Interview';
+
+            const renderMainContent = () => {
+                switch (activeTab) {
+                    case 'coding':
+                        return (
+                            <div className="flex-grow flex p-4 gap-4 relative"> {/* Added relative to position videos */}
+                                <div className="w-1/2 bg-gray-800 p-4 rounded-lg overflow-y-auto">
+                                    <h3 className="text-lg font-semibold mb-3">Task description</h3>
+                                    <p className="text-sm">This is where the task description will appear.</p>
+                                </div>
+                                <div className="w-1/2 bg-gray-800 p-4 rounded-lg flex flex-col">
+                                    <div className="flex justify-between items-center mb-2">
+                                        <span className="text-sm">Python 3</span>
+                                        <div>
+                                            <button className="text-xs text-gray-400 hover:text-white mr-2"><i className="fas fa-play"></i> Run</button>
+                                            <button className="text-xs text-gray-400 hover:text-white"><i className="fas fa-save"></i> Save</button>
+                                        </div>
+                                    </div>
+                                    <textarea className="w-full flex-grow bg-gray-900 text-white p-2 font-mono text-sm rounded-md" placeholder="// Your code here..."></textarea>
+                                </div>
+                                {/* Video Feeds - Positioned within the coding area */}
+                                {showVideoFeeds && (
+                                    <div className="absolute bottom-4 right-4 w-[300px] h-[225px] flex flex-col space-y-2 pointer-events-none">
+                                        {/* Candidate Video (main view) */}
+                                        <div className="candidate-video-container relative w-full h-full bg-black rounded-lg border-2 border-gray-500 pointer-events-auto">
+                                            <video ref={candidateVideoRef} autoPlay playsInline className="video-feed"></video>
+                                            {mediaDeviceError ? (
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-800 bg-opacity-70 text-white text-sm text-center p-4">
+                                                    <i className="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                                                    <p>Media device error.</p>
+                                                </div>
+                                            ) : (
+                                                <div className="absolute inset-0 flex items-center justify-center text-gray-400">Waiting for Candidate...</div>
+                                            )}
+                                            <div className="absolute top-0 left-0 right-0 bg-gray-900/70 p-1 flex items-center justify-between rounded-t-lg">
+                                                <span className="text-white text-xs font-semibold px-1 py-0.5 rounded-md bg-gray-700">Candidate</span>
+                                                <div className="flex gap-0.5">
+                                                    <button 
+                                                        onClick={toggleCandidateMic} 
+                                                        className={`${isCandidateMicMuted ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-700 hover:bg-gray-600'} video-control-button text-white`} 
+                                                    >
+                                                        <i className={`fas ${isCandidateMicMuted ? 'fa-microphone-slash' : 'fa-microphone'}`}></i>
+                                                    </button>
+                                                    <button className="video-control-button bg-gray-700 hover:bg-gray-600 text-white">
+                                                        <i className="fas fa-video"></i> 
+                                                    </button>
+                                                    <button 
+                                                        // onClick={() => setShowChatModal(true)} // Assuming chat modal exists
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-comment-dots"></i>
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => setShowFullScreenVideoModal(true)} 
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-expand"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {/* Your Video (PiP overlay) */}
+                                        <div className="my-video-container absolute bottom-4 right-4 w-32 h-24 bg-black rounded-lg border-2 border-blue-500 pointer-events-auto z-20"> {/* Adjusted size and z-index */}
+                                            <video ref={videoRef} autoPlay playsInline muted className="video-feed"></video>
+                                            {mediaDeviceError && (
+                                                <div className="absolute inset-0 flex items-center justify-center bg-red-800 bg-opacity-70 text-white text-xs font-semibold text-center p-2">
+                                                    <p>Media device error.</p>
+                                                </div>
+                                            )}
+                                            <div className="absolute top-0 left-0 right-0 bg-gray-900/70 p-1 flex items-center justify-between rounded-t-lg"> 
+                                                <span className="text-white text-xs font-semibold px-1 py-0.5 rounded-md bg-gray-700">You</span> 
+                                                <div className="flex gap-0.5 flex-nowrap items-center"> 
+                                                    <button 
+                                                        onClick={toggleMic}
+                                                        className={`${isMicOn ? 'bg-gray-700 hover:bg-gray-600' : 'bg-red-600 hover:bg-red-700'} video-control-button text-white`} 
+                                                    >
+                                                        <i className={`fas ${isMicOn ? 'fa-microphone' : 'fa-microphone-slash'}`}></i> 
+                                                    </button>
+                                                    <button 
+                                                        onClick={toggleCamera}
+                                                        className={`${isCameraOn ? 'bg-gray-700 hover:bg-gray-600' : 'bg-red-600 hover:bg-red-700'} video-control-button text-white`}
+                                                    >
+                                                        <i className={`fas ${isCameraOn ? 'fa-video' : 'fa-video-slash'}`}></i>
+                                                    </button>
+                                                    <button 
+                                                        // onClick={() => setShowChatModal(true)} // Assuming chat modal exists
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-comment-dots"></i>
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => setShowFullScreenVideoModal(true)} 
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-expand"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    case 'textpad':
+                        return (
+                            <div className="flex-grow flex p-4 relative"> {/* Added relative for video positioning */}
+                                <textarea className="w-full bg-gray-800 text-white p-4 font-mono text-sm rounded-lg" placeholder="Start typing notes or text here..."></textarea>
+                                {showVideoFeeds && (
+                                    <div className="absolute bottom-4 right-4 w-[300px] h-[225px] flex flex-col space-y-2 pointer-events-none">
+                                        {/* Candidate Video (main view) */}
+                                        <div className="candidate-video-container relative w-full h-full bg-black rounded-lg border-2 border-gray-500 pointer-events-auto">
+                                            <video ref={candidateVideoRef} autoPlay playsInline className="video-feed"></video>
+                                            {mediaDeviceError ? (
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-800 bg-opacity-70 text-white text-sm text-center p-4">
+                                                    <i className="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                                                    <p>Media device error.</p>
+                                                </div>
+                                            ) : (
+                                                <div className="absolute inset-0 flex items-center justify-center text-gray-400">Waiting for Candidate...</div>
+                                            )}
+                                            <div className="absolute top-0 left-0 right-0 bg-gray-900/70 p-1 flex items-center justify-between rounded-t-lg">
+                                                <span className="text-white text-xs font-semibold px-1 py-0.5 rounded-md bg-gray-700">Candidate</span>
+                                                <div className="flex gap-0.5">
+                                                    <button 
+                                                        onClick={toggleCandidateMic} 
+                                                        className={`${isCandidateMicMuted ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-700 hover:bg-gray-600'} video-control-button text-white`} 
+                                                    >
+                                                        <i className={`fas ${isCandidateMicMuted ? 'fa-microphone-slash' : 'fa-microphone'}`}></i>
+                                                    </button>
+                                                    <button className="video-control-button bg-gray-700 hover:bg-gray-600 text-white">
+                                                        <i className="fas fa-video"></i> 
+                                                    </button>
+                                                    <button 
+                                                        // onClick={() => setShowChatModal(true)} // Assuming chat modal exists
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-comment-dots"></i>
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => setShowFullScreenVideoModal(true)} 
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-expand"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {/* Your Video (PiP overlay) */}
+                                        <div className="my-video-container absolute bottom-4 right-4 w-32 h-24 bg-black rounded-lg border-2 border-blue-500 pointer-events-auto z-20"> {/* Adjusted size and z-index */}
+                                            <video ref={videoRef} autoPlay playsInline muted className="video-feed"></video>
+                                            {mediaDeviceError && (
+                                                <div className="absolute inset-0 flex items-center justify-center bg-red-800 bg-opacity-70 text-white text-xs font-semibold text-center p-2">
+                                                    <p>Media device error.</p>
+                                                </div>
+                                            )}
+                                            <div className="absolute top-0 left-0 right-0 bg-gray-900/70 p-1 flex items-center justify-between rounded-t-lg"> 
+                                                <span className="text-white text-xs font-semibold px-1 py-0.5 rounded-md bg-gray-700">You</span> 
+                                                <div className="flex gap-0.5 flex-nowrap items-center"> 
+                                                    <button 
+                                                        onClick={toggleMic}
+                                                        className={`${isMicOn ? 'bg-gray-700 hover:bg-gray-600' : 'bg-red-600 hover:bg-red-700'} video-control-button text-white`} 
+                                                    >
+                                                        <i className={`fas ${isMicOn ? 'fa-microphone' : 'fa-microphone-slash'}`}></i> 
+                                                    </button>
+                                                    <button 
+                                                        onClick={toggleCamera}
+                                                        className={`${isCameraOn ? 'bg-gray-700 hover:bg-gray-600' : 'bg-red-600 hover:bg-red-700'} video-control-button text-white`}
+                                                    >
+                                                        <i className={`fas ${isCameraOn ? 'fa-video' : 'fa-video-slash'}`}></i>
+                                                    </button>
+                                                    <button 
+                                                        // onClick={() => setShowChatModal(true)} // Assuming chat modal exists
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-comment-dots"></i>
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => setShowFullScreenVideoModal(true)} 
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-expand"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    case 'whiteboard':
+                        return (
+                            <div className="flex-grow flex items-center justify-center bg-gray-800 p-4 rounded-lg relative"> {/* Added relative for video positioning */}
+                                <p className="text-gray-400">Whiteboard functionality goes here.</p>
+                                {showVideoFeeds && (
+                                    <div className="absolute bottom-4 right-4 w-[300px] h-[225px] flex flex-col space-y-2 pointer-events-none">
+                                        {/* Candidate Video (main view) */}
+                                        <div className="candidate-video-container relative w-full h-full bg-black rounded-lg border-2 border-gray-500 pointer-events-auto">
+                                            <video ref={candidateVideoRef} autoPlay playsInline className="video-feed"></video>
+                                            {mediaDeviceError ? (
+                                                <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-800 bg-opacity-70 text-white text-sm text-center p-4">
+                                                    <i className="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                                                    <p>Media device error.</p>
+                                                </div>
+                                            ) : (
+                                                <div className="absolute inset-0 flex items-center justify-center text-gray-400">Waiting for Candidate...</div>
+                                            )}
+                                            <div className="absolute top-0 left-0 right-0 bg-gray-900/70 p-1 flex items-center justify-between rounded-t-lg">
+                                                <span className="text-white text-xs font-semibold px-1 py-0.5 rounded-md bg-gray-700">Candidate</span>
+                                                <div className="flex gap-0.5">
+                                                    <button 
+                                                        onClick={toggleCandidateMic} 
+                                                        className={`${isCandidateMicMuted ? 'bg-red-600 hover:bg-red-700' : 'bg-gray-700 hover:bg-gray-600'} video-control-button text-white`} 
+                                                    >
+                                                        <i className={`fas ${isCandidateMicMuted ? 'fa-microphone-slash' : 'fa-microphone'}`}></i>
+                                                    </button>
+                                                    <button className="video-control-button bg-gray-700 hover:bg-gray-600 text-white">
+                                                        <i className="fas fa-video"></i> 
+                                                    </button>
+                                                    <button 
+                                                        // onClick={() => setShowChatModal(true)} // Assuming chat modal exists
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-comment-dots"></i>
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => setShowFullScreenVideoModal(true)} 
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-expand"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        {/* Your Video (PiP overlay) */}
+                                        <div className="my-video-container absolute bottom-4 right-4 w-32 h-24 bg-black rounded-lg border-2 border-blue-500 pointer-events-auto z-20"> {/* Adjusted size and z-index */}
+                                            <video ref={videoRef} autoPlay playsInline muted className="video-feed"></video>
+                                            {mediaDeviceError && (
+                                                <div className="absolute inset-0 flex items-center justify-center bg-red-800 bg-opacity-70 text-white text-xs font-semibold text-center p-2">
+                                                    <p>Media device error.</p>
+                                                </div>
+                                            )}
+                                            <div className="absolute top-0 left-0 right-0 bg-gray-900/70 p-1 flex items-center justify-between rounded-t-lg"> 
+                                                <span className="text-white text-xs font-semibold px-1 py-0.5 rounded-md bg-gray-700">You</span> 
+                                                <div className="flex gap-0.5 flex-nowrap items-center"> 
+                                                    <button 
+                                                        onClick={toggleMic}
+                                                        className={`${isMicOn ? 'bg-gray-700 hover:bg-gray-600' : 'bg-red-600 hover:bg-red-700'} video-control-button text-white`} 
+                                                    >
+                                                        <i className={`fas ${isMicOn ? 'fa-microphone' : 'fa-microphone-slash'}`}></i> 
+                                                    </button>
+                                                    <button 
+                                                        onClick={toggleCamera}
+                                                        className={`${isCameraOn ? 'bg-gray-700 hover:bg-gray-600' : 'bg-red-600 hover:bg-red-700'} video-control-button text-white`}
+                                                    >
+                                                        <i className={`fas ${isCameraOn ? 'fa-video' : 'fa-video-slash'}`}></i>
+                                                    </button>
+                                                    <button 
+                                                        // onClick={() => setShowChatModal(true)} // Assuming chat modal exists
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-comment-dots"></i>
+                                                    </button>
+                                                    <button 
+                                                        onClick={() => setShowFullScreenVideoModal(true)} 
+                                                        className="video-control-button bg-gray-700 hover:bg-gray-600 text-white"
+                                                    >
+                                                        <i className="fas fa-expand"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    default:
+                        return null;
+                }
+            };
+
+            return (
+                <div className="flex flex-col h-screen w-full bg-[#1e293b] text-white font-sans">
+                    <header className="flex-shrink-0 bg-[#1d2686]/90 py-1 px-6 flex items-center justify-between z-20">
+                        <div className="flex items-center space-x-4">
+                            <span className="text-xl font-bold">FDI</span>
+                            <span className="ml-4 text-lg font-medium">{interviewDetails.candidateName} <span className="text-blue-300">({interviewDetails.interviewType})</span></span>
+                        </div>
+                        <div className="flex items-center space-x-4">
+                            <span className="font-mono text-lg bg-gray-800 px-3 py-1 rounded-md">{formatTime(timer)}</span>
+                            <button 
+                                onClick={handleEndInterviewClick}
+                                className="bg-red-600 hover:bg-red-700 font-semibold py-1.5 px-3 rounded-lg flex items-center text-sm"
+                            >
+                                <i className="fas fa-phone mr-2"></i>End Interview
+                            </button>
+                        </div>
+                    </header>
+                    <div className="flex flex-grow overflow-hidden relative p-4 gap-4">
+                        <aside className="w-72 bg-gray-900/80 p-4 flex flex-col space-y-4 rounded-lg">
+                            <div className="bg-gray-700 rounded-md p-3 cursor-pointer hover:bg-gray-600">
+                                <div className="flex items-center space-x-2"><i className="fas fa-check-circle text-green-400"></i><span className="text-sm font-semibold">Choose Question from repository</span></div>
+                                <p className="text-xs text-gray-400 mt-1">Share ready-made tasks from our library</p>
+                            </div>
+                            <div className="bg-gray-700 rounded-md p-3 cursor-pointer hover:bg-gray-600">
+                                <div className="flex items-center space-x-2"><i className="fas fa-check-circle text-green-400"></i><span className="text-sm font-semibold">Choose questions from template</span></div>
+                                <p className="text-xs text-gray-400 mt-1">Share tasks from your pre-built task templates</p>
+                            </div>
+                            <div className="bg-gray-700 rounded-md p-3 cursor-pointer hover:bg-gray-600">
+                                <div className="flex items-center space-x-2"><i className="fas fa-plus-circle text-blue-400"></i><span className="text-sm font-semibold">Create your own question</span></div>
+                                <p className="text-xs text-gray-400 mt-1">Create your own task and share</p>
+                            </div>
+                        </aside>
+                        <main className="flex-grow flex flex-col relative bg-gray-900/80 rounded-lg">
+                            <div className="flex bg-gray-700 self-start rounded-md m-4">
+                                <button onClick={() => setActiveTab('coding')} className={`px-4 py-1 text-sm flex items-center space-x-2 ${activeTab === 'coding' ? 'bg-blue-600 text-white rounded-md' : 'text-gray-300'}`}><i className="fas fa-code"></i><span>Coding area</span></button>
+                                <button onClick={() => setActiveTab('textpad')} className={`px-4 py-1 text-sm flex items-center space-x-2 ${activeTab === 'textpad' ? 'bg-blue-600 text-white rounded-md' : 'text-gray-300'}`}><i className="fas fa-file-alt"></i><span>Textpad</span></button>
+                                <button onClick={() => setActiveTab('whiteboard')} className={`px-4 py-1 text-sm flex items-center space-x-2 ${activeTab === 'whiteboard' ? 'bg-blue-600 text-white rounded-md' : 'text-gray-300'}`}><i className="fas fa-paint-brush"></i><span>Whiteboard</span></button>
+                            </div>
+                            {renderMainContent()}
+                        </main>
+                    </div>
+                    {showEndInterviewConfirmModal && (
+                        <EndInterviewConfirmationModal
+                            onConfirmEnd={handleConfirmEndInterview}
+                            onJoinLater={handleJoinLater}
+                            onDismiss={handleDismissEndInterviewModal}
+                        />
+                    )}
+                </div>
+            );
+        };
+        
+        // AppHeader Component
+        const AppHeader = ({ currentView, onNavigate }) => {
+            // State to manage the visibility of the profile dropdown
+            const [showProfileDropdown, setShowProfileDropdown] = React.useState(false);
+
+            // Placeholder for employer data, mimicking the Django context
+            const employer = {
+                first_name: "Guest",
+                last_name: "User",
+                email: "guest@example.com",
+                organization_name: "FDI Org"
+            };
+
+            return (
+                <header className="flex-shrink-0 bg-[#1d2686] h-16 px-6 flex items-center justify-between z-20 text-white">
+                    <div className="flex items-center space-x-8">
+                        <span className="text-xl font-bold">FDI</span>
+                        <nav className="flex space-x-6 text-sm font-medium">
+                            <a href="#" className="hover:text-blue-200 transition-colors duration-200">ASSESSMENT</a>
+                            <a 
+                                href="#" 
+                                onClick={() => onNavigate('manageTasks')} 
+                                className={`hover:text-blue-200 transition-colors duration-200 ${currentView === 'manageTasks' ? 'text-blue-200' : ''}`}
+                            >
+                                MANAGE TASKS
+                            </a>
+                        </nav>
+                    </div>
+                    <div className="flex items-center space-x-4">
+                        {/* Profile Menu Container */}
+                        <div 
+                            className="relative" 
+                            onMouseLeave={() => setShowProfileDropdown(false)} // Close dropdown on mouse leave
+                        >
+                            <div 
+                                className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-800 text-sm font-semibold cursor-pointer"
+                                onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+                            >
+                                {employer.first_name.charAt(0)}{employer.last_name.charAt(0)}
+                            </div>
+                            {/* Profile Dropdown */}
+                            {showProfileDropdown && (
+                                <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-30 text-gray-800">
+                                    <div className="px-4 py-2 border-b border-gray-200">
+                                        <span>{employer.first_name} {employer.last_name}</span><br/>
+                                        <small className="text-gray-600">{employer.email}</small><br/>
+                                        <small className="text-gray-600">{employer.organization_name}</small>
+                                    </div>
+                                    {/* Add more dropdown items if needed */}
+                                    {/* <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a> */}
+                                    {/* <a href="#" className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a> */}
+                                </div>
+                            )}
+                        </div>
+                        
+                        {/* Help Icon with white background */}
+                        <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-800 text-sm cursor-pointer">
+                            <i className="fas fa-question"></i>
+                        </div>
+                    </div>
+                </header>
+            );
+        };
+
+        // TemplateDetailPage Component
+        const TemplateDetailPage = ({ template, onBackToManageTasks, onDeleteTemplate, onLaunchInterview, onNavigate }) => {
+            const [showLaunchConfirmModal, setShowLaunchConfirmModal] = React.useState(false);
+            const [showLiveInterviewModalFromTemplate, setShowLiveInterviewModalFromTemplate] = React.useState(false);
+
+            const handleLaunchInterviewClick = () => {
+                if (template.tasks === 0) { 
+                    setShowLaunchConfirmModal(true);
+                } else { 
+                    setShowLiveInterviewModalFromTemplate(true);
+                }
+            };
+
+            const handleConfirmLaunch = () => {
+                setShowLaunchConfirmModal(false);
+                setShowLiveInterviewModalFromTemplate(true);
+            };
+
+            const handleDeleteClick = () => {
+                onDeleteTemplate(template.id);
+                onBackToManageTasks(); 
+            };
+            
+            const handleInterviewTypeSelected = (candidateName, candidateEmail, interviewers, type, fromTemplate, initialTab) => {
+                setShowLiveInterviewModalFromTemplate(false);
+                onLaunchInterview(candidateName, candidateEmail, interviewers, type, fromTemplate, initialTab);
+            };
+
+            return (
+                <>
+                    <div className="flex flex-col h-screen w-full bg-gray-100 text-gray-800 font-sans">
+                        <AppHeader currentView="templateDetail" onNavigate={onNavigate} /> {/* Use AppHeader */}
+                        <div className="flex-shrink-0 bg-gray-200 shadow-md py-2 px-4 flex items-center justify-start w-full">
+                            <button onClick={onBackToManageTasks} className="text-gray-700 hover:text-gray-900 mr-4"><i className="fas fa-arrow-left text-xl"></i></button>
+                            <h2 className="text-xl font-semibold text-gray-800">Task Templates <span className="text-blue-600">&gt; {template.name}</span></h2>
+                        </div>
+                        <div className="flex-grow overflow-y-auto py-6">
+                            <div className="flex items-center justify-end bg-white rounded-lg shadow-md px-4 py-4 mb-6 mx-6">
+                                <div className="flex items-center space-x-4">
+                                    <button onClick={handleDeleteClick} className="bg-red-500 text-white py-1.5 px-4 rounded-md shadow-sm hover:bg-red-600 text-sm font-semibold flex items-center"><i className="fas fa-trash-alt mr-2"></i> Delete Template</button>
+                                </div>
+                            </div>
+                            <div className="flex items-center justify-center space-x-4 mb-8">
+                                <button className="bg-blue-600 text-white py-2 px-6 rounded-md shadow-md hover:bg-blue-700">Add From Repository</button>
+                                <button className="bg-blue-700 text-white py-2 px-6 rounded-md shadow-md hover:bg-blue-800">Create Your Own</button>
+                                <button onClick={handleLaunchInterviewClick} className="bg-green-500 text-white py-2 px-6 rounded-lg shadow-lg hover:bg-green-600 text-sm font-semibold">Launch Interview</button>
+                            </div>
+                            <div className="flex flex-col items-center justify-center py-10 text-gray-500">
+                                <i className="fas fa-file-alt text-blue-500 text-6xl mb-4"></i>
+                                <p className="text-lg font-medium">Add tasks to the template</p>
+                                <p className="text-sm text-gray-600 mt-2">Start by adding questions from the repository or creating your own.</p>
+                            </div>
+                        </div>
+                    </div>
+                    {showLaunchConfirmModal && (
+                        <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
+                            <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-md mx-auto relative text-center">
+                                <button onClick={() => setShowLaunchConfirmModal(false)} className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                                <h2 className="text-xl font-semibold text-gray-800 mb-6">Launch Interview</h2>
+                                <p className="text-gray-700 mb-8">Do you want to launch the interview without any task?</p>
+                                <div className="flex justify-center space-x-4">
+                                    <button onClick={() => setShowLaunchConfirmModal(false)} className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-6 rounded-md">No, Add Task</button>
+                                    <button onClick={handleConfirmLaunch} className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-md">Yes, Launch</button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    {showLiveInterviewModalFromTemplate && (
+                        <LiveInterviewModal
+                            onClose={() => setShowLiveInterviewModalFromTemplate(false)}
+                            onLaunchInterview={handleInterviewTypeSelected}
+                        />
+                    )}
+                </>
+            );
+        };
+
+        // ManageTaskTemplates Component
+        const ManageTaskTemplates = ({ onBackToDashboard, onAddNewTemplate, onSelectTemplate, templates, setTemplates, onNavigate }) => {
+            const [searchTerm, setSearchTerm] = React.useState('');
+            const [activeFilter, setActiveFilter] = React.useState('all');
+            const [showAddNewTemplateModal, setShowAddNewTemplateModal] = React.useState(false);
+            // Removed showInterviewDropdown as it's no longer needed for direct display
+
+            const filteredTemplates = templates.filter(template => 
+                template.name.toLowerCase().includes(searchTerm.toLowerCase()) &&
+                (activeFilter === 'all' || (activeFilter === 'created' && template.type === 'My Template') || (activeFilter === 'shared' && template.type === 'Shared with me'))
+            );
+
+            const handleContinueFromAddNewTemplate = (templateData) => {
+                const newTemplate = {
+                    id: 't' + Date.now(),
+                    name: templateData.templateName,
+                    owner: 'You', 
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                    tasks: 0, 
+                    type: 'My Template',
+                    locked: false, 
+                };
+                setTemplates(prev => [...prev, newTemplate]);
+                setShowAddNewTemplateModal(false);
+                onAddNewTemplate(newTemplate); // Pass the new template to the parent
+            };
+
+            // Function to clear the search term
+            const clearSearch = () => {
+                setSearchTerm('');
+            };
+
+            return (
+                <div className="flex flex-col h-screen w-full bg-gray-100 text-gray-800 font-sans">
+                    <AppHeader currentView="manageTasks" onNavigate={onNavigate} /> {/* Use AppHeader */}
+                    <div className="flex flex-grow overflow-hidden">
+                        <aside className="w-64 bg-white p-6 shadow-md flex-shrink-0">
+                            <nav className="space-y-2">
+                                <a href="#" onClick={() => setActiveFilter('all')} className={`block py-2 px-3 rounded-md ${activeFilter === 'all' ? 'bg-blue-100 text-blue-700' : 'text-gray-700 hover:bg-gray-100'}`}>All templates</a>
+                                <a href="#" onClick={() => setActiveFilter('created')} className={`block py-2 px-3 rounded-md text-sm ${activeFilter === 'created' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100'}`}>Created by me</a>
+                                <a href="#" onClick={() => setActiveFilter('shared')} className={`block py-2 px-3 rounded-md text-sm ${activeFilter === 'shared' ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100'}`}>Shared with me</a>
+                            </nav>
+                        </aside>
+                        <main className="flex-grow p-6 overflow-y-auto">
+                            <div className="flex items-center justify-between mb-6">
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        placeholder="Q Search templates by name"
+                                        className="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                                        value={searchTerm}
+                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                    />
+                                    <i className="fas fa-search text-gray-400 absolute left-3 top-1/2 transform -translate-y-1/2"></i>
+                                    {searchTerm && (
+                                        <button
+                                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                                            onClick={clearSearch}
+                                        >
+                                            <i className="fas fa-times-circle"></i>
+                                        </button>
+                                    )}
+                                </div>
+                                <button onClick={() => setShowAddNewTemplateModal(true)} className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 flex items-center"><i className="fas fa-plus mr-2"></i> Add New</button>
+                            </div>
+                            <div className="space-y-4">
+                                {filteredTemplates.map(template => (
+                                    <div key={template.id} onClick={() => onSelectTemplate(template)} className="flex items-center justify-between border rounded-md p-4 bg-white cursor-pointer hover:shadow-md">
+                                        <div className="flex items-center space-x-4">
+                                            <div className="bg-blue-100 text-blue-600 rounded-full w-10 h-10 flex items-center justify-center font-bold">{template.name.charAt(0)}</div>
+                                            <div>
+                                                <p className="font-semibold">{template.name}</p>
+                                                <p className="text-xs text-gray-500">By {template.owner} on {template.date}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center space-x-4">
+                                            <span className="text-sm text-gray-600">{template.tasks} Tasks</span>
+                                            {template.locked && <i className="fas fa-lock text-gray-400"></i>}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </main>
+                    </div>
+                    {showAddNewTemplateModal && <AddNewTemplateModal onClose={() => setShowAddNewTemplateModal(false)} onContinue={handleContinueFromAddNewTemplate} />}
+                </div>
+            );
+        };
+
+        // Main App component
+        const App = () => {
+            const [currentView, setCurrentView] = React.useState('manageTasks');
+            const [templates, setTemplates] = React.useState([
+                { id: 't1', name: 'Java', owner: 'Sri', date: 'May 27, 2025', tasks: 8, type: 'My Template', locked: true },
+                { id: 't2', name: 'Python Basics', owner: 'Sumanth', date: 'Jun 10, 2025', tasks: 5, type: 'My Template', locked: false },
+                { id: 't3', name: 'Frontend Dev', owner: 'Admin', date: 'Apr 15, 2025', tasks: 12, type: 'Shared with me', locked: false },
+            ]);
+            const [selectedTemplate, setSelectedTemplate] = React.useState(null);
+            const [interviewDetails, setInterviewDetails] = React.useState(null);
+            // Removed showFeedbackModal and candidateForFeedback states
+
+            const handleBackToDashboard = () => alert("This would navigate back to the main dashboard.");
+
+            const handleAddNewTemplate = (newTemplate) => {
+                setSelectedTemplate(newTemplate);
+                setCurrentView('templateDetail');
+            };
+
+            const handleSelectTemplate = (template) => {
+                setSelectedTemplate(template);
+                setCurrentView('templateDetail');
+            };
+
+            const handleBackToManageTasks = () => {
+                setSelectedTemplate(null);
+                setCurrentView('manageTasks');
+            };
+
+            const handleDeleteTemplate = (templateId) => {
+                setTemplates(prev => prev.filter(t => t.id !== templateId));
+            };
+
+            const handleLaunchInterview = (candidateName, candidateEmail, interviewers, type, fromTemplate, initialTab) => {
+                const details = {
+                    candidateName: candidateName,
+                    candidateEmail: candidateEmail,
+                    interviewers: interviewers,
+                    interviewType: type,
+                    initialTab: initialTab
+                };
+                setInterviewDetails(details);
+                setCurrentView('liveInterview');
+            };
+
+            const handleEndInterview = (details) => {
+                // When interview ends, navigate directly to the InterviewReportPage
+                setInterviewDetails(details); // Ensure interviewDetails are passed to the report page
+                setCurrentView('interviewReport');
+            };
+
+            // Removed handleSubmitFeedback as it's no longer needed in this flow
+
+            const renderContent = () => {
+                switch(currentView) {
+                    case 'manageTasks':
+                        return <ManageTaskTemplates onBackToDashboard={handleBackToDashboard} onAddNewTemplate={handleAddNewTemplate} onSelectTemplate={handleSelectTemplate} templates={templates} setTemplates={setTemplates} onNavigate={setCurrentView} />;
+                    case 'templateDetail':
+                        return <TemplateDetailPage template={selectedTemplate} onBackToManageTasks={handleBackToManageTasks} onDeleteTemplate={handleDeleteTemplate} onLaunchInterview={handleLaunchInterview} onNavigate={setCurrentView} />;
+                    case 'liveInterview':
+                        return <LiveCodingAndVideo interviewDetails={interviewDetails} onEndInterview={handleEndInterview} onLeaveInterview={handleBackToManageTasks} />;
+                    case 'interviewReport': 
+                        return <InterviewReportPage interviewDetails={interviewDetails} onBackToManageTasks={handleBackToManageTasks} />;
+                    default:
+                        return <p>Loading...</p>;
+                }
+            };
+
+            return (
+                <div className="flex flex-col h-screen w-full">
+                   {renderContent()}
+                   {/* Removed conditional rendering for FeedbackModal */}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

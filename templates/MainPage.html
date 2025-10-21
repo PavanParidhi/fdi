@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceDInterview - Secure Online Assessments</title>
+
+    <!-- Google Fonts: Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- AOS (Animate On Scroll) Library for animations -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Standard CSS Styles (Converted from Tailwind) -->
+    <style>
+        /* --- Base & Reset --- */
+        :root {
+            --indigo-50: #eef2ff;
+            --indigo-100: #e0e7ff;
+            --indigo-200: #c7d2fe;
+            --indigo-400: #818cf8;
+            --indigo-500: #6366f1;
+            --indigo-600: #4f46e5;
+            --indigo-700: #4338ca;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #fdfdff;
+            color: var(--gray-800);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            margin: 0;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: inherit;
+        }
+
+        /* --- Original Custom Styles --- */
+        .hero-gradient {
+            background: linear-gradient(135deg, #6e45e2 0%, #88d3ce 100%);
+        }
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* --- Layout --- */
+        .container {
+            max-width: 1280px;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+        /* --- Header / Navigation --- */
+        .header {
+            background-color: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        .logo {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--indigo-600);
+        }
+        .nav-links {
+            display: none; /* Hidden on mobile */
+            align-items: center;
+        }
+        .nav-links > * + * {
+             margin-left: 2rem;
+        }
+        .nav-link {
+            color: var(--gray-600);
+            font-weight: 500;
+            transition: color 300ms;
+        }
+        .nav-link:hover {
+            color: var(--indigo-600);
+        }
+        .header-buttons {
+            display: flex;
+            align-items: center;
+        }
+         .header-buttons > * + * {
+             margin-left: 1rem;
+        }
+        .support-btn {
+            background-color: var(--white);
+            color: var(--indigo-600);
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--indigo-200);
+            transition: background-color 200ms;
+        }
+        .support-btn:hover {
+            background-color: var(--indigo-50);
+        }
+        .login-btn {
+            background-color: var(--indigo-600);
+            color: var(--white);
+            font-weight: 600;
+            padding: 0.625rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+            transition: all 300ms;
+            display: inline-block;
+        }
+        .login-btn:hover {
+            background-color: var(--indigo-700);
+            box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.5), 0 4px 6px -4px rgba(79, 70, 229, 0.5);
+            transform: translateY(-0.125rem);
+        }
+
+        /* --- Hero Section --- */
+        .hero-section {
+            color: var(--white);
+            padding: 6rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-container {
+            text-align: center;
+        }
+        .hero-title {
+            font-size: 2.25rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--indigo-100);
+            max-width: 56rem;
+            margin: 0 auto 2.5rem auto;
+        }
+        .hero-cta {
+            display: inline-block;
+            background-color: var(--white);
+            color: var(--indigo-600);
+            font-weight: 700;
+            padding: 1rem 2.5rem;
+            border-radius: 9999px;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+            font-size: 1.125rem;
+            transition: all 300ms;
+        }
+        .hero-cta:hover {
+            background-color: var(--gray-100);
+            transform: scale(1.05);
+        }
+
+        /* --- Shared Section Styles --- */
+        .section {
+            padding: 6rem 0;
+        }
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+        .section-title {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        .section-subtitle {
+            color: var(--gray-600);
+            margin-top: 1rem;
+            max-width: 42rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* --- Features Section --- */
+        .features-grid {
+            display: grid;
+            gap: 2.5rem;
+        }
+        .feature-card {
+            background-color: var(--white);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+            transition: all 300ms;
+        }
+        .feature-card:hover {
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            transform: translateY(-0.5rem);
+        }
+        .feature-icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 4rem;
+            width: 4rem;
+            border-radius: 1rem;
+            background-color: var(--indigo-100);
+            color: var(--indigo-600);
+            margin-bottom: 1.5rem;
+        }
+        .feature-icon {
+            height: 2rem;
+            width: 2rem;
+        }
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        .feature-description {
+            color: var(--gray-600);
+            line-height: 1.625;
+        }
+
+        /* --- How It Works Section --- */
+        .how-it-works-section {
+            background-color: var(--gray-50);
+        }
+        .steps-container {
+            position: relative;
+        }
+        .steps-grid {
+            position: relative;
+            display: grid;
+            gap: 3rem;
+        }
+        .step {
+            text-align: center;
+        }
+        .step-number {
+            margin: 0 auto;
+            height: 6rem;
+            width: 6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--white);
+            border: 4px solid var(--indigo-500);
+            border-radius: 9999px;
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--indigo-600);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+        }
+        .step-title {
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .step-description {
+            color: var(--gray-600);
+        }
+
+        /* --- About Section --- */
+        .about-container {
+             text-align: center;
+             max-width: 64rem;
+        }
+        .about-description {
+            font-size: 1.125rem;
+            color: var(--gray-700);
+            margin-top: 1.5rem;
+            line-height: 1.625;
+        }
+
+        /* --- Footer --- */
+        .footer {
+            background-color: var(--gray-900);
+            color: var(--white);
+            padding: 2.5rem 0;
+        }
+        .footer-content {
+            text-align: center;
+        }
+        .footer-logo {
+            font-size: 1.875rem;
+            font-weight: 700;
+        }
+        .footer-tagline {
+            margin-top: 1rem;
+            max-width: 28rem;
+            margin-left: auto;
+            margin-right: auto;
+            color: var(--gray-400);
+        }
+        .footer-copyright {
+            margin-top: 1.5rem;
+            color: var(--gray-500);
+        }
+        
+        /* --- Cookie Banner --- */
+        #cookie-banner {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--gray-800);
+            color: var(--white);
+            padding: 1.25rem;
+            box-shadow: 0 -20px 25px -5px rgba(0,0,0,0.1), 0 -8px 10px -6px rgba(0,0,0,0.1);
+            z-index: 50;
+            transform: translateY(100%);
+            transition: transform 500ms ease-in-out;
+        }
+        .cookie-content {
+            display: block;
+        }
+        .cookie-text {
+            margin-bottom: 1rem;
+            color: var(--gray-300);
+        }
+        .cookie-buttons {
+            display: flex;
+        }
+        .cookie-buttons > * + * {
+            margin-left: 1rem;
+        }
+        .cookie-btn {
+            color: var(--white);
+            font-weight: 700;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 150ms;
+            border: none;
+            cursor: pointer;
+        }
+        .cookie-accept-btn {
+            background-color: var(--indigo-600);
+        }
+        .cookie-accept-btn:hover {
+            background-color: var(--indigo-700);
+        }
+        .cookie-decline-btn {
+            background-color: var(--gray-700);
+        }
+        .cookie-decline-btn:hover {
+            background-color: var(--gray-600);
+        }
+
+
+        /* --- Responsive Styles --- */
+        @media (min-width: 768px) {
+            .nav-links {
+                display: flex;
+            }
+            .hero-section {
+                padding: 10rem 0;
+            }
+            .hero-title {
+                font-size: 3.75rem;
+            }
+            .hero-subtitle {
+                font-size: 1.25rem;
+            }
+            .section-title {
+                font-size: 3rem;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .steps-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+            #cookie-banner {
+               display: flex;
+               align-items: center;
+               justify-content: space-between;
+            }
+            .cookie-text {
+                margin-bottom: 0;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .features-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header / Navigation -->
+    <header class="header">
+        <nav class="container nav-container">
+            <a href="#" class="logo">
+                FaceDInterview
+            </a>
+            <div class="nav-links">
+                <a href="#features" class="nav-link">Features</a>
+                <a href="#how-it-works" class="nav-link">How It Works</a>
+                <a href="#about" class="nav-link">About</a>
+            </div>
+            <div class="header-buttons">
+                <a href="{% url 'support_login' %}" class="support-btn">Support</a>
+                <a href="register" class="login-btn">Login</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section hero-gradient">
+            <div id="particles-js"></div>
+            <div class="container hero-container hero-content">
+                <h1 class="hero-title" data-aos="fade-down">Authentic Talent, Verified.</h1>
+                <p class="hero-subtitle" data-aos="fade-up" data-aos-delay="200">
+                    Our platform ensures integrity in online assessments, helping you recruit genuine talent with confidence by eliminating proxy interviews and monitoring candidate activity.
+                </p>
+                <a href="#features" class="hero-cta" data-aos="zoom-in" data-aos-delay="400">
+                    Explore Platform
+                </a>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section id="features" class="section">
+            <div class="container">
+                <div class="section-header" data-aos="fade-up">
+                    <h2 class="section-title">The Ultimate Recruitment Shield</h2>
+                    <p class="section-subtitle">Everything you need to conduct secure, fair, and insightful online examinations.</p>
+                </div>
+                <div class="features-grid">
+                    <!-- Feature 1: Anti-Proxy Security -->
+                    <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="feature-icon-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="feature-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                        </div>
+                        <h3 class="feature-title">Anti-Proxy Proctoring</h3>
+                        <p class="feature-description">Our core mission. We leverage advanced monitoring to detect and prevent fraudulent activities, ensuring the candidate taking the test is the one you invited.</p>
+                    </div>
+                    <!-- Feature 2: Dynamic Question Bank -->
+                    <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="feature-icon-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="feature-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+                        </div>
+                        <h3 class="feature-title">Custom Exam Builder</h3>
+                        <p class="feature-description">Organizations have full control to create tailored assessments. Build your own question banks to evaluate the specific skills you need for fast growth.</p>
+                    </div>
+                    <!-- Feature 3: Full Activity Recording -->
+                    <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                        <div class="feature-icon-wrapper">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="feature-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+                        </div>
+                        <h3 class="feature-title">End-to-End Session Records</h3>
+                        <p class="feature-description">Gain unparalleled insight. Our portal securely stores a complete record of the candidate's activity during the exam, from first click to final submission.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="section how-it-works-section">
+            <div class="container">
+                <div class="section-header" data-aos="fade-up">
+                    <h2 class="section-title">A Simple Path to Quality Hires</h2>
+                    <p class="section-subtitle">Recruit talent in four easy steps.</p>
+                </div>
+                <div class="steps-container">
+                    <div class="steps-grid">
+                        <!-- Step 1 -->
+                        <div class="step" data-aos="fade-right" data-aos-delay="100">
+                            <div class="step-number">1</div>
+                            <h3 class="step-title">Create Exam</h3>
+                            <p class="step-description">Use our intuitive builder to design your assessment and add questions.</p>
+                        </div>
+                        <!-- Step 2 -->
+                        <div class="step" data-aos="fade-right" data-aos-delay="200">
+                            <div class="step-number">2</div>
+                            <h3 class="step-title">Invite Candidates</h3>
+                            <p class="step-description">Send secure, unique invitations to your list of potential hires.</p>
+                        </div>
+                        <!-- Step 3 -->
+                        <div class="step" data-aos="fade-left" data-aos-delay="300">
+                             <div class="step-number">3</div>
+                            <h3 class="step-title">Monitor & Record</h3>
+                            <p class="step-description">Let our system monitor the session while you focus on other tasks.</p>
+                        </div>
+                        <!-- Step 4 -->
+                        <div class="step" data-aos="fade-left" data-aos-delay="400">
+                             <div class="step-number">4</div>
+                            <h3 class="step-title">Review & Recruit</h3>
+                            <p class="step-description">Analyze the activity reports and hire the most talented candidates with confidence.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section">
+            <div class="container about-container" data-aos="fade-up">
+                <h2 class="section-title">Our Mission</h2>
+                <p class="about-description">
+                    At FaceDInterview, we believe true talent deserves a fair chance. In a world of remote work, ensuring candidate authenticity is the biggest challenge for growing organizations. Our mission is to bridge this gap, providing a secure, reliable platform that empowers companies to identify and recruit the best minds, fostering growth and innovation built on a foundation of trust.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <a href="#" class="footer-logo">FaceDInterview</a>
+                <p class="footer-tagline">
+                    Building the future of recruitment with integrity and technology.
+                </p>
+                <div class="footer-copyright">
+                    &copy; 2025 FaceDInterview. All Rights Reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cookie Consent Banner -->
+    <div id="cookie-banner">
+        <div class="cookie-content">
+             <p class="cookie-text">We use cookies to enhance your experience. By continuing to visit this site you agree to our use of cookies.</p>
+            <div class="cookie-buttons">
+                <button id="accept-cookies" class="cookie-btn cookie-accept-btn">Accept</button>
+                <button id="decline-cookies" class="cookie-btn cookie-decline-btn">Decline</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Particle.js for hero animation -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <!-- AOS (Animate On Scroll) Library -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        // Initialize AOS
+        AOS.init({
+            duration: 800,
+            once: true,
+            offset: 50,
+        });
+
+        // Particle.js configuration
+        particlesJS('particles-js', {
+            "particles": {
+                "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#ffffff" },
+                "shape": { "type": "circle", "stroke": { "width": 0, "color": "#000000" }, "polygon": { "nb_sides": 5 } },
+                "opacity": { "value": 0.5, "random": false, "anim": { "enable": false, "speed": 1, "opacity_min": 0.1, "sync": false } },
+                "size": { "value": 3, "random": true, "anim": { "enable": false, "speed": 40, "size_min": 0.1, "sync": false } },
+                "line_linked": { "enable": true, "distance": 150, "color": "#ffffff", "opacity": 0.4, "width": 1 },
+                "move": { "enable": true, "speed": 6, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false, "attract": { "enable": false, "rotateX": 600, "rotateY": 1200 } }
+            },
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" }, "resize": true },
+                "modes": { "grab": { "distance": 400, "line_linked": { "opacity": 1 } }, "bubble": { "distance": 400, "size": 40, "duration": 2, "opacity": 8, "speed": 3 }, "repulse": { "distance": 200, "duration": 0.4 }, "push": { "particles_nb": 4 }, "remove": { "particles_nb": 2 } }
+            },
+            "retina_detect": true
+        });
+
+        // --- Cookie Banner Logic ---
+        const cookieBanner = document.getElementById('cookie-banner');
+        const acceptCookiesBtn = document.getElementById('accept-cookies');
+        const declineCookiesBtn = document.getElementById('decline-cookies');
+
+        // Check if cookie consent has been given
+        if (!localStorage.getItem('cookie_consent')) {
+             setTimeout(() => {
+                cookieBanner.style.transform = 'translateY(0)';
+            }, 2000); // Show banner after 2 seconds
+        }
+
+        const handleCookieConsent = (consent) => {
+            localStorage.setItem('cookie_consent', consent);
+            cookieBanner.style.transform = 'translateY(100%)';
+        };
+
+        acceptCookiesBtn.addEventListener('click', () => handleCookieConsent('accepted'));
+        declineCookiesBtn.addEventListener('click', () => handleCookieConsent('declined'));
+    </script>
+
+</body>
+</html>

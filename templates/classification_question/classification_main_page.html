@@ -1,0 +1,3064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classification Question Interface</title>
+    <!-- Combined Font Links -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Universal box-sizing for consistent layout */
+        :root {
+            --primary-color: #2563eb;
+            --primary-color-dark: #1d4ed8;
+            --border-color: #d1d5db;
+            --background-color: #f3f4f6;
+            --text-color: #1f2937;
+            --text-light: #6b7280;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Base html and body styles for full height and flex layout */
+        html, body {
+            height: 100%; /* Ensures html and body take full height */
+            overflow: hidden; /* Prevent main body scrolling */
+        }
+
+        /* Animation Keyframes */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Initially hide elements that will be animated */
+        .content-card > * {
+            opacity: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 14px; /* Reduced base font size for the entire body */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            /* Removed padding-top here, handled by margin-top on main-container */
+        }
+
+        /* Fixed top header for consistent placement */
+        .top-header {
+            position: fixed;
+            width: 100%;
+            z-index: 100;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            top: 0;
+            left: 0;
+        }
+
+        .brand-title {
+            background-color: #1d2686;
+            color: #fff;
+            font-size: 20px;
+            padding: 10px 12px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-title-text {
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px;
+            border-bottom: 1px solid #eee;
+        }
+    
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0; /* Changed to 0 to match multiple_choice.html */
+            font-size: 12px;
+            color: #999;
+        }
+    
+        .breadcrumb-link {
+            padding: 5px 10px;
+            cursor: pointer;
+            color: #1d2686; /* Color from resequence_form for back link */
+            font-size: 12px;
+            transition: 0.2s ease;
+            margin-right: 8px; /* Consistent with multiple_choice.html */
+            margin-left: -4px; /* Consistent with multiple_choice.html */
+            font-weight: normal;
+        }
+    
+        .breadcrumb-heading {
+            color: #999;
+            text-decoration: none;
+            transition: color 0.2s;
+            font-size: 12px;
+        }
+    
+        .breadcrumb-heading:hover {
+            color: #1d2686;
+        }
+
+        /* New style for the current page in breadcrumb */
+        .breadcrumb-current-page {
+            font-weight: bold; /* Make it bold */
+            color: #1d2686; /* Highlight color */
+            text-decoration: none; /* Ensure no underline */
+            font-size: 12px; /* Keep consistent with other breadcrumb elements */
+        }
+    
+        .breadcrumb-separator {
+            font-size: 16px;
+            color: #ccc;
+            margin-left: 4px; /* Restored original margin to match multiple_choice.html */
+            margin-right: 4px; /* Restored original margin to match multiple_choice.html */
+            font-weight: normal;
+        }
+    
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 13px;
+        }
+    
+        .status .active-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #28a745;
+            border-radius: 50%;
+            display: inline-block;
+        }
+    
+        .invite-btn {
+            background-color: #28a745;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            font-weight: 600;
+            font-size: 13px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    
+        .invite-btn:hover {
+            background-color: #218838;
+        }
+    
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .profile-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #1d2686;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .profile-help-icon {
+            color: #fff;
+            font-size: 20px;
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 200px;
+            display: none;
+            z-index: 100;
+            margin-top: 8px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .profile-dropdown-header {
+            padding: 8px 12px;
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .profile-dropdown-header span {
+            font-size: 14px;
+        }
+
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px;
+        }
+
+        .profile-dropdown-item {
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 12px;
+            transition: background-color 0.2s;
+        }
+
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .profile-dropdown-item i {
+            color: #1d2686;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            flex-grow: 1; /* Allows this container to take remaining height */
+            margin-top: 67px; /* Adjusted margin-top to account for fixed header height */
+            overflow-y: auto; /* Enable vertical scrolling for this main content container */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content-card {
+            background-color: #fff;
+            padding: 2rem; 
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* New container to hold question type and action buttons on the same row */
+        .question-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem; /* Keep existing bottom margin */
+            flex-wrap: wrap; /* Allow wrapping on smaller screens */
+            gap: 15px; /* Add gap between sections for mobile */
+        }
+        
+        .question-type-section {
+            /* No margin-bottom here, as it's part of flex row */
+            margin-bottom: 0; 
+            flex-shrink: 0; /* Prevent it from shrinking */
+        }
+
+        .question-type-title {
+            /* Matched font size and weight from screenshot */
+            font-size: 24px; /* Approx. 1.5rem, adjusted to match screenshot */
+            font-weight: 600; /* Changed to bold to match screenshot */
+            color: #1f2937; /* Darker text color as seen in screenshot */
+        }
+
+        .question-type-value {
+            /* Reset color inherited from --primary-color to match screenshot */
+            color: inherit; 
+        }
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap; /* Allow buttons to wrap */
+            gap: 10px; /* Space between buttons */
+        }
+        .action-buttons button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+            transition: background-color 0.2s ease;
+        }
+
+        .action-buttons .preview-question,
+        .action-buttons .save-proceed {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+        .action-buttons .preview-question:hover,
+        .action-buttons .save-proceed:hover {
+            background-color: #0056b3;
+        }
+
+        .action-buttons .cancel {
+            background-color: #e9ecef;
+            color: #343a40;
+            border: 1px solid #ced4da;
+        }
+
+        .action-buttons .cancel:hover {
+            background-color: #dee2e6;
+        }
+
+
+        .form-field {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .required-asterisk {
+            color: #ef4444;
+        }
+
+        .text-input, 
+        .textarea-input,
+        .select-input,
+        .number-input { /* Added .number-input to apply same styling */
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            font-size: 0.875rem;
+            color: #374151;
+        }
+        .text-input:focus,
+        .textarea-input:focus,
+        .select-input:focus,
+        .number-input:focus { /* Added .number-input to apply same styling */
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 1px var(--primary-color);
+        }
+
+        /* Styles for the new two-column layout from casspage.html */
+        .two-column-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        @media (min-width: 1024px) {
+            .two-column-layout {
+                flex-direction: row;
+            }
+        }
+
+        .left-column, .right-column {
+            flex: 1;
+            min-width: 0;
+        }
+        .right-column {
+            border: 2px dashed var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            min-height: 300px;
+            background-color: #f9fafb;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .right-column.drag-over-container {
+            background-color: #eef2ff;
+            border-color: var(--primary-color);
+        }
+
+        .right-column-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .add-button {
+            margin-top: 1rem;
+            background-color: #4f46e5;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            align-self: flex-start;
+        }
+        .add-button:hover {
+            background-color: #4338ca;
+        }
+
+        /* Styles for the classification input groups */
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            border-radius: 0.375rem;
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            cursor: grab;
+            transition: box-shadow 0.2s, opacity 0.2s;
+            position: relative; /* Added for positioning hover options */
+        }
+        .input-group:active {
+            cursor: grabbing;
+        }
+        
+        .input-group.used {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background-color: #f8f8f8;
+        }
+
+        .input-group.dragging {
+            opacity: 0.5;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .drag-handle {
+            color: var(--text-light);
+            font-size: 1.2rem;
+        }
+
+        .delete-button {
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 1.1rem;
+            margin-left: auto;
+        }
+        
+        /* New styles for hover functionality */
+        .input-with-hover-options {
+            flex-grow: 1;
+            position: relative;
+        }
+
+        .hover-options {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.95);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-radius: 0.375rem;
+            border: 1px solid var(--primary-color);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease-in-out, visibility 0.2s ease-in-out;
+            z-index: 5;
+        }
+
+        .input-with-hover-options:hover .hover-options {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .hover-option-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 5px;
+            transition: color 0.15s ease-in-out;
+            min-width: 60px; /* Ensure enough space for 3 buttons */
+        }
+
+        .hover-option-btn:hover {
+            color: var(--primary-color-dark);
+        }
+
+        .hover-option-btn span {
+            font-size: 0.75rem;
+        }
+
+        /* Image preview styles for drop values */
+        .input-group .image-preview-container {
+            flex-shrink: 0;
+            width: 120px; 
+            height: 70px; 
+            border: 1px dashed #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #f0f0f0;
+            cursor: pointer;
+            position: relative;
+            margin-left: 8px;
+        }
+        
+        .input-group .image-preview-container img.preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block; 
+            position: absolute;
+            z-index: 3;
+            cursor: zoom-in;
+        }
+        
+        .input-group .image-preview-container .image-placeholder {
+            position: absolute;
+            color: #999;
+            font-size: 0.8em;
+            text-align: center;
+            padding: 5px;
+            z-index: 1;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .input-group .image-preview-container .image-placeholder i {
+            margin-bottom: 3px;
+            font-size: 1.2em;
+        }
+
+        #classification-bins-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .class-bin {
+            background-color: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .class-bin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        .class-bin-title {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .class-bin-droppable-area {
+            min-height: 80px;
+            background-color: #f9fafb;
+            border: 2px dashed transparent;
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+            transition: background-color 0.2s, border-color 0.2s;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+        }
+        .class-bin-droppable-area.drag-over-bin {
+            background-color: #e0f2fe;
+            border-color: #7dd3fc;
+        }
+
+        .classified-item {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0.25rem;
+            max-width: 200px; /* Limit width for better layout */
+            overflow: hidden; /* Hide overflow content */
+        }
+        
+        .classified-item img {
+            border-radius: 4px; /* Rounded corners for images */
+            border: 1px solid rgba(255, 255, 255, 0.3); /* Subtle border */
+        }
+        .delete-classified-item {
+            background: none;
+            border: none;
+            color: #fff;
+            opacity: 0.7;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding:0;
+            line-height: 1;
+        }
+        .delete-classified-item:hover {
+            opacity: 1;
+        }
+
+
+        /* Options Grid (Checkbox) Styles */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 2rem; /* Added margin to separate from other elements */
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .checkbox-input {
+            height: 1rem;
+            width: 1rem;
+            color: #2563eb;
+            border-color: #d1d5db;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            margin-top: 0.125rem;
+            flex-shrink: 0;
+        }
+
+        .checkbox-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45);
+        }
+
+        .checkbox-label {
+            margin-left: 0.5rem;
+            display: block;
+            font-size: 0.875rem;
+            color: #111827;
+        }
+        
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Updated styles for topics buttons container and button */
+        .topics-buttons-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap; /* Allow wrapping */
+            gap: 10px; /* Space between buttons if they wrap */
+        }
+
+        .topic-button {
+            background: none; /* No background */
+            color: #007bff; /* Blue text */
+            font-size: 14px; /* Consistent font size */
+            border: none;
+            cursor: pointer;
+            text-decoration: none; /* No underline by default */
+            padding: 5px 0; /* Padding for click area */
+            display: inline-flex; /* Align icon and text */
+            align-items: center;
+            gap: 4px; /* Space between icon and text */
+            font-weight: normal; /* Normal font weight */
+            transition: color 0.2s ease, text-decoration 0.2s ease;
+        }
+
+        .topic-button:hover {
+            color: #0056b3; /* Darker blue on hover */
+            text-decoration: underline; /* Underline on hover */
+        }
+
+        .topic-button i {
+            font-size: 0.9em; /* Adjust icon size */
+        }
+
+        .selected-topics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px; /* Space between topic tags */
+            margin-top: 10px; /* Space below the topics button */
+            margin-bottom: 1.5rem; /* Space before next form field */
+        }
+
+        .topic-box {
+            background-color: #e0f0ff; /* Light blue background for selected topics */
+            color: #0056b3; /* Dark blue text */
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .topic-box .remove-topic {
+            cursor: pointer;
+            color: #0056b3;
+            font-weight: bold;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .topic-box .remove-topic:hover {
+            opacity: 1;
+        }
+
+
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metadata-grid .form-label {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+        }
+
+        @media (min-width: 640px) {
+            .metadata-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .metadata-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .time-interpretation {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-top: 0.5rem;
+            display: block;
+        }
+
+        .domain-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .radio-group {
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+        }
+
+        .radio-input {
+            height: 1rem;
+            width: 1rem;
+            border-color: #d1d5db;
+            color: #2563eb;
+            cursor: pointer;
+        }
+
+        .radio-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.45);
+        }
+
+        .radio-label {
+            margin-left: 0.5rem;
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #111827;
+        }
+
+        .additional-fields {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        /* Modal Specific Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 1rem; /* Reduced padding */
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            width: 90%;
+            max-width: 700px; /* Default for validation, increased for preview */
+            animation: fadeIn 0.3s ease-out;
+            display: flex; /* Make it a flex container */
+            flex-direction: column; /* Stack children vertically */
+        }
+
+        /* New style for the red border on error modals */
+        .modal-content.modal-error-border {
+            border-left: 5px solid #ef4444; /* Red border from screenshot */
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            /* Default color, overridden by JS for error/preview */
+            color: #1f2937; 
+            display: flex; /* For icon alignment */
+            align-items: center; /* For icon alignment */
+            gap: 8px; /* Space between icon and text */
+        }
+
+        .modal-title i.fa-circle-exclamation {
+            color: #ef4444; /* Specific red for error icon */
+        }
+        /* Specific styling for info icon when it's an exclamation */
+        .modal-title i.fa-exclamation-circle {
+            color: #2563eb; /* Original info color for exclamation icon */
+        }
+
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            line-height: 1;
+        }
+
+        .modal-close-btn:hover {
+            color: #111827;
+        }
+
+        .modal-body {
+            flex-grow: 1; /* Allow body to take available space */
+            max-height: 400px; /* Increased max-height for preview */
+            overflow-y: auto; /* Added scroll for overflow */
+            margin-bottom: 1rem; /* Reduced margin */
+            color: #374151;
+            padding-right: 10px; /* Add some padding for scrollbar */
+        }
+        
+        /* New style for black text in modal message */
+        .modal-body #modalMessage {
+            color: #000000; /* Pure black as requested */
+        }
+
+        .error-list {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 0.5rem;
+            color: #4b5563;
+        }
+
+        .error-list li {
+            margin-bottom: 0.5rem;
+            list-style: disc;
+            margin-left: 1.5rem;
+        }
+
+        .preview-list {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 0.5rem;
+        }
+
+        .preview-item {
+            display: flex;
+            /* Changed to block to allow bold text to flow naturally */
+            margin-bottom: 0.75rem; 
+            align-items: baseline; /* Align start of text */
+        }
+
+        .preview-item strong { /* Style for labels in preview */
+            display: inline-block;
+            min-width: 150px; /* Adjust as needed for alignment */
+            font-weight: 600; /* Bold as in screenshot */
+            color: #1f2937; /* Darker text */
+            margin-right: 10px; /* Space between label and value */
+        }
+
+        .preview-item span { /* Style for values in preview */
+            flex-grow: 1;
+            color: #374151; /* Standard text color */
+            word-break: break-word;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: space-between; /* Changed to space-between for left-aligned link and right-aligned button */
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e5e7eb;
+            gap: 10px; /* Gap for buttons in footer */
+        }
+
+        /* Specific button styling for modals, matching resequence_form.html where applicable */
+        .modal-footer .blue-button {
+            width: auto;
+            padding: 10px 20px; /* Adjusted padding */
+            font-size: 14px; /* Adjusted font size */
+            font-weight: 500; /* Adjusted font weight */
+            border-radius: 5px; /* Adjusted border radius */
+            min-width: 100px; /* Adjusted min-width */
+            background-color: #007bff; /* Primary action color */
+            color: white;
+        }
+
+        .modal-footer .blue-button:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+        
+        .modal-footer #confirmCancelBtn { /* Apply secondary action style to modal cancel button */
+            background-color: #6c757d !important; /* Important to override blue-button */
+            color: white;
+        }
+        .modal-footer #confirmCancelBtn:hover {
+            background-color: #5a6268 !important; /* Darker gray on hover */
+        }
+
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* New button for "Show Candidate Question Preview" */
+        .modal-preview-btn {
+            background-color: #e9ecef; /* Light grey from screenshot */
+            color: #343a40; /* Dark text */
+            border: 1px solid #ced4da; /* Light border */
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9em;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px; /* Space between icon and text */
+            transition: background-color 0.2s ease;
+        }
+
+        .modal-preview-btn:hover {
+            background-color: #dee2e6; /* Slightly darker grey on hover */
+        }
+        
+        #candidateViewModal .modal-content {
+            max-width: 600px;
+        }
+
+        #candidateViewModal .modal-title {
+            color: #10b981;
+        }
+
+        #candidateViewModal ul {
+            list-style: decimal;
+            padding-left: 1.5rem;
+        }
+
+        #candidateViewModal li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Topic Modal Specific Styles (from AudioMainpage1.html) */
+        #topicsModal .modal-content {
+            max-width: 550px; /* Increased width */
+            max-height: fit-content; /* Adjust height to content */
+            overflow-y: hidden; /* No scrollbar on the modal content itself */
+            padding: 20px; /* Adjust padding for a cleaner look */
+        }
+        #topicsModal .modal-header { /* Adjust modal header for Topic Modal */
+            border-bottom: none; /* No border-bottom for topic modal heading */
+            padding-bottom: 0;
+            margin-bottom: 20px; /* Space below heading */
+        }
+        #topicsModal .modal-title { /* For the "Select topics for this question" title */
+            font-size: 18px; /* Smaller heading as in screenshot */
+            font-weight: 600;
+            color: #333; /* Darker color as in screenshot */
+            display: block; /* To remove flex alignment from other modal titles */
+        }
+        #topicsModal .modal-close-btn { /* Close button for Topic Modal */
+            position: absolute; /* Added position absolute */
+            top: 10px;
+            right: 15px;
+            font-size: 28px;
+            color: #aaa; /* Grayish color for close button */
+        }
+        #topicsModal .form-field { /* Changed from form-group */
+            margin-bottom: 15px; /* Spacing between dropdowns */
+        }
+        #topicsModal .form-label { /* Labels inside topic modal are not bold */
+            font-weight: normal; 
+            color: #343a40;
+            margin-bottom: 5px; /* Small space between label and select */
+        }
+        #topicsModal .select-input { /* Changed from select */
+            background-color: #fff; /* White background for selects */
+            border: 1px solid #ced4da; /* Consistent border */
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 14px;
+            color: #495057;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #topicsModal .modal-footer {
+            border-top: 1px solid #eee; /* Footer separator */
+            padding-top: 15px; /* Padding above buttons */
+            margin-top: 20px; /* Space from selects to footer */
+            justify-content: flex-end; /* Align buttons to the right */
+            gap: 10px; /* Space between buttons */
+        }
+        #topicsModal .modal-footer .blue-button { /* Changed from primary/secondary action */
+            font-size: 14px;
+            padding: 8px 18px;
+            min-width: 100px;
+            border-radius: 5px;
+        }
+        #topicsModal .modal-footer #topicsModalSaveBtn {
+            background-color: #007bff; /* Primary action color */
+            color: white;
+        }
+        #topicsModal .modal-footer #topicsModalSaveBtn:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+        #topicsModal .modal-footer #topicsModalCancelBtn {
+            background-color: #6c757d; /* Secondary action color */
+            color: white;
+        }
+        #topicsModal .modal-footer #topicsModalCancelBtn:hover {
+            background-color: #5a6268; /* Darker gray on hover */
+        }
+        /* End Topic Modal Specific Styles */
+
+        /* Styles for message box (used for temporary messages) */
+        #messageBox {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            font-weight: bold;
+            display: none; /* Hidden by default */
+        }
+
+        @media (min-width: 1024px) {
+            #topicsModal .modal-content {
+                max-width: 550px; /* Increased width */
+            }
+        }
+        /* Responsive Adjustments (copied from resequence_form.html for consistency) */
+        @media (max-width: 768px) {
+            body {
+                padding: 0; 
+            }
+            .main-container {
+                height: calc(100vh - 67px); /* Ensure main container takes full height minus header */
+                margin-top: 67px; /* Account for fixed header */
+            }
+            .content-card {
+                padding: 20px; /* Consistent padding for content */
+            }
+            .question-header-row { /* Ensure flex direction changes on smaller screens */
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .action-buttons {
+                width: 100%; /* Full width for buttons on small screens */
+                justify-content: flex-start; /* Align buttons to left on small screens */
+            }
+        }
+
+        @media (max-width: 480px) {
+            .content-card {
+                padding: 15px; /* Adjust padding for very small screens */
+            }
+            .top-header .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .breadcrumb {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            .status {
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+            }
+            .status span {
+                margin-bottom: 5px;
+            }
+            .invite-btn {
+                width: 100%;
+            }
+            /* .question-header-row already handles flex-direction column */
+            .action-buttons { /* Adjusted to full width and column for mobile */
+                flex-direction: column;
+                gap: 10px;
+                margin-left: 0;
+                align-items: stretch; /* Stretch buttons to full width */
+            }
+            .action-buttons button {
+                width: 100%;
+            }
+            .metadata-grid {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .metadata-grid > div {
+                min-width: unset;
+                width: 100%;
+            }
+            .modal-content {
+                padding: 15px;
+            }
+            .modal-footer {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .modal-footer .blue-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-900">
+
+    <!-- Start of Header from header.html -->
+    <div class="top-header">
+        <!-- Top bar with FDI and Profile -->
+        <div class="brand-title" onclick="redirect()">
+<span class="brand-title-text" onclick="redirectToFDI()" style="cursor: pointer;">FDI</span>
+            <!-- Profile Menu Section moved here -->
+            <div class="profile-menu-container" id="profileMenuContainer">
+                <div class="profile-avatar">
+                    {% if employer %}
+                  {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+               {% else %}
+                   G
+               {% endif %}
+        </div>
+            <!-- <i class="fas fa-question-circle profile-help-icon" id="helpIcon"></i> -->
+
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="profile-dropdown-header">
+                    {% if employer %}
+                        <span>{{ employer.first_name }}</span><br>
+                        <small>{{ employer.email }}</small><br>
+                        <small>{{ employer.organization_name }}</small>
+                    {% else %}
+                        <span>Guest</span><br>
+                        <small>Not Logged In</small>
+                    {% endif %}
+                </div>
+                    <a href="/company-profile/" class="profile-dropdown-item">
+                        <i class="fas fa-building"></i> Company Profile
+                    </a>
+                    <a href="/team-members/" class="profile-dropdown-item">
+                        <i class="fas fa-users"></i> Team Members
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-envelope"></i> Email Templates
+                    </a>
+                    <a href="/question-library/" class="profile-dropdown-item">
+                        <i class="fas fa-question-circle"></i> Connect Question Library
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-chart-bar"></i> Plan Usage
+                    </a>
+                    <a href="/setting/" class="profile-dropdown-item">
+                        <i class="fas fa-cog"></i> Setting Options
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-user-circle"></i> My Account 
+                    </a>
+                    <a href="/logout/" class="profile-dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main header content below the top bar -->
+        <div class="header">
+            <div class="breadcrumb">
+                <span class="breadcrumb-link" onclick="goBackAndReload()">Back</span>
+                <a href="/assessment-summary/" class="breadcrumb-heading">SUMMARY</a>
+                <i class="fa-solid fa-greater-than breadcrumb-separator"></i> 
+                <!-- QUESTION text is now highlighted and not clickable -->
+                <span style="font-weight: bold; color: #1d2686;">QUESTION</span>
+
+                <i class="fa-solid fa-greater-than breadcrumb-separator"></i>
+                <a href="/invite-options/" class="breadcrumb-heading">INVITE OPTIONS</a>
+            </div>
+        
+            <div class="status">
+                <span><span class="active-dot"></span> Active</span>
+                <a href="your_candidate_page.html" style="cursor:pointer; text-decoration: none; color: inherit;"><i class="fa-solid fa-users"></i> CANDIDATE</a>
+                <a href="invite_page.html" class="invite-btn">+ INVITE</a>
+            </div>
+        </div>
+    </div>
+    <!-- End of Header -->
+
+    <div class="main-container">
+        <div class="content-card">
+
+            <!-- New container to hold question type and action buttons on the same row -->
+            <div class="question-header-row">
+                <div class="question-type-section">
+                    <!-- Updated font size, weight, and color to match screenshot -->
+                    <h2 class="question-type-title">Question type: <span class="question-type-value">Classification</span></h2>
+                </div>
+                <!-- Updated button classes and content -->
+                <div class="action-buttons">
+                    <button class="preview-question" id="previewQuestionBtn"><i class="fa-solid fa-eye"></i></button>
+                    <button class="cancel" id="cancelButton">Cancel</button>
+                    <button class="save-proceed">SAVE & PROCEED</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="form-field">
+                    <label for="description" class="form-label">Description <span class="required-asterisk">*</span></label>
+                    <textarea id="description" rows="4" class="textarea-input" placeholder="Add Class Names and Drop Values. Then, drag them to the right to classify."></textarea>
+                </div>
+
+                <!-- START: Merged layout and logic from casspage.html -->
+                <div class="two-column-layout">
+                    <div class="left-column">
+                        <div class="form-field">
+                            <label class="form-label">Class Names <span class="required-asterisk">*</span></label>
+                            <div id="class-names-container" class="input-container">
+                                <!-- Class names will be dynamically added here -->
+                            </div>
+                            <button id="add-class-btn" class="add-button">+ Add new class</button>
+                        </div>
+    
+                        <div class="form-field">
+                            <label class="form-label">Drop Values <span class="required-asterisk">*</span></label>
+                            <div id="drop-values-container" class="input-container">
+                                <!-- Drop values will be dynamically added here -->
+                            </div>
+                            <button id="add-answer-btn" class="add-button">+ Add new answer</button>
+                        </div>
+
+                        <!-- Checkboxes moved from original pavan3.html layout -->
+                        <div class="options-grid">
+                            <div class="checkbox-container">
+                                <input id="shuffle" type="checkbox" class="checkbox-input">
+                                <label for="shuffle" class="checkbox-label">Shuffle answer choices</label>
+                            </div>
+                            <div class="checkbox-container">
+                                <input id="multiple-classification" type="checkbox" class="checkbox-input">
+                                <label for="multiple-classification" class="checkbox-label">Allow multiple classification</label>
+                            </div>
+                            <div class="checkbox-container">
+                                <input id="display-class-names" type="checkbox" class="checkbox-input">
+                                <label for="display-class-names" class="checkbox-label">Display class names</label>
+                            </div>
+                        </div>
+
+                    </div>
+    
+                    <div id="right-column" class="right-column">
+                        <div id="right-column-placeholder" class="right-column-placeholder">
+                            <i class="fas fa-hand-pointer fa-2x" style="margin-right: 10px;"></i>
+                            <div>
+                                <strong>Classification Area</strong><br>
+                                Drag Class Names here to create categories
+                            </div>
+                        </div>
+                        <div id="classification-bins-container">
+                            <!-- Classification Bins will be created here -->
+                        </div>
+                    </div>
+                </div>
+                <!-- END: Merged layout and logic -->
+
+                 <div class="options-list">
+                    <div class="checkbox-container">
+                        <input id="available-in-interview" type="checkbox" class="checkbox-input">
+                        <label for="available-in-interview" class="checkbox-label">Make this question available in Interview area</label>
+                    </div>
+                    <div class="checkbox-container">
+                        <input id="full-screen" type="checkbox" class="checkbox-input">
+                        <label for="full-screen" class="checkbox-label">Deliver question in full screen</label>
+                    </div>
+                </div>
+
+                <!-- Updated topics buttons container and button structure -->
+                <div class="topics-buttons-container">
+                    <button type="button" class="topic-button" id="addTopicsBtn"><i class="fas fa-plus-circle"></i> Add Topics (<span id="topicsCount">0</span> topics selected)</button>
+                </div>
+                <div class="selected-topics" id="selectedTopicsDisplay">
+                    <!-- Selected topics will be displayed here as tags -->
+                </div>
+
+                <div class="metadata-grid">
+                    <div>
+                         <label for="difficulty" class="form-label">Difficulty <span class="required-asterisk">*</span></label>
+                         <select id="difficulty" class="select-input">
+                            <option value="">Select Difficulty Level</option>
+                            <option>Basic</option>
+                            <option>Novice</option>
+                            <option>Intermediate</option>
+                            <option>Advanced</option>
+                            <option>Expert</option>
+                         </select>
+                    </div>
+                     <div>
+                         <label for="depth-of-knowledge" class="form-label">Depth of knowledge <span class="required-asterisk">*</span></label>
+                         <select id="depth-of-knowledge" class="select-input">
+                             <option value="">Select DOK</option>
+                            <option>Recall & Reproduction</option>
+                            <option>Skill/Concepts</option>
+                            <option>Strategic Thinking</option>
+                            <option>Extended Thinking</option>
+                         </select>
+                    </div>
+                     <div>
+                         <label for="points" class="form-label">Points <span class="required-asterisk">*</span></label>
+                         <!-- Changed type to number and added number-input class -->
+                         <input type="number" id="points" class="number-input" value="1">
+                    </div>
+                     <div>
+                         <label for="time-to-answer" class="form-label">Time to answer </label>
+                         <input type="text" id="time-to-answer" class="text-input" placeholder="mm:ss">
+                         <span id="timeInterpretation" class="time-interpretation"></span>
+                    </div>
+                </div>
+
+                <div class="domain-section">
+                    <label class="form-label">Domain <span class="required-asterisk">*</span></label>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input id="domain-tech" name="domain" type="radio" class="radio-input">
+                            <label for="domain-tech" class="radio-label">Tech</label>
+                        </div>
+                         <div class="radio-option">
+                            <input id="domain-non-tech" name="domain" type="radio" class="radio-input">
+                            <label for="domain-non-tech" class="radio-label">Non-Tech</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="additional-fields">
+                    <div class="form-field">
+                         <label for="tags" class="form-label">Tags</label>
+                         <input type="text" id="tags" class="text-input" placeholder="Tags for this question">
+                    </div>
+                     <div class="form-field">
+                         <label for="solution" class="form-label">Solution</label>
+                         <input type="text" id="solution" class="text-input" placeholder="Solution for this question">
+                    </div>
+                     <div class="form-field">
+                         <label for="hint" class="form-label">Hint</label>
+                         <input type="text" id="hint" class="text-input" placeholder="Hint for this question">
+                    </div>
+                     <div class="form-field">
+                         <label for="instructions" class="form-label">Instructions</label>
+                         <input type="text" id="instructions" class="text-input" placeholder="Instructions for this question">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Message box for temporary messages -->
+            <div id="messageBox" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="validationModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <!-- Updated modal title to include icon and red text -->
+                <h3 id="modalTitle" class="modal-title" style="color: #ef4444;">
+                    <i class="fa-solid fa-circle-exclamation"></i> Validation Error
+                </h3>
+                <button class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Please address the following issues:</p>
+                <ul id="errorList" class="error-list"></ul>
+            </div>
+            <div class="modal-footer"> <!-- Removed inline style. JS will control alignment -->
+                <!-- Removed modalShowCandidatePreviewLink as requested -->
+                <!-- Changed OK button text to Close -->
+                <button id="modalOkBtn" class="blue-button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="candidateViewModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="candidateViewModalTitle" class="modal-title">Candidate Question View</h3>
+                <button id="candidateViewModalCloseBtn" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body" id="candidateViewModalBody">
+                <h4 class="text-lg font-semibold mb-2" id="candidateQuestionTitle"></h4>
+                <p class="mb-4" id="candidateQuestionDescription"></p>
+                <div class="mb-4">
+                    <p class="font-medium text-gray-700 mb-2">Answer Choices:</p>
+                    <ul id="candidateDropValues"></ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="candidateViewModalOkBtn" class="blue-button">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Topic Selection Modal (Updated to match AudioMainpage1.html and screenshot) -->
+    <div id="topicsModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Select topics for this question</h3>
+                <button id="topicsModalCloseBtn" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-field">
+                    <label for="assessmentArea" class="form-label">Assessment Area</label>
+                    <select id="assessmentArea" class="select-input">
+                        <option value="">Default</option>
+                        <option>Programming</option>
+                        <option>Personality</option>
+                        <option>Aptitude</option>
+                        <option>General</option>
+                        <option>CEFR</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="skills" class="form-label">Skills</label>
+                    <select id="skills" class="select-input">
+                        <option value="">Select skill</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="topicsModalSaveBtn" class="blue-button">Save Topics</button>
+                <button type="button" id="topicsModalCancelBtn" class="blue-button">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+         function redirectToFDI() {
+            window.location.href = '/home/'; // Replace this with your URL
+        }
+
+        // Function to handle back button with page reload and form clearing
+        function goBackAndReload() {
+            // Clear any form data that might be cached
+            clearFormFields();
+            
+            // Clear any session storage that might contain form data
+            try {
+                sessionStorage.removeItem('classificationQuestionData');
+                sessionStorage.removeItem('redirectToReview');
+                localStorage.removeItem('selectedAssessmentQuestions');
+            } catch (e) {
+                console.log("Could not clear storage:", e);
+            }
+            
+            // Force reload the page to ensure fresh state
+            window.location.reload(true);
+        }
+        // --- START: Merged JavaScript logic from casspage.html ---
+        
+        /**
+         * Resizes and compresses an image file.
+         * @param {File} file The image file to resize.
+         * @param {function(string): void} callback The callback function that receives the resized image as a Data URL.
+         */
+        function resizeImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    
+                    // Calculate new dimensions (max 300px width, maintain aspect ratio)
+                    let width = img.width;
+                    let height = img.height;
+                    const maxWidth = 300;
+                    
+                    if (width > maxWidth) {
+                        height = (height * maxWidth) / width;
+                        width = maxWidth;
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    // Use JPEG format for better compression of photographic images, with a quality of 70%.
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    callback(dataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Clear any cached data on page load to ensure fresh state
+            try {
+                // Only clear if this is a fresh page load (not a redirect from save)
+                if (!sessionStorage.getItem('redirectToReview')) {
+                    // Clear form data and reset to initial state
+                    clearFormFields();
+                } else {
+                    // Clear the redirect flag since we're now on the page
+                    sessionStorage.removeItem('redirectToReview');
+                }
+            } catch (e) {
+                console.log("Could not clear cached data:", e);
+            }
+
+            // Add fade-in animation on page load
+            const formElements = document.querySelectorAll('.content-card > *');
+            formElements.forEach((el, index) => {
+                el.style.animation = `fadeInUp 0.5s ease-out ${index * 0.07}s forwards`;
+            });
+
+            // DOM Elements
+            const classNamesContainer = document.getElementById('class-names-container');
+            const dropValuesContainer = document.getElementById('drop-values-container');
+            const rightColumn = document.getElementById('right-column');
+            const placeholder = document.getElementById('right-column-placeholder');
+            const binsContainer = document.getElementById('classification-bins-container');
+            
+            const addClassBtn = document.getElementById('add-class-btn');
+            const addAnswerBtn = document.getElementById('add-answer-btn');
+
+            let draggedItem = null;
+
+            // Helper to normalize string for consistent comparison (trim & lowercase)
+            function normalizeString(str) {
+                return str.trim().toLowerCase();
+            }
+
+            // --- Factory Functions to Create Elements ---
+
+            function createInputGroup(placeholderText, type) {
+                const id = `item-${Date.now()}-${Math.random()}`;
+                const group = document.createElement('div');
+                group.className = 'input-group';
+                group.draggable = true;
+                group.id = id;
+                group.dataset.type = type;
+
+                const handle = document.createElement('i');
+                handle.className = 'fas fa-grip-vertical drag-handle';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'text-input';
+                input.placeholder = placeholderText;
+
+                // Create hidden file input for 'drop-value' type
+                let fileInput = null;
+                let imagePreviewContainer = null;
+                let previewImage = null;
+                let imagePlaceholder = null;
+                
+                if (type === 'drop-value') {
+                    fileInput = document.createElement('input');
+                    fileInput.type = 'file';
+                    fileInput.style.display = 'none'; // Hide it
+                    
+                    // Create image preview container
+                    imagePreviewContainer = document.createElement('div');
+                    imagePreviewContainer.className = 'image-preview-container';
+                    imagePreviewContainer.style.display = 'none'; // Initially hidden
+                    
+                    // Create image placeholder
+                    imagePlaceholder = document.createElement('span');
+                    imagePlaceholder.className = 'image-placeholder';
+                    imagePlaceholder.innerHTML = '<i class="fas fa-camera"></i>Select Image';
+                    
+                    // Create preview image
+                    previewImage = document.createElement('img');
+                    previewImage.className = 'preview-image';
+                    previewImage.style.display = 'none';
+                    
+                    imagePreviewContainer.appendChild(imagePlaceholder);
+                    imagePreviewContainer.appendChild(previewImage);
+                    
+                    fileInput.addEventListener('change', (e) => {
+                        if (e.target.files.length > 0) {
+                            const file = e.target.files[0];
+                            if (file && file.type.startsWith('image/')) {
+                                // Use resizeImage function to process the image
+                                resizeImage(file, function(resizedDataUrl) {
+                                    // Store the data URL in the input's dataset
+                                    input.dataset.dataUrl = resizedDataUrl;
+                                    input.dataset.isFromFile = 'true';
+                                    input.dataset.fileName = file.name;
+                                    
+                                    // Show image preview
+                                    previewImage.src = resizedDataUrl;
+                                    previewImage.style.display = 'block';
+                                    imagePlaceholder.style.display = 'none';
+                                    imagePreviewContainer.style.display = 'flex';
+                                    
+                                    // Hide the input field for images and show only the preview
+                                    input.style.display = 'none';
+                                    input.readOnly = true;
+                                    
+                                    input.dispatchEvent(new Event('input')); // Trigger input event for validation/preview
+                                });
+                            } else {
+                                // For non-image files, show filename
+                                input.value = file.name;
+                                input.dataset.isFromFile = 'true';
+                                input.dataset.fileName = file.name;
+                                input.dispatchEvent(new Event('input'));
+                            }
+                        }
+                    });
+                }
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-button';
+                deleteBtn.innerHTML = '<i class="fas fa-times-circle"></i>';
+                deleteBtn.title = 'Delete item';
+                
+                deleteBtn.addEventListener('click', () => {
+                    // If this was a used class name, also remove its bin on the right
+                    if (type === 'class-name' && group.classList.contains('used')) {
+                        const bin = binsContainer.querySelector(`.class-bin[data-source-id="${id}"]`);
+                        if (bin) {
+                             // Before removing the bin, return its classified items to the drop values list
+                            const classifiedItems = bin.querySelectorAll('.classified-item');
+                            classifiedItems.forEach(item => {
+                                // Find the original drop value item and make it draggable again
+                                const originalDropValue = document.getElementById(item.dataset.originalId);
+                                if (originalDropValue) {
+                                    originalDropValue.classList.remove('used');
+                                    originalDropValue.draggable = true;
+                                }
+                                item.remove(); // Remove the classified item from the bin
+                            });
+                            bin.remove(); // Remove the bin itself
+                        }
+                        checkPlaceholderVisibility();
+                    } else if (type === 'drop-value' && group.classList.contains('used')) {
+                        // If a used drop-value is deleted from the left, also remove its classified instance(s)
+                        // This assumes a drop-value can only be classified once (which is now enforced by 'used' state)
+                        const classifiedItem = binsContainer.querySelector(`.classified-item[data-original-id="${id}"]`);
+                        if (classifiedItem) {
+                            classifiedItem.remove();
+                        }
+                    }
+                    group.remove(); // Remove the input group
+                });
+
+                // Conditional rendering for hover options based on type
+                if (type === 'drop-value') {
+                    input.readOnly = true; // <-- ADD THIS LINE
+                    input.placeholder = 'Select input type (e.g., Text)';
+                    const inputWithHoverContainer = document.createElement('div');
+                    inputWithHoverContainer.className = 'input-with-hover-options';
+
+                    const hoverOptions = document.createElement('div');
+                    hoverOptions.className = 'hover-options';
+
+                    // Function to hide hover options
+                    const hideHoverOptions = () => {
+                        hoverOptions.style.opacity = '0';
+                        hoverOptions.style.visibility = 'hidden';
+                    };
+
+                    // Text icon button
+                    const textOptionBtn = document.createElement('button');
+                    textOptionBtn.className = 'hover-option-btn';
+                    textOptionBtn.innerHTML = '<i class="fas fa-font"></i><span>Text</span>';
+                    textOptionBtn.title = 'Enter text value';
+                    textOptionBtn.addEventListener('click', () => {
+                        input.readOnly = false; // <-- ADD THIS LINE
+                        input.placeholder = 'Enter Answer Choice';
+                        input.focus();
+                        if (fileInput) {
+                            fileInput.value = ''; // Clear the file input's value
+                            fileInput.removeAttribute('accept'); // Remove any specific accept types
+                            delete input.dataset.isFromFile; // Remove file-related data
+                            delete input.dataset.dataUrl; // Remove image data URL
+                            delete input.dataset.fileName; // Remove file name
+                        }
+                        // Hide image preview and show input field for text
+                        if (imagePreviewContainer) {
+                            imagePreviewContainer.style.display = 'none';
+                            previewImage.src = '';
+                            previewImage.style.display = 'none';
+                            imagePlaceholder.style.display = 'flex';
+                        }
+                        input.style.display = 'block'; // Show the input field again
+                        input.value = '';
+                        hideHoverOptions();
+                    });
+
+                    // Image icon button
+                    const imageOptionBtn = document.createElement('button');
+                    imageOptionBtn.className = 'hover-option-btn';
+                    imageOptionBtn.innerHTML = '<i class="fas fa-image"></i><span>Image</span>';
+                    imageOptionBtn.title = 'Upload image';
+                    imageOptionBtn.addEventListener('click', () => {
+                        if (fileInput) {
+                            fileInput.setAttribute('accept', 'image/*'); // Set accept for images
+                            fileInput.click(); // Trigger the hidden file input
+                        }
+                        hideHoverOptions();
+                    });
+
+
+                    // File upload icon button
+                    /*const fileOptionBtn = document.createElement('button');
+                    fileOptionBtn.className = 'hover-option-btn';
+                    fileOptionBtn.innerHTML = '<i class="fas fa-file-upload"></i><span>File</span>';
+                    fileOptionBtn.title = 'Upload file';
+                    fileOptionBtn.addEventListener('click', () => {
+                        if (fileInput) {
+                            fileInput.removeAttribute('accept'); // Remove any specific accept types
+                            fileInput.click(); // Trigger the hidden file input
+                        }
+                        hideHoverOptions();
+                       }); */
+
+                    hoverOptions.append(textOptionBtn, imageOptionBtn);
+                    inputWithHoverContainer.append(input, fileInput, hoverOptions);
+                    group.append(handle, inputWithHoverContainer, imagePreviewContainer, deleteBtn);
+                } else {
+                    // For 'class-name' type, just append the input directly
+                    group.append(handle, input, deleteBtn);
+                }
+                
+                group.addEventListener('dragstart', handleDragStart);
+                group.addEventListener('dragend', handleDragEnd);
+
+                return group;
+            }
+
+            function createClassBin(titleText, originalId) {
+                const bin = document.createElement('div');
+                bin.className = 'class-bin';
+                bin.dataset.sourceId = originalId;
+
+                const header = document.createElement('div');
+                header.className = 'class-bin-header';
+
+                const title = document.createElement('h3');
+                title.className = 'class-bin-title';
+                title.textContent = titleText;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-button';
+                deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                deleteBtn.title = 'Delete category';
+                
+                deleteBtn.addEventListener('click', () => {
+                    // Find all items that were classified into this bin.
+                    const classifiedItems = bin.querySelectorAll('.classified-item');
+                    
+                    // Return each classified item back to the left-side list
+                    classifiedItems.forEach(item => {
+                        const originalDropValue = document.getElementById(item.dataset.originalId);
+                        if (originalDropValue) {
+                            originalDropValue.classList.remove('used');
+                            originalDropValue.draggable = true;
+                        }
+                        item.remove(); // Remove the item from the bin
+                    });
+
+                    // Make the original class name from the left-side usable again
+                    const originalClassItem = document.getElementById(originalId);
+                    if (originalClassItem) {
+                        originalClassItem.classList.remove('used');
+                        originalClassItem.draggable = true;
+                    }
+
+                    // Finally, remove the bin itself
+                    bin.remove();
+                    
+                    // Check if the placeholder needs to be shown again
+                    checkPlaceholderVisibility();
+                });
+
+                const droppableArea = document.createElement('div');
+                droppableArea.className = 'class-bin-droppable-area';
+                
+                droppableArea.addEventListener('dragover', handleDragOver);
+                droppableArea.addEventListener('dragleave', (e) => e.currentTarget.classList.remove('drag-over-bin'));
+                droppableArea.addEventListener('drop', handleDrop);
+
+                header.append(title, deleteBtn);
+                bin.append(header, droppableArea);
+                binsContainer.appendChild(bin);
+                checkPlaceholderVisibility();
+            }
+
+            // Modified to accept originalId and handle both text and image content
+            function createClassifiedItem(text, originalId, dataUrl = null) {
+                const item = document.createElement('span');
+                item.className = 'classified-item';
+                item.dataset.originalId = originalId; // Store the original ID
+                
+                if (dataUrl) {
+                    // Create image element for image content - show only the image, no text
+                    const img = document.createElement('img');
+                    img.src = dataUrl;
+                    img.style.maxWidth = '100px';
+                    img.style.maxHeight = '40px';
+                    img.style.objectFit = 'contain';
+                    img.style.verticalAlign = 'middle';
+                    img.alt = text; // Use filename as alt text for accessibility
+                    item.appendChild(img);
+                } else {
+                    // Just text content
+                    item.textContent = text;
+                }
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-classified-item';
+                deleteBtn.innerHTML = '&times;';
+                deleteBtn.title = 'Remove item';
+                deleteBtn.addEventListener('click', () => {
+                    // When a classified item is removed, make its original drop value draggable again
+                    const originalDropValue = document.getElementById(item.dataset.originalId);
+                    if (originalDropValue) {
+                        originalDropValue.classList.remove('used');
+                        originalDropValue.draggable = true;
+                    }
+                    item.remove();
+                });
+
+                item.appendChild(deleteBtn);
+                return item;
+            }
+
+            // --- Drag and Drop Event Handlers ---
+
+            function handleDragStart(e) {
+                // Prevent dragging if the item is marked as "used" (for class names or drop values already classified)
+                if (e.currentTarget.classList.contains('used')) {
+                    e.preventDefault();
+                    return;
+                }
+                draggedItem = e.currentTarget;
+                // Add a temporary class for visual feedback during drag
+                setTimeout(() => draggedItem.classList.add('dragging'), 0);
+                
+                // Get the text value from the input field within the dragged item
+                const inputField = draggedItem.querySelector('.text-input');
+                const text = inputField.dataset.fileName || inputField.value || '';
+                const dataUrl = inputField.dataset.dataUrl;
+                
+                // Set data to be transferred: plain text, image data URL, and the original element's ID
+                e.dataTransfer.setData('text/plain', text);
+                e.dataTransfer.setData('source-id', draggedItem.id);
+                e.dataTransfer.setData('data-type', draggedItem.dataset.type); // Pass the type
+                if (dataUrl) {
+                    e.dataTransfer.setData('image-data-url', dataUrl);
+                }
+                e.dataTransfer.effectAllowed = 'move';
+            }
+            
+            function handleDragEnd() {
+                // Remove the dragging class when the drag operation ends
+                if (draggedItem) {
+                    draggedItem.classList.remove('dragging');
+                }
+                draggedItem = null; // Clear the dragged item reference
+                // Remove any drag-over highlights from target areas
+                document.querySelectorAll('.drag-over-container, .drag-over-bin').forEach(el => {
+                    el.classList.remove('drag-over-container', 'drag-over-bin');
+                });
+            }
+
+            function handleDragOver(e) {
+                e.preventDefault(); // Allow drop by preventing default browser behavior
+                if (!draggedItem) return; // If no item is being dragged, do nothing
+
+                const target = e.currentTarget; // The element the dragged item is currently over
+                const type = draggedItem.dataset.type; // Get the type of the dragged item (class-name or drop-value)
+
+                // Highlight the main right column when dragging a class name over it
+                if (type === 'class-name' && target.id === 'right-column') {
+                    rightColumn.classList.add('drag-over-container');
+                }
+                
+                // Highlight a specific bin when dragging a drop value over its droppable area
+                if (type === 'drop-value' && target.classList.contains('class-bin-droppable-area')) {
+                    target.classList.add('drag-over-bin');
+                }
+            }
+            
+            function handleDrop(e) {
+                e.preventDefault(); // Prevent default browser drop behavior
+                e.stopPropagation(); // Stop event propagation to avoid conflicts
+
+                if (!draggedItem) return; // If no item was being dragged, do nothing
+
+                const target = e.currentTarget; // The element where the item was dropped
+                const text = e.dataTransfer.getData('text/plain'); // Retrieve the text data
+                const sourceId = e.dataTransfer.getData('source-id'); // Retrieve the original item's ID
+                const dataType = e.dataTransfer.getData('data-type'); // Retrieve the data type
+                const imageDataUrl = e.dataTransfer.getData('image-data-url'); // Retrieve the image data URL
+
+                if (!text.trim()) return; // If the transferred text is empty, do nothing
+
+                // Drop a CLASS NAME into the main classification area to create a new bin
+                if (dataType === 'class-name' && target.id === 'right-column') {
+                    // Check if a bin for this class name already exists to prevent duplicates
+                    if (!binsContainer.querySelector(`.class-bin[data-source-id="${sourceId}"]`)) {
+                        createClassBin(text, sourceId); // Create the new classification bin
+                        draggedItem.classList.add('used'); // Mark the original class name item as used (cannot be dragged again)
+                        draggedItem.draggable = false; // Make it non-draggable
+                        // --- START: MODIFICATION ---
+                        // Disable the input field to prevent editing
+                        const input = draggedItem.querySelector('.text-input');
+                        if(input) {
+                            input.disabled = true;
+                        }
+                        // --- END: MODIFICATION ---
+                    }
+                }
+
+                // Drop a DROP VALUE into an existing classification bin
+                if (dataType === 'drop-value' && target.classList.contains('class-bin-droppable-area')) {
+                    // Only allow dropping if the original item isn't already used
+                    if (!draggedItem.classList.contains('used')) {
+                        const item = createClassifiedItem(text, sourceId, imageDataUrl); // Create a new classified item with image data
+                        target.appendChild(item); // Add the item to the bin's droppable area
+                        draggedItem.classList.add('used'); // Mark the original drop value as used
+                        draggedItem.draggable = false; // Make it non-draggable
+                        // --- START: MODIFICATION ---
+                        // Disable the input field to prevent editing and remove hover options
+                        const input = draggedItem.querySelector('.text-input');
+                        if(input) {
+                            input.disabled = true;
+                        }
+                        // --- END: MODIFICATION ---
+                    } else {
+                        // Use a custom modal instead of alert
+                        showCustomMessage("This drop value is already classified and cannot be re-used.");
+                    }
+                }
+
+                // Clean up visual cues after the drop operation
+                rightColumn.classList.remove('drag-over-container'); // Remove highlight from main right column
+                if(target.classList.contains('class-bin-droppable-area')) {
+                    target.classList.remove('drag-over-bin'); // Remove highlight from specific bin
+                }
+            }
+            
+            // --- UI Helper Functions ---
+
+            function checkPlaceholderVisibility() {
+                // Hide the placeholder if there are any classification bins, show it otherwise
+                if (binsContainer.children.length > 0) {
+                    placeholder.classList.add('hidden');
+                } else {
+                    placeholder.classList.remove('hidden');
+                }
+            }
+
+            // --- Event Listeners ---
+            
+            addClassBtn.addEventListener('click', () => {
+                const item = createInputGroup('Enter Class Name', 'class-name');
+                classNamesContainer.appendChild(item);
+                item.querySelector('.text-input').focus();
+            });
+
+            addAnswerBtn.addEventListener('click', () => {
+                const item = createInputGroup('Enter Answer Choice', 'drop-value');
+                dropValuesContainer.appendChild(item);
+                item.querySelector('.text-input').focus();
+            });
+
+            // Add main drag listeners to the right column container
+            rightColumn.addEventListener('dragover', handleDragOver);
+            rightColumn.addEventListener('dragleave', (e) => {
+                // Only remove the highlight if leaving the column itself, not its children
+                if (e.currentTarget === rightColumn) {
+                     rightColumn.classList.remove('drag-over-container');
+                }
+            });
+            rightColumn.addEventListener('drop', handleDrop);
+            
+            // Initialize with some default fields for demonstration
+            classNamesContainer.appendChild(createInputGroup('Enter Class Name', 'class-name'));
+            dropValuesContainer.appendChild(createInputGroup('Enter Answer Choice', 'drop-value'));
+            dropValuesContainer.appendChild(createInputGroup('Enter Answer Choice', 'drop-value'));
+
+
+            checkPlaceholderVisibility();
+        });
+        // --- END: Merged JavaScript logic ---
+
+
+        // --- Original JavaScript from pavan3.html (for modals, header, etc.) ---
+        function show(element) {
+            element.classList.remove('hidden');
+        }
+
+        function hide(element) {
+            element.classList.add('hidden');
+        }
+
+        function showModal(modalElement) {
+            modalElement.classList.remove('hidden');
+        }
+
+        function hideModal(modalElement) {
+            modalElement.classList.add('hidden');
+        }
+
+
+        // Modal functionality for validation errors and preview
+        const previewQuestionBtn = document.getElementById('previewQuestionBtn');
+        const validationModal = document.getElementById('validationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const errorList = document.getElementById('errorList');
+        const modalOkBtn = document.getElementById('modalOkBtn');
+        const modalCloseBtn = document.querySelector('#validationModal .modal-close-btn');
+        const dropValuesContainer = document.getElementById('drop-values-container'); // Get the drop values container
+
+        // New elements for the "Show Candidate Question Preview" button
+        let showCandidatePreviewBtn = document.createElement('button');
+        showCandidatePreviewBtn.className = 'modal-preview-btn';
+        showCandidatePreviewBtn.id = 'showCandidatePreviewBtn';
+        showCandidatePreviewBtn.innerHTML = '<i class="fas fa-file-alt"></i> Show Candidate Question Preview';
+        
+        // Helper to normalize string for consistent comparison (trim & lowercase)
+        function normalizeString(str) {
+            return str.trim().toLowerCase();
+        }
+
+        // Function to shuffle the children of a given DOM element
+        function shuffleChildren(parentElement) {
+            let children = Array.from(parentElement.children);
+            for (let i = children.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                parentElement.appendChild(children[j]); // Move to end to reorder
+                children.splice(j, 1); // Remove from temp array
+            }
+        }
+
+        // Event listener for the "Shuffle answer choices" checkbox
+        document.getElementById('shuffle').addEventListener('change', function() {
+            if (this.checked) {
+                shuffleChildren(dropValuesContainer);
+            }
+            // If unchecked, you might want to revert to original order or do nothing.
+            // For now, we'll just shuffle when checked. Reverting would require storing initial order.
+        });
+
+        previewQuestionBtn.addEventListener('click', function() {
+            errorList.innerHTML = ''; 
+            const errors = [];
+
+            const descriptionInput = document.getElementById('description');
+            const difficulty = document.getElementById('difficulty');
+            const depthOfKnowledge = document.getElementById('depth-of-knowledge');
+            const points = document.getElementById('points');
+            const timeToAnswer = document.getElementById('time-to-answer');
+            const domainTech = document.getElementById('domain-tech');
+            const domainNonTech = document.getElementById('domain-non-tech'); 
+            const tags = document.getElementById('tags');
+            const solution = document.getElementById('solution'); 
+            const hint = document.getElementById('hint');
+            const instructions = document.getElementById('instructions');
+
+            const classNamesInputs = document.querySelectorAll('#class-names-container .text-input');
+            const classNames = Array.from(classNamesInputs).map(input => input.value.trim()).filter(Boolean);
+
+            const dropValuesInputs = document.querySelectorAll('#drop-values-container .text-input');
+            const dropValues = Array.from(dropValuesInputs).map(input => {
+                // For images, use the filename from dataset, otherwise use the input value
+                return input.dataset.fileName || input.value.trim();
+            }).filter(Boolean);
+
+            const shuffle = document.getElementById('shuffle').checked;
+            const multipleClassification = document.getElementById('multiple-classification').checked; 
+            const displayClassNames = document.getElementById('display-class-names').checked;
+            const availableInInterview = document.getElementById('available-in-interview').checked;
+            const fullScreen = document.getElementById('full-screen').checked;
+
+            if (descriptionInput.value.trim() === '') errors.push('Description is required.');
+            if (classNames.length === 0) errors.push('At least one Class Name is required.');
+            if (dropValues.length < 2) errors.push('At least two Drop Values are required.');
+            if (difficulty.value === '') errors.push('Difficulty level is required.');
+            if (depthOfKnowledge.value === '') errors.push('Depth of Knowledge (DOK) is required.');
+            // Validation for points field (now type="number")
+            if (points.value.trim() === '' || isNaN(parseFloat(points.value.trim())) || parseFloat(points.value.trim()) <= 0) {
+                errors.push('Points are required and must be a positive number.');
+            }
+            if (!domainTech.checked && !domainNonTech.checked) errors.push('Domain (Tech/Non-Tech) is required.');
+
+            // Get the content element of the validation modal
+            const validationModalContent = validationModal.querySelector('.modal-content');
+            const modalFooter = validationModal.querySelector('.modal-footer');
+
+
+            if (errors.length > 0) {
+                // Update modal title for validation error
+                modalTitle.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Validation Error';
+                modalTitle.style.color = '#ef4444';
+                modalMessage.textContent = 'Please address the following issues:';
+                modalMessage.style.color = '#000000'; // Set text to black
+                errorList.classList.add('error-list');
+                errorList.classList.remove('preview-list');
+                errors.forEach(error => {
+                    const li = document.createElement('li');
+                    li.textContent = error;
+                    errorList.appendChild(li);
+                });
+                // Ensure the button text is "Close" for validation errors
+                modalOkBtn.textContent = 'Close';
+                validationModalContent.classList.add('modal-error-border'); // Add red border class
+                
+                // Set footer alignment for errors
+                modalFooter.style.justifyContent = 'flex-end';
+
+                // Hide the "Show Candidate Question Preview" button for error previews
+                if (showCandidatePreviewBtn.parentNode === modalFooter) {
+                    modalFooter.removeChild(showCandidatePreviewBtn);
+                }
+                showModal(validationModal);
+            } else {
+                // Configure for preview mode
+                modalTitle.innerHTML = 'Admin Question Preview'; // No icon for admin preview as per screenshot
+                modalTitle.style.color = '#1f2937'; // Reset to default text color
+                modalMessage.textContent = ''; // Clear message for preview
+                errorList.classList.remove('error-list');
+                errorList.classList.add('preview-list');
+                // Ensure the button text is "OK" for preview
+                modalOkBtn.textContent = 'Close'; // Changed to "Close" as per screenshot
+                validationModalContent.classList.remove('modal-error-border'); // Remove red border class
+
+                // Set max-width and max-height for preview modal
+                validationModalContent.style.maxWidth = '600px'; 
+                validationModalContent.style.maxHeight = '80vh';
+                validationModalContent.style.overflowY = 'hidden'; /* Ensure modal content itself doesn't scroll */
+
+
+                // --- START: Collect actual classified answers for correctAnswers ---
+                const correctAnswers = {};
+                document.querySelectorAll('#classification-bins-container .class-bin').forEach(bin => {
+                    const categoryName = bin.querySelector('.class-bin-title').textContent;
+                    correctAnswers[categoryName] = [];
+
+                    bin.querySelectorAll('.classified-item').forEach(classifiedItem => {
+                        // Get text content, handling both text-only and image-only items
+                        let itemText = '';
+                        if (classifiedItem.querySelector('img')) {
+                            // If it has an image, use the alt text (filename) for the answer
+                            const img = classifiedItem.querySelector('img');
+                            itemText = img.alt || '';
+                        } else {
+                            // If it's text-only, get the text content excluding the delete button
+                            const textNodes = Array.from(classifiedItem.childNodes).filter(node => 
+                                node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+                            );
+                            itemText = textNodes.map(node => node.textContent.trim()).join(' ');
+                        }
+                        if (itemText) {
+                            correctAnswers[categoryName].push(itemText);
+                        }
+                    });
+                });
+                // --- END: Collect actual classified answers ---
+
+                const previewData = [
+                    { label: 'Description', value: descriptionInput.value.trim() },
+                    { label: 'Accepted Answers', value: dropValues.join(', ') }, /* Adjusted label */
+                    { label: 'Ignore Case', value: 'No' }, /* Hardcoded as per screenshot, if no specific field for this */
+                    { label: 'Allow Single Letter Mistake', value: 'No' }, /* Hardcoded as per screenshot, if no specific field for this */
+                    { label: 'Interview Area', value: availableInInterview ? 'Yes' : 'No' }, /* Adjusted label */
+                    { label: 'Full Screen', value: fullScreen ? 'Yes' : 'No' },
+                    { label: 'Assessment Area', value: selectedTopics.filter(topic => topic !== "" && topic !== "Select skill")[0] || 'Default' }, /* Get first topic as Assessment Area */
+                    { label: 'Skill', value: selectedTopics.filter(topic => topic !== "" && topic !== "Select skill")[1] || '(None selected)' }, /* Get second topic as Skill */
+                    { label: 'Difficulty', value: difficulty.value || '(Not set)' },
+                    { label: 'DOK', value: depthOfKnowledge.value || '(Not set)' },
+                    { label: 'Points', value: points.value.trim() || '1' },
+                    { label: 'Time', value: timeToAnswer.value.trim() || '(Not set)' }, /* Changed label to Time */
+                    { label: 'Domain', value: domainTech.checked ? 'Tech' : (domainNonTech.checked ? 'Non-Tech' : '(None)') },
+                    { label: 'Tags', value: tags.value.trim() || '(None)' },
+                    { label: 'Solution', value: solution.value.trim() || '(None)' },
+                    { label: 'Hint', value: hint.value.trim() || '(None)' },
+                    { label: 'Instructions', value: instructions.value.trim() || '(None)' },
+                ];
+
+                errorList.innerHTML = ''; // Clear previous content
+                previewData.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'preview-item';
+                    let valueContent = item.value;
+
+                    // Special handling for Description, Solution, Hint, Instructions to display as pre-wrap
+                    if (item.label === 'Description' || item.label === 'Solution' || item.label === 'Hint' || item.label === 'Instructions') {
+                         valueContent = `<div style="white-space: pre-wrap; border: 1px dashed #eee; padding: 5px; margin-top: 3px;">${item.value || '(None)'}</div>`;
+                    }
+                    // Special handling for "Accepted Answers" to list as bullets
+                    if (item.label === 'Accepted Answers') {
+                        const answers = item.value.split(',').map(a => a.trim()).filter(Boolean);
+                        if (answers.length > 0) {
+                            valueContent = `<ul>${answers.map(answer => `<li>${answer}</li>`).join('')}</ul>`;
+                        } else {
+                            valueContent = '(None)';
+                        }
+                    }
+
+                    li.innerHTML = `<strong>${item.label}:</strong> <span>${valueContent}</span>`;
+                    errorList.appendChild(li);
+                });
+
+                // Add the "Show Candidate Question Preview" button
+                // Ensure it's not already added and then append it before the modalOkBtn
+                if (modalFooter && !modalFooter.contains(showCandidatePreviewBtn)) {
+                    modalFooter.insertBefore(showCandidatePreviewBtn, modalOkBtn);
+                }
+                
+                // Attach event listener for Candidate Preview
+                showCandidatePreviewBtn.onclick = function() {
+                    // Collect all class names and their original text
+                    const classNamesForCandidate = Array.from(document.querySelectorAll('#class-names-container .input-group')).map(group => group.querySelector('.text-input').value.trim());
+
+                    // Collect all drop values and their original text
+                    const dropValuesForCandidate = Array.from(document.querySelectorAll('#drop-values-container .input-group')).map(group => {
+                        const input = group.querySelector('.text-input');
+                        return input.dataset.fileName || input.value.trim();
+                    });
+
+
+                    const questionDataForCandidatePreview = {
+                        description: descriptionInput.value.trim(),
+                        classNames: classNamesForCandidate,
+                        dropValues: dropValuesForCandidate,
+                        correctAnswers: correctAnswers // This now contains the user-defined correct answers
+                    };
+                    try {
+                        sessionStorage.setItem('classificationQuestionData', JSON.stringify(questionDataForCandidatePreview));
+                        window.open('ClassificationCandidatepage.html', '_blank'); // Assuming this is the correct page
+                    } catch (e) {
+                        console.error("Error saving data to session storage:", e);
+                        showCustomMessage("Could not open candidate preview: Storage error.", "error");
+                    }
+                };
+
+                showModal(validationModal);
+            }
+        });
+        
+        modalOkBtn.addEventListener('click', () => {
+            hideModal(validationModal);
+            // Reset modal dimensions and overflow after closing
+            const validationModalContent = validationModal.querySelector('.modal-content');
+            const modalFooter = validationModal.querySelector('.modal-footer');
+            validationModalContent.style.maxWidth = ''; // Reset to default CSS
+            validationModalContent.style.maxHeight = ''; // Reset to default CSS
+            validationModalContent.style.overflowY = ''; // Reset to default CSS
+            modalFooter.style.justifyContent = ''; // Reset to default CSS
+            // Remove the "Show Candidate Question Preview" button if it exists
+            if (modalFooter && modalFooter.contains(showCandidatePreviewBtn)) {
+                modalFooter.removeChild(showCandidatePreviewBtn);
+            }
+        });
+        modalCloseBtn.addEventListener('click', () => {
+            hideModal(validationModal);
+            // Reset modal dimensions and overflow after closing
+            const validationModalContent = validationModal.querySelector('.modal-content');
+            const modalFooter = validationModal.querySelector('.modal-footer');
+            validationModalContent.style.maxWidth = ''; // Reset to default CSS
+            validationModalContent.style.maxHeight = ''; // Reset to default CSS
+            validationModalContent.style.overflowY = ''; // Reset to default CSS
+            modalFooter.style.justifyContent = ''; // Reset to default CSS
+            // Remove the "Show Candidate Question Preview" button if it exists
+            if (modalFooter && modalFooter.contains(showCandidatePreviewBtn)) {
+                modalFooter.removeChild(showCandidatePreviewBtn);
+            }
+        });
+        // Keep candidateViewModal related listeners if they are used elsewhere
+        const candidateViewModal = document.getElementById('candidateViewModal'); 
+        const candidateViewModalCloseBtn = document.getElementById('candidateViewModalCloseBtn');
+        const candidateViewModalOkBtn = document.getElementById('candidateViewModalOkBtn');
+
+        if (candidateViewModalOkBtn) candidateViewModalOkBtn.addEventListener('click', () => hideModal(candidateViewModal));
+        if (candidateViewModalCloseBtn) candidateViewModalCloseBtn.addEventListener('click', () => hideModal(candidateViewModal));
+        
+        const cancelButton = document.getElementById('cancelButton');
+        cancelButton.addEventListener('click', () => {
+             document.querySelectorAll('input[type="text"], textarea, select, input[type="number"]').forEach(input => { 
+                // Exclude the 'points' input from being cleared
+                if (input.id === 'points') {
+                    // Do nothing, keep its value
+                } else if (input.tagName === 'SELECT') {
+                    input.selectedIndex = 0;
+                } else {
+                    input.value = '';
+                }
+             });
+             document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => input.checked = false);
+             document.getElementById('class-names-container').innerHTML = '';
+             document.getElementById('drop-values-container').innerHTML = '';
+             document.getElementById('classification-bins-container').innerHTML = '';
+             document.getElementById('right-column-placeholder').classList.remove('hidden');
+
+             // Re-initialize default class and drop value inputs
+             classNamesContainer.appendChild(createInputGroup('Enter Class Name', 'class-name'));
+             dropValuesContainer.appendChild(createInputGroup('Enter Answer Choice', 'drop-value'));
+             dropValuesContainer.appendChild(createInputGroup('Enter Answer Choice', 'drop-value'));
+
+             // Reset topic selection state
+             selectedTopics = [];
+             updateTopicsCount();
+             
+             // Show temporary message
+             showTemporaryMessage("Form cleared.");
+        });
+
+        // Time to answer formatting
+        document.getElementById('time-to-answer').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 4) value = value.slice(0, 4);
+
+            if (value.length > 2) {
+                let minutes = value.slice(0, -2);
+                let seconds = value.slice(-2);
+                if (parseInt(minutes, 10) > 59) minutes = "59"; // Cap minutes at 59
+                if (parseInt(seconds, 10) > 59) seconds = "59"; // Cap seconds at 59
+                this.value = minutes + ":" + seconds;
+            } else if (value.length >= 1) { // Allow partial input like "1" or "12"
+                    this.value = value; // Use 'value' instead of 'inputVal'
+            } else {
+                this.value = "";
+            }
+        });
+
+        document.getElementById('time-to-answer').addEventListener("keypress", function(e) {
+                const char = String.fromCharCode(e.which);
+                if (!/[0-9:]/.test(char) && e.key !== "Backspace" && e.key !== "Delete" && !e.ctrlKey && !e.metaKey && e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Tab") {
+                    e.preventDefault();
+                }
+            });
+        document.getElementById('time-to-answer').addEventListener("blur", function() { // Format on blur if not fully formatted
+            let inputVal = this.value.replace(/[^0-9]/g, "");
+            if (inputVal.length === 1 || inputVal.length === 2) { // e.g., 5 -> 00:05 or 30 -> 00:30
+                this.value = "00:" + (inputVal.length === 1 ? "0" + inputVal : inputVal);
+            } else if (inputVal.length === 3) { // e.g., 123 -> 01:23
+                this.value = "0" + inputVal.charAt(0) + ":" + inputVal.substring(1);
+            } else if (inputVal.length === 4) { // e.g., 1234 -> 12:34
+                this.value = inputVal.substring(0,2) + ":" + inputVal.substring(2);
+            }
+            // Re-validate format after auto-correction
+            if (this.value !== "" && !/^\d{1,2}:\d{2}$/.test(this.value)) {
+                // If still invalid after trying to format, could clear or show specific error
+                // For now, it might remain as partially entered if format logic doesn't cover all cases
+            }
+        });
+
+
+        // --- Topic functionality (Adapted from AudioMainpage1.html) ---
+        let selectedTopics = []; // To store selected topics, e.g., ["Programming", "JavaScript"]
+
+        const addTopicsBtn = document.getElementById('addTopicsBtn');
+        const topicsModal = document.getElementById('topicsModal');
+        const topicsModalCloseBtn = document.getElementById('topicsModalCloseBtn');
+        const topicsModalSaveBtn = document.getElementById('topicsModalSaveBtn'); 
+        const topicsModalCancelBtn = document.getElementById('topicsModalCancelBtn');
+        const topicsCountSpan = document.getElementById('topicsCount');
+        const selectedTopicsDisplay = document.getElementById('selectedTopicsDisplay');
+        const assessmentAreaSelect = document.getElementById("assessmentArea");
+        const skillsSelect = document.getElementById("skills");
+
+        // Map of assessment areas to skills
+        const skillsMap = {
+            "Programming": ["C++", "Java", "JavaScript", "MySQL", "Python", "C", "C#", "HTML", "CSS", "React", "Angular", "Node.js", "DevOps"],
+            "Aptitude": ["Numerical Reasoning", "Verbal Reasoning", "Logical Reasoning", "Creative Thinking", "Problem Solving", "Data Interpretation"],
+            "Personality": ["Leadership", "Communication", "Teamwork", "Adaptability", "Integrity", "Stress Management"],
+            "General": ["Time Management", "Creativity", "Active Listening"],
+            "CEFR": ["Listening", "Reading", "Writing", "Speaking"]
+        };
+
+        addTopicsBtn.addEventListener('click', () => {
+            // Reset dropdowns to initial state
+            assessmentAreaSelect.value = ''; 
+            populateSkills(); // Populate skills based on "Default" or empty assessment area
+            showModal(topicsModal);
+        });
+
+        topicsModalCloseBtn.addEventListener('click', () => hideModal(topicsModal));
+        topicsModalCancelBtn.addEventListener('click', () => hideModal(topicsModal));
+
+        topicsModalSaveBtn.addEventListener('click', () => {
+            const currentAssessmentArea = assessmentAreaSelect.value;
+            const currentSkill = skillsSelect.value;
+
+            // Clear previous selections and add current valid selections
+            selectedTopics = []; 
+            if (currentAssessmentArea && currentAssessmentArea !== "Default") { // "Default" is ""
+                selectedTopics.push(currentAssessmentArea);
+            }
+            if (currentSkill && currentSkill !== "Select skill") { // "Select skill" is ""
+                selectedTopics.push(currentSkill);
+            }
+            updateTopicsCount();
+            hideModal(topicsModal);
+        });
+
+        assessmentAreaSelect.addEventListener('change', populateSkills);
+
+        function populateSkills() {
+            const selectedArea = assessmentAreaSelect.value;
+            skillsSelect.innerHTML = ""; // Clear existing options
+
+            let skillOptions = skillsMap[selectedArea] || [];
+
+            // Add a "Select skill" default option
+            const defaultSkillOption = document.createElement("option");
+            defaultSkillOption.textContent = "Select skill";
+            defaultSkillOption.value = ""; 
+            skillsSelect.appendChild(defaultSkillOption);
+
+            skillOptions.forEach(skill => {
+                const optionElement = document.createElement("option");
+                optionElement.textContent = skill;
+                optionElement.value = skill;
+                skillsSelect.appendChild(optionElement);
+            });
+        }
+
+        function updateTopicsCount() {
+            // Count only actual selected topics, excluding empty string or "Select skill"
+            const actualSelectedTopicsCount = selectedTopics.filter(topic => topic !== "" && topic !== "Select skill").length;
+            topicsCountSpan.textContent = actualSelectedTopicsCount;
+            renderSelectedTopicsOnMainPage();
+        }
+
+        function renderSelectedTopicsOnMainPage() {
+            selectedTopicsDisplay.innerHTML = ''; // Clear previous display
+            // Only display actual selected topics
+            const displayedTopics = selectedTopics.filter(topic => topic !== "" && topic !== "Select skill");
+
+            if (displayedTopics.length > 0) {
+                displayedTopics.forEach((topic, index) => {
+                    const span = document.createElement('span');
+                    span.className = 'topic-box'; 
+                    span.innerHTML = `${topic} <span class="remove-topic" data-index="${index}">&times;</span>`; // Add remove button
+                    selectedTopicsDisplay.appendChild(span);
+                });
+                // Add event listeners for removing topics
+                document.querySelectorAll('.remove-topic').forEach(button => {
+                    button.addEventListener('click', (event) => {
+                        const indexToRemove = parseInt(event.target.dataset.index);
+                        selectedTopics.splice(indexToRemove, 1);
+                        updateTopicsCount(); // Re-render after removing
+                    });
+                });
+            }
+        }
+
+        // Initialize topic count and display on load
+        document.addEventListener('DOMContentLoaded', () => {
+            updateTopicsCount(); 
+        });
+
+        // --- End Topic functionality ---
+
+
+        // Profile Dropdown Logic
+        const profileMenuContainer = document.getElementById('profileMenuContainer');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const helpIcon = document.getElementById('helpIcon');
+        
+        if (profileMenuContainer) {
+            profileMenuContainer.addEventListener('click', function(event) {
+                if (event.target === helpIcon || (helpIcon && helpIcon.contains(event.target))) {
+                    event.stopPropagation();
+                } else {
+                    event.stopPropagation();
+                    profileDropdown.classList.toggle('show');
+                }
+            });
+        }
+        document.addEventListener('click', function(event) {
+            if (profileMenuContainer && !profileMenuContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+
+        // Custom message box function to replace alert/confirm
+        function showCustomMessage(message, type = 'info', onConfirm = null) {
+            const modalOverlay = document.createElement('div');
+            modalOverlay.classList.add('modal-overlay');
+            modalOverlay.style.display = 'flex'; // Ensure it's visible
+
+            const modalContent = document.createElement('div');
+            modalContent.classList.add('modal-content');
+            modalContent.style.maxWidth = '400px'; // Make it smaller for alerts
+
+            // Updated header content and styling for custom messages
+            let headerIcon = '';
+            let headerColor = '';
+            let titleText = '';
+
+            if (type === 'error') {
+                headerIcon = '<i class="fa-solid fa-circle-exclamation"></i>';
+                headerColor = '#ef4444';
+                titleText = 'Validation Error'; 
+                modalContent.classList.add('modal-error-border'); 
+            } else if (type === 'confirm') {
+                headerIcon = '<i class="fas fa-question-circle"></i>';
+                headerColor = '#f59e0b';
+                titleText = 'Confirmation';
+                modalContent.classList.remove('modal-error-border'); 
+            } else { // info - changed to use alert symbol as per request
+                headerIcon = '<i class="fas fa-exclamation-circle"></i>'; // Changed icon here
+                headerColor = '#2563eb'; 
+                titleText = 'Information';
+                modalContent.classList.remove('modal-error-border'); 
+            }
+
+            modalContent.innerHTML = `
+                <div class="modal-header">
+                    <h3 class="modal-title" style="color: ${headerColor};">
+                        ${headerIcon} ${titleText}
+                    </h3>
+                    <button class="modal-close-btn">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p style="color: ${type === 'error' ? '#000000' : ''}">${message}</p>
+                </div>
+                <div class="modal-footer" style="justify-content: flex-end;">
+                    ${type === 'confirm' ? '<button class="blue-button" id="confirmCancelBtn">Cancel</button>' : ''}
+                    <button class="blue-button" id="confirmOkBtn">${type === 'error' ? 'Close' : 'OK'}</button>
+                </div>
+            `;
+            document.body.appendChild(modalOverlay);
+
+            const closeBtn = modalContent.querySelector('.modal-close-btn');
+            const okBtn = modalContent.querySelector('#confirmOkBtn');
+            const cancelBtn = modalContent.querySelector('#confirmCancelBtn');
+
+            const closeModal = () => {
+                modalOverlay.remove();
+            };
+
+            closeBtn.addEventListener('click', closeModal);
+            okBtn.addEventListener('click', () => {
+                if (onConfirm && type === 'confirm') {
+                    onConfirm(true);
+                }
+                closeModal();
+            });
+
+            if (cancelBtn) {
+                cancelBtn.addEventListener('click', () => {
+                    if (onConfirm && type === 'confirm') {
+                        onConfirm(false);
+                    }
+                    closeModal();
+                });
+            }
+        }
+
+        // Override window.alert and window.confirm
+        window.alert = (message) => showCustomMessage(message, 'info');
+        window.confirm = (message) => {
+            return new Promise((resolve) => {
+                showCustomMessage(message, 'confirm', (result) => {
+                    resolve(result);
+                });
+            });
+        };
+
+        /**
+         * Displays a temporary success message at the top of the screen.
+         * @param {string} message The message to display.
+         */
+        function showTemporaryMessage(message) {
+            console.log("showTemporaryMessage called with:", message);
+            const messageBox = document.getElementById('messageBox');
+            if (!messageBox) {
+                console.error("Message box not found!");
+                return;
+            }
+
+            console.log("Message box found, setting content...");
+            messageBox.textContent = message;
+            messageBox.style.display = 'block';
+
+            // Set success styling
+            messageBox.style.backgroundColor = '#4CAF50';
+            messageBox.style.color = 'white';
+            messageBox.style.border = 'none';
+
+            // Reset opacity and show
+            messageBox.style.opacity = '0';
+            setTimeout(() => { 
+                console.log("Setting opacity to 1");
+                messageBox.style.opacity = '1'; 
+            }, 10);
+            
+            // Hide after 3 seconds
+            setTimeout(() => {
+                console.log("Hiding message");
+                messageBox.style.opacity = '0';
+                setTimeout(() => {
+                    messageBox.style.display = 'none';
+                }, 500); // Wait for transition to complete
+            }, 3000);
+        }
+
+        // Clear form fields function
+        function clearFormFields() {
+            try {
+                // Reset description
+                const descriptionInput = document.getElementById('description');
+                if (descriptionInput) descriptionInput.value = '';
+                
+                // Clear class names
+                const classNamesContainer = document.getElementById('class-names-container');
+                if (classNamesContainer) {
+                    classNamesContainer.innerHTML = '';
+                    // Add back the initial input using the existing createInputGroup function
+                    if (typeof createInputGroup === 'function') {
+                        const initialClassInput = createInputGroup('Enter Class Name', 'class-name');
+                        classNamesContainer.appendChild(initialClassInput);
+                    }
+                }
+                
+                // Clear drop values
+                const dropValuesContainer = document.getElementById('drop-values-container');
+                if (dropValuesContainer) {
+                    dropValuesContainer.innerHTML = '';
+                    // Add back the initial inputs using the existing createInputGroup function
+                    if (typeof createInputGroup === 'function') {
+                        const initialDropInput1 = createInputGroup('Enter Answer Choice', 'drop-value');
+                        const initialDropInput2 = createInputGroup('Enter Answer Choice', 'drop-value');
+                        dropValuesContainer.appendChild(initialDropInput1);
+                        dropValuesContainer.appendChild(initialDropInput2);
+                    }
+                }
+                
+                // Clear classification bins
+                const classificationBinsContainer = document.getElementById('classification-bins-container');
+                if (classificationBinsContainer) {
+                    classificationBinsContainer.innerHTML = '';
+                }
+                
+                // Show the placeholder again
+                const placeholder = document.getElementById('right-column-placeholder');
+                if (placeholder) {
+                    placeholder.classList.remove('hidden');
+                }
+                
+                // Reset form fields
+                const difficultySelect = document.getElementById('difficulty');
+                const dokSelect = document.getElementById('depth-of-knowledge');
+                const pointsInput = document.getElementById('points');
+                const timeInput = document.getElementById('time-to-answer');
+                
+                if (difficultySelect) difficultySelect.value = '';
+                if (dokSelect) dokSelect.value = '';
+                if (pointsInput) pointsInput.value = '1';
+                if (timeInput) timeInput.value = '';
+                
+                // Reset domain radio buttons
+                const domainTechRadio = document.getElementById('domain-tech');
+                const domainNonTechRadio = document.getElementById('domain-non-tech');
+                if (domainTechRadio) domainTechRadio.checked = false;
+                if (domainNonTechRadio) domainNonTechRadio.checked = false;
+                
+                // Reset checkboxes
+                const checkboxes = [
+                    'available-in-interview',
+                    'full-screen',
+                    'shuffle',
+                    'multiple-classification',
+                    'display-class-names'
+                ];
+                
+                checkboxes.forEach(checkboxId => {
+                    const checkbox = document.getElementById(checkboxId);
+                    if (checkbox) checkbox.checked = false;
+                });
+                
+                // Clear text inputs
+                const textInputs = ['tags', 'solution', 'hint', 'instructions'];
+                textInputs.forEach(inputId => {
+                    const input = document.getElementById(inputId);
+                    if (input) input.value = '';
+                });
+                
+                // Reset topics
+                if (typeof selectedTopics !== 'undefined') {
+                    selectedTopics = [];
+                    if (typeof updateTopicsCount === 'function') {
+                        updateTopicsCount();
+                    }
+                }
+                
+                // Clear any validation errors
+                document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+                
+                console.log("Form fields cleared successfully");
+            } catch (error) {
+                console.error("Error clearing form fields:", error);
+            }
+        }
+
+        // =================================================================
+        // === LOGIC FOR SAVE & PROCEED BUTTON (MODIFIED) ===
+        // =================================================================
+        const saveAndProceedBtn = document.querySelector('.save-proceed');
+
+        saveAndProceedBtn.addEventListener('click', function() {
+            console.log("Save & Proceed button clicked");
+            // 1. Validate the form
+            const errors = [];
+            const descriptionInput = document.getElementById('description');
+            const classNamesInputs = document.querySelectorAll('#class-names-container .text-input');
+            const classNames = Array.from(classNamesInputs).map(input => input.value.trim()).filter(Boolean);
+            const dropValuesInputs = document.querySelectorAll('#drop-values-container .text-input');
+            const dropValues = Array.from(dropValuesInputs).map(input => {
+                // For images, use the filename from dataset, otherwise use the input value
+                return input.dataset.fileName || input.value.trim();
+            }).filter(Boolean);
+            const difficulty = document.getElementById('difficulty');
+            const depthOfKnowledge = document.getElementById('depth-of-knowledge');
+            const points = document.getElementById('points');
+            const domainTech = document.getElementById('domain-tech');
+            const domainNonTech = document.getElementById('domain-non-tech');
+
+            console.log("Validation data:", {
+                description: descriptionInput.value.trim(),
+                classNames: classNames,
+                dropValues: dropValues,
+                difficulty: difficulty.value,
+                depthOfKnowledge: depthOfKnowledge.value,
+                points: points.value,
+                domainTech: domainTech.checked,
+                domainNonTech: domainNonTech.checked
+            });
+
+            if (descriptionInput.value.trim() === '') errors.push('Description is required.');
+            if (classNames.length === 0) errors.push('At least one Class Name is required.');
+            if (dropValues.length < 2) errors.push('At least two Drop Values are required.');
+            if (difficulty.value === '') errors.push('Difficulty level is required.');
+            if (depthOfKnowledge.value === '') errors.push('Depth of Knowledge (DOK) is required.');
+            if (points.value.trim() === '' || isNaN(parseFloat(points.value.trim())) || parseFloat(points.value.trim()) <= 0) {
+                errors.push('Points are required and must be a positive number.');
+            }
+            if (!domainTech.checked && !domainNonTech.checked) errors.push('Domain (Tech/Non-Tech) is required.');
+            
+            const classifiedItemsCount = document.querySelectorAll('#classification-bins-container .classified-item').length;
+            console.log("Classification validation:", {
+                classifiedItemsCount: classifiedItemsCount,
+                dropValuesLength: dropValues.length,
+                match: classifiedItemsCount === dropValues.length
+            });
+            
+            if (classifiedItemsCount !== dropValues.length) {
+                errors.push('All Drop Values must be classified into the categories on the right to define the answer key.');
+            }
+            
+            if (errors.length > 0) {
+                // Get modal elements
+                const validationModal = document.getElementById('validationModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const modalMessage = document.getElementById('modalMessage');
+                const errorList = document.getElementById('errorList');
+                const modalOkBtn = document.getElementById('modalOkBtn');
+                const validationModalContent = validationModal.querySelector('.modal-content');
+                const modalFooter = validationModal.querySelector('.modal-footer');
+
+                // Clear previous content from the modal list
+                errorList.innerHTML = ''; 
+
+                // Configure modal for validation error display
+                modalTitle.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> Validation Error';
+                modalTitle.style.color = '#ef4444';
+                modalMessage.textContent = 'Please address the following issues:';
+                modalMessage.style.color = '#000000'; // Black text for the message
+                errorList.className = 'error-list'; // Ensure correct list styling
+                validationModalContent.classList.add('modal-error-border'); // Add red side border
+
+                // Populate the error list
+                errors.forEach(error => {
+                    const li = document.createElement('li');
+                    li.textContent = error;
+                    errorList.appendChild(li);
+                });
+                
+                // Configure modal footer
+                modalOkBtn.textContent = 'Close';
+                modalFooter.style.justifyContent = 'flex-end'; // Align button to the right
+
+                // Remove the 'Show Candidate Preview' button if it exists from a previous action
+                const previewBtnInModal = modalFooter.querySelector('.modal-preview-btn');
+                if (previewBtnInModal) {
+                    previewBtnInModal.remove();
+                }
+
+                // Display the modal
+                showModal(validationModal);
+                return; // Stop further execution
+            }
+
+            console.log("Validation passed, proceeding with save...");
+            
+            // 2. Gather all data into a question object
+            const correctAnswers = {};
+            const dropValuesWithImages = [];
+            
+            // Collect drop values with their image data URLs
+            document.querySelectorAll('#drop-values-container .input-group').forEach(group => {
+                const input = group.querySelector('.text-input');
+                const fileName = input.dataset.fileName || input.value.trim();
+                const dataUrl = input.dataset.dataUrl;
+                
+                if (fileName) {
+                    dropValuesWithImages.push({
+                        text: fileName,
+                        dataUrl: dataUrl || null,
+                        isImage: !!dataUrl
+                    });
+                }
+            });
+            
+            document.querySelectorAll('#classification-bins-container .class-bin').forEach(bin => {
+                const categoryName = bin.querySelector('.class-bin-title').textContent.trim();
+                const itemsInCategory = Array.from(bin.querySelectorAll('.classified-item')).map(item => {
+                    // Get text content, handling both text-only and image-only items
+                    let itemText = '';
+                    let itemDataUrl = null;
+                    
+                    if (item.querySelector('img')) {
+                        // If it has an image, use the alt text (filename) for the answer
+                        const img = item.querySelector('img');
+                        itemText = img.alt || '';
+                        itemDataUrl = img.src;
+                    } else {
+                        // If it's text-only, get the text content excluding the delete button
+                        const textNodes = Array.from(item.childNodes).filter(node => 
+                            node.nodeType === Node.TEXT_NODE && node.textContent.trim()
+                        );
+                        itemText = textNodes.map(node => node.textContent.trim()).join(' ');
+                    }
+                    return {
+                        text: itemText,
+                        dataUrl: itemDataUrl,
+                        isImage: !!itemDataUrl
+                    };
+                }).filter(item => item.text); // Remove empty items
+                
+                if (categoryName) {
+                    correctAnswers[categoryName] = itemsInCategory;
+                }
+            });
+
+            const questionData = {
+                questionId: 'classification_' + Date.now(),
+                questionType: 'Classification',
+                questionTextFull: document.getElementById('description').value.trim(),
+                questionText: document.getElementById('description').value.trim(), // Add fallback field
+                description: document.getElementById('description').value.trim(),
+                classNames: classNames,
+                dropValues: dropValues,
+                dropValuesWithImages: dropValuesWithImages, // Include image data
+                correctAnswers: correctAnswers,
+                difficulty: difficulty.value,
+                dok: depthOfKnowledge.value,
+                points: points.value,
+                time: document.getElementById('time-to-answer').value.trim() || "0-00",
+                domain: domainTech.checked ? 'Tech' : 'Non-Tech',
+                tags: document.getElementById('tags').value.trim(),
+                solution: document.getElementById('solution').value.trim(),
+                hint: document.getElementById('hint').value.trim(),
+                instructions: document.getElementById('instructions').value.trim(),
+            };
+
+            console.log("Question data prepared:", questionData);
+
+            // 3. Save the question object to localStorage
+            const LOCAL_STORAGE_KEY = "selectedAssessmentQuestions";
+            let existingQuestions = [];
+            try {
+                const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (storedItems) {
+                    existingQuestions = JSON.parse(storedItems);
+                }
+                console.log("Existing questions loaded:", existingQuestions.length);
+            } catch (e) {
+                console.error("Error reading from localStorage", e);
+                existingQuestions = [];
+            }
+
+            existingQuestions.push(questionData);
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(existingQuestions));
+            console.log("Question saved to localStorage");
+            
+            sessionStorage.setItem('redirectToReview', 'true');
+            console.log("Redirect flag set in sessionStorage");
+
+            // Show success message first
+            showTemporaryMessage("Question saved! Proceeding to review page...");
+            console.log("Success message shown");
+            
+            // Clear form fields after showing message
+            clearFormFields();
+            console.log("Form cleared");
+
+            // Redirect after a delay with better error handling
+            setTimeout(() => {
+                console.log("Attempting to redirect to interviewer review page...");
+                
+                // Try the most common URL patterns for review pages
+                const redirectUrls = [
+                    
+                    "/interviewer_review_page/",
+                    "/interviewer-review-page/",
+                    
+                    
+                ];
+                
+                let redirectAttempted = false;
+                
+                // Try each URL until one works
+                for (let i = 0; i < redirectUrls.length && !redirectAttempted; i++) {
+                    try {
+                        console.log(`Trying redirect to: ${redirectUrls[i]}`);
+                        window.location.href = redirectUrls[i];
+                        redirectAttempted = true;
+                    } catch (error) {
+                        console.error(`Redirect error for ${redirectUrls[i]}:`, error);
+                        if (i === redirectUrls.length - 1) {
+                            // Last attempt failed, try replace method
+                            try {
+                                window.location.replace("/interviewer_review_page/");
+                            } catch (replaceError) {
+                                console.error("All redirect attempts failed:", replaceError);
+                                alert("Question saved successfully! Please navigate manually to the review page.");
+                            }
+                        }
+                    }
+                }
+            }, 1500);
+        });
+
+    </script>
+
+</body>
+</html>

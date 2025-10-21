@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview - {{ candidate_name }} | FDI</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            background-color: #f3f4f6;
+            margin: 0;
+            font-family: sans-serif;
+        }
+
+        .message-box-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .message-box {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .app-container {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pre-join-container {
+            background-color: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 80rem;
+            overflow: hidden;
+        }
+
+        @media (min-width: 1024px) {
+            .pre-join-container {
+                flex-direction: row;
+            }
+        }
+
+        .video-section {
+            width: 100%;
+            padding: 2rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        @media (min-width: 1024px) {
+            .video-section {
+                width: 60%;
+            }
+        }
+
+        .video-preview-wrapper {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background-color: black;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            height: 20rem;
+        }
+
+        #videoPreview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        #cameraOffPlaceholder {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            transition: opacity 300ms;
+        }
+
+        .controls-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-button {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            transition: background-color 200ms;
+            border: none;
+            cursor: pointer;
+        }
+
+        .control-button .fas {
+            font-size: 1.5rem;
+        }
+        
+        .mic-button.off, .camera-button.off {
+            background-color: #ef4444;
+        }
+
+        .mic-button.off:hover, .camera-button.off:hover {
+            background-color: #dc2626;
+        }
+
+        .mic-button.on, .camera-button.on {
+            background-color: #4b5563;
+        }
+        .mic-button.on:hover, .camera-button.on:hover {
+            background-color: #374151;
+        }
+
+        .device-selectors {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        @media (min-width: 768px) {
+            .device-selectors {
+                flex-direction: row;
+                gap: 1rem;
+            }
+        }
+
+        .select-wrapper {
+            width: 100%;
+            position: relative;
+        }
+        
+        @media (min-width: 768px) {
+            .select-wrapper {
+                width: 33.333333%;
+            }
+        }
+
+        .device-select {
+            display: block;
+            width: 100%;
+            border-radius: 9999px;
+            background-color: #e5e7eb;
+            color: #374151;
+            border: none;
+            padding: 0.75rem 2rem 0.75rem 1rem;
+            cursor: pointer;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+        }
+        
+        .select-arrow {
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            padding: 0 0.75rem;
+            color: #374151;
+        }
+
+        .join-section {
+            width: 100%;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        @media (min-width: 1024px) {
+            .join-section {
+                width: 40%;
+            }
+        }
+
+        .join-title {
+            font-size: 2.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #1f2937;
+        }
+
+        .details-card {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-title .fas {
+            margin-right: 0.5rem;
+        }
+
+        .details-grid {
+            display: grid;
+            gap: 0.75rem;
+            text-align: left;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-item .fas {
+            color: #2563eb;
+            width: 1.25rem;
+            margin-right: 0.75rem;
+        }
+
+        .detail-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #1e40af;
+        }
+        
+        .detail-value {
+            font-size: 0.875rem;
+            color: #1d4ed8;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .avatar {
+            position: relative;
+            width: 4rem;
+            height: 4rem;
+            border-radius: 9999px;
+            background-color: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .avatar-initials {
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        .user-name {
+            font-size: 0.875rem;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        .user-token {
+            font-size: 0.75rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .notes-card {
+            background-color: #fefce8;
+            border: 1px solid #fde68a;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+        
+        .notes-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #854d0e;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .notes-title .fas {
+            margin-right: 0.5rem;
+        }
+
+        .notes-list {
+            font-size: 0.75rem;
+            color: #a16207;
+            padding-left: 0;
+            list-style: none;
+            margin: 0;
+        }
+        .notes-list li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .join-button {
+            width: 100%;
+            max-width: 24rem;
+            background-color: #2563eb;
+            color: white;
+            font-weight: 700;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            transition: background-color 200ms;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .join-button:hover {
+            background-color: #1d4ed8;
+        }
+        .join-button .fas {
+            margin-right: 0.5rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Pre-Join and Meeting Screens Container -->
+    <div id="appContainer" class="app-container">
+        <!-- Main container for pre-join screen -->
+        <div id="preJoinScreen" class="pre-join-container">
+            <!-- Left Section - Video Preview and Controls -->
+            <div class="video-section">
+                <!-- Video preview area -->
+                <div class="video-preview-wrapper">
+                    <video id="videoPreview" class="video-preview" autoplay></video>
+                    <div id="cameraOffPlaceholder" class="camera-off-placeholder">
+                        Camera is off
+                    </div>
+                </div>
+                <!-- Bottom controls (mic, camera, backgrounds) -->
+                <div class="controls-container">
+                    <button id="micButton" title="Toggle microphone" class="control-button mic-button off">
+                        <i class="fas fa-microphone-slash"></i>
+                    </button>
+                    <button id="cameraButton" title="Toggle camera" class="control-button camera-button off">
+                        <i class="fas fa-video-slash"></i>
+                    </button>
+                </div>
+                <!-- Dropdowns for device selection -->
+                <div class="device-selectors">
+                    <div class="select-wrapper">
+                        <select id="microphoneSelect" title="Select microphone" class="device-select">
+                            <option>Microphone (Default)</option>
+                        </select>
+                        <div class="select-arrow"><i class="fas fa-chevron-down"></i></div>
+                    </div>
+                    <div class="select-wrapper">
+                        <select id="speakersSelect" title="Select speakers" class="device-select">
+                            <option>Speakers (Default)</option>
+                        </select>
+                        <div class="select-arrow"><i class="fas fa-chevron-down"></i></div>
+                    </div>
+                    <div class="select-wrapper">
+                        <select id="cameraSelect" title="Select camera" class="device-select">
+                            <option>HP HD Camera</option>
+                        </select>
+                        <div class="select-arrow"><i class="fas fa-chevron-down"></i></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Right Section - Ready to Join -->
+            <div class="join-section">
+                <h2 class="join-title">Ready to join your interview?</h2>
+                
+                <!-- Interview Details Card -->
+                <div class="details-card">
+                    <h3 class="card-title"><i class="fas fa-calendar-alt"></i>Interview Details</h3>
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <i class="fas fa-user"></i>
+                            <div>
+                                <p class="detail-label">Candidate</p>
+                                <p class="detail-value">{{ candidate_name }}</p>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-briefcase"></i>
+                            <div>
+                                <p class="detail-label">Interview Type</p>
+                                <p class="detail-value">{{ interview_type }}</p>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <p class="detail-label">Start Time</p>
+                                <p class="detail-value">{{ start_time }}</p>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-stopwatch"></i>
+                            <div>
+                                <p class="detail-label">Duration</p>
+                                <p class="detail-value">{{ duration_minutes }} minutes</p>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-globe"></i>
+                            <div>
+                                <p class="detail-label">Time Zone</p>
+                                <p class="detail-value">{{ time_zone }}</p>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-check"></i>
+                            <div>
+                                <p class="detail-label">End Time</p>
+                                <p class="detail-value">{{ end_time }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User avatar and status -->
+                <div class="user-info">
+                    <div class="avatar">
+                        <span class="avatar-initials">{{ candidate_name|first|upper }}</span>
+                    </div>
+                    <p class="user-name">{{ candidate_name }} is ready to join</p>
+                    <p class="user-token">Token: {{ token|slice:":8" }}...</p>
+                </div>
+
+                <!-- Important Notes -->
+                <div class="notes-card">
+                    <h4 class="notes-title"><i class="fas fa-exclamation-triangle"></i>Important Notes</h4>
+                    <ul class="notes-list">
+                        <li>• Ensure you have a stable internet connection</li>
+                        <li>• Use Chrome or Firefox browser for best compatibility</li>
+                        <li>• Test your camera and microphone before joining</li>
+                        <li>• Find a quiet environment for the interview</li>
+                        <li>• Have your PAN card ready for verification</li>
+                    </ul>
+                </div>
+
+                <!-- Join Now button -->
+                <a id="joinButton" class="join-button" href="/candidate-interview/?token={{ token }}" >
+                    <i class="fas fa-video"></i>
+                    Join Interview Now
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Box for alerts -->
+    <div id="messageBox" class="hidden message-box-overlay">
+        <div class="message-box">
+            <h3 id="messageBoxTitle" class="text-xl font-bold mb-4"></h3>
+            <p id="messageBoxText" class="mb-4"></p>
+            <button id="closeMessageBox" class="bg-blue-600 text-white py-2 px-6 rounded-full font-semibold hover:bg-blue-700">OK</button>
+        </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const micButton = document.getElementById('micButton');
+        const cameraButton = document.getElementById('cameraButton');
+        const videoPreview = document.getElementById('videoPreview');
+        const cameraOffPlaceholder = document.getElementById('cameraOffPlaceholder');
+        const microphoneSelect = document.getElementById('microphoneSelect');
+        const cameraSelect = document.getElementById('cameraSelect');
+        const joinButton = document.getElementById('joinButton');
+        const messageBox = document.getElementById('messageBox');
+        const messageBoxTitle = document.getElementById('messageBoxTitle');
+        const messageBoxText = document.getElementById('messageBoxText');
+        const closeMessageBox = document.getElementById('closeMessageBox');
+
+        let localStream = null;
+        let micEnabled = false;
+        let cameraEnabled = false;
+        let devicesEnumerated = false;
+
+        const showMessageBox = (title, text) => {
+            if (messageBoxTitle && messageBoxText && messageBox) {
+                messageBoxTitle.textContent = title;
+                messageBoxText.textContent = text;
+                messageBox.classList.remove('hidden');
+            } else {
+                console.error('Message box elements not found. Fallback alert:', title, text);
+            }
+        };
+        
+        const hideMessageBox = () => {
+            if (messageBox) messageBox.classList.add('hidden');
+        };
+
+        const updateButtonStates = () => {
+            if (micEnabled) {
+                micButton.classList.remove('off');
+                micButton.classList.add('on');
+                micButton.innerHTML = '<i class="fas fa-microphone"></i>';
+            } else {
+                micButton.classList.remove('on');
+                micButton.classList.add('off');
+                micButton.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+            }
+
+            if (cameraEnabled && localStream && localStream.getVideoTracks().length > 0) {
+                cameraButton.classList.remove('off');
+                cameraButton.classList.add('on');
+                cameraButton.innerHTML = '<i class="fas fa-video"></i>';
+                cameraOffPlaceholder.style.opacity = '0';
+                videoPreview.style.display = 'block';
+            } else {
+                cameraButton.classList.remove('on');
+                cameraButton.classList.add('off');
+                cameraButton.innerHTML = '<i class="fas fa-video-slash"></i>';
+                cameraOffPlaceholder.style.opacity = '1';
+                videoPreview.style.display = 'none';
+                if (localStream) {
+                    localStream.getVideoTracks().forEach(track => track.stop());
+                }
+            }
+        };
+
+        const populateDeviceLists = async () => {
+            if (devicesEnumerated) return;
+            try {
+                await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                
+                microphoneSelect.innerHTML = '';
+                cameraSelect.innerHTML = '';
+
+                const audioInputs = devices.filter(device => device.kind === 'audioinput');
+                const videoInputs = devices.filter(device => device.kind === 'videoinput');
+
+                if (audioInputs.length === 0) {
+                    microphoneSelect.innerHTML = '<option>No microphone found</option>';
+                } else {
+                    audioInputs.forEach(device => {
+                        const option = document.createElement('option');
+                        option.value = device.deviceId;
+                        option.text = (device.label || `Microphone ${microphoneSelect.length + 1}`).replace(/\s*\(.*\)/, '').trim();
+                        microphoneSelect.appendChild(option);
+                    });
+                }
+
+                if (videoInputs.length === 0) {
+                    cameraSelect.innerHTML = '<option>No camera found</option>';
+                } else {
+                    videoInputs.forEach(device => {
+                        const option = document.createElement('option');
+                        option.value = device.deviceId;
+                        option.text = (device.label || `Camera ${cameraSelect.length + 1}`).replace(/\s*\(.*\)/, '').trim();
+                        cameraSelect.appendChild(option);
+                    });
+                }
+                
+                devicesEnumerated = true;
+                
+            } catch (error) {
+                console.error('Error enumerating devices:', error);
+                showMessageBox('Device Error', 'Could not list your media devices. Please check that they are connected and not used by another app.');
+            }
+        };
+
+        const startStream = async () => {
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+            }
+
+            if (!micEnabled && !cameraEnabled) {
+                updateButtonStates();
+                return;
+            }
+
+            const audioSource = microphoneSelect.value;
+            const videoSource = cameraSelect.value;
+            
+            const constraints = {
+                audio: micEnabled ? { deviceId: audioSource ? { exact: audioSource } : undefined } : false,
+                video: cameraEnabled ? { deviceId: videoSource ? { exact: videoSource } : undefined } : false,
+            };
+
+            try {
+                localStream = await navigator.mediaDevices.getUserMedia(constraints);
+                videoPreview.srcObject = localStream;
+                videoPreview.muted = true; 
+            } catch (error) {
+                console.error('Error starting media stream:', error);
+                showMessageBox('Device Access Error', 'Could not access the selected camera or microphone. Please ensure permissions are granted and the device is not in use.');
+                if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
+                    cameraEnabled = false;
+                    micEnabled = false;
+                }
+            }
+            updateButtonStates();
+        };
+        
+        const requestMediaPermissions = async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+                stream.getTracks().forEach(track => track.stop());
+                await populateDeviceLists();
+            } catch (error) {
+                console.error('Permission denied or error:', error);
+                if (error.name === "NotAllowedError" || error.name === "PermissionDeniedError") {
+                    showMessageBox('Permissions Required', 'Camera and microphone access is required for the interview. Please allow access and refresh the page.');
+                } else {
+                    showMessageBox('Device Error', 'No camera or microphone found. Please connect your devices and refresh the page.');
+                }
+                joinButton.disabled = true;
+                joinButton.style.backgroundColor = '#9ca3af';
+                joinButton.style.cursor = 'not-allowed';
+            }
+        };
+
+        micButton.addEventListener('click', () => {
+            micEnabled = !micEnabled;
+            startStream();
+        });
+
+        cameraButton.addEventListener('click', () => {
+            cameraEnabled = !cameraEnabled;
+            startStream();
+        });
+
+        microphoneSelect.addEventListener('change', startStream);
+        cameraSelect.addEventListener('change', startStream);
+
+        joinButton.addEventListener('click', (e) => {
+            if (!devicesEnumerated) {
+                e.preventDefault();
+                showMessageBox('Permissions Required', 'Please allow camera and microphone access to join the interview.');
+                return;
+            }
+
+            if (!cameraEnabled || !micEnabled) {
+                e.preventDefault();
+                let title = 'Camera & Microphone Required';
+                let message = 'Both camera and microphone must be enabled to join the interview. Please turn on both devices before proceeding.';
+                if(!cameraEnabled && micEnabled) {
+                    title = 'Camera Required';
+                    message = 'Camera must be enabled to join the interview. Please turn on your camera before proceeding.';
+                } else if (cameraEnabled && !micEnabled) {
+                    title = 'Microphone Required';
+                    message = 'Microphone must be enabled to join the interview. Please turn on your microphone before proceeding.';
+                }
+                showMessageBox(title, message);
+                return;
+            }
+
+            console.log('Joining interview...');
+            document.getElementById('preJoinScreen').style.display = 'none';
+        });
+        
+        closeMessageBox.addEventListener('click', hideMessageBox);
+        
+        const init = async () => {
+            updateButtonStates();
+            await requestMediaPermissions();
+        };
+
+        init();
+    });
+    </script>
+</body>
+</html>

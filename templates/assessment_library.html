@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}">
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assessment Library</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts for Inter (used in new header) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Universal box-sizing for consistent layout */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* --- Consistent CSS Variables --- */
+        :root {
+            --font-family-sans: 'Calibri', 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --primary-color: #1d2686; /* Dark Blue */
+            --primary-color-light: #3b4cdc; /* Lighter Blue */
+            --text-color-light: #fff;
+            --text-color-dark: #333;
+            --text-color-muted: #999;
+            --success-color: #28a745; /* Green for success */
+            --danger-color: #dc3545; /* Red for danger */
+            --warning-color: #ffc107; /* Orange for restore */
+            --bg-color-page: #f9fafc;
+            --border-color-light: #eee;
+            --border-color-medium: #ddd;
+            --border-radius-md: 6px;
+            --border-radius-sm: 4px; /* Added for new tag */
+            /* Header height from other pages */
+            --total-header-height: 80px; 
+        }
+
+        /* --- Header Styles (Copied for consistency) --- */
+        .top-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .brand-title {
+            background-color: #1d2686;
+            color: #fff;
+            font-size: 20px;
+            padding: 10px 20px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            
+        }
+
+        .brand-title-text {
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            cursor:pointer;
+        }
+
+        .header-top-icons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 15px; /* Added gap between Back button and title */
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Updated breadcrumb-link for "Back" button */
+        .breadcrumb-link {
+            padding: 5px 10px;
+            cursor: pointer;
+            color: #1d2686;
+            font-size: 14px; /* Slightly larger for better clickability */
+            font-weight: 600;
+            transition: 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .breadcrumb-link:hover {
+            opacity: 0.8;
+        }
+        
+        /* New class for the static page title */
+        .breadcrumb-page-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-color-dark);
+        }
+
+       
+
+        /* Profile Menu Container (S, dropdown arrow) */
+        .profile-menu-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px; /* Reduced gap */
+            cursor: pointer;
+            color: #fff;
+            font-weight: bold;
+        }
+ 
+        /* Profile avatar (the 'S' circle) */
+        .profile-avatar {
+            width: 28px; /* Reduced size */
+            height: 28px; /* Reduced size */
+            border-radius: 50%;
+            background-color: #e0e0e0;
+            color: #1d2686;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 12px; /* Reduced font size */
+            text-transform: uppercase;
+        }
+ 
+        /* Styles for the new question mark icon next to 'S' */
+        .profile-help-icon {
+            color: #fff; /* White color for the question mark icon */
+            font-size: 20px; /* Increased font size for visual weight to match 'S' visually */
+            width: 28px; /* Matched width with .profile-avatar */
+            height: 28px; /* Matched height with .profile-avatar */
+            border-radius: 6px; /* Slightly rounded corners for the square */
+            display: flex; /* Use flex to center the icon */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically */
+            margin-left: 10px; /* Space it out from the profile avatar/dropdown */
+            cursor: pointer; /* Indicate it's clickable */
+        }
+ 
+        /* Profile dropdown menu */
+        .profile-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            min-width: 200px; /* Slightly reduced width */
+            display: none;
+            z-index: 100;
+            margin-top: 8px; /* Reduced gap */
+            font-family: 'Inter', sans-serif;
+        }
+ 
+        .profile-dropdown.show {
+            display: block;
+        }
+ 
+        /* Header within the dropdown (Sri, email, company) */
+        .profile-dropdown-header {
+            padding: 8px 12px; /* Reduced padding */
+            background-color: #f0f2f5;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            color: #333;
+        }
+ 
+        .profile-dropdown-header span {
+            font-size: 14px; /* Reduced font size */
+        }
+ 
+        .profile-dropdown-header small {
+            color: #666;
+            font-weight: 400;
+            font-size: 11px; /* Reduced font size */
+        }
+ 
+        /* Individual items in the dropdown menu */
+        .profile-dropdown-item {
+            padding: 8px 12px; /* Reduced padding */
+            display: flex;
+            align-items: center;
+            gap: 8px; /* Reduced gap */
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+            font-size: 12px; /* Reduced font size */
+            transition: background-color 0.2s;
+        }
+ 
+        .profile-dropdown-item:hover {
+            background-color: #f5f5f5;
+        }
+ 
+        .profile-dropdown-item i {
+            color: #1d2686;
+        }
+ 
+        .recycle-bin-icon-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .recycle-bin-icon-container .fa-trash-can {
+            font-size: 20px;
+            color: #fff;
+        }
+
+        .recycle-bin-item-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: red;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        /* --- Page Specific Styles --- */
+        body {
+            font-family: var(--font-family-sans);
+            background-color: var(--bg-color-page);
+            padding-top: var(--total-header-height);
+        }
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        .library-container {
+            width: 100%;
+            margin: 10px 0 0 0;
+            padding: 20px;
+        }
+
+        .library-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color-light);
+            flex-wrap: wrap; /* Allow wrapping */
+            gap: 15px; /* Add gap for wrapped items */
+        }
+
+        .library-header h1 {
+            font-size: 24px;
+            color: var(--text-color-dark);
+            flex-shrink: 0; /* Prevent h1 from shrinking */
+        }
+
+        /* NEW: Date and Search Filter Styles */
+        .filter-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-grow: 1;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .date-filter-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .date-filter-container label {
+            font-size: 14px;
+            color: var(--text-color-muted);
+            font-weight: 600;
+        }
+        .date-filter-container input[type="date"] {
+            padding: 6px 10px;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            font-family: var(--font-family-sans);
+        }
+        .date-filter-container input[type="date"]:disabled {
+            background-color: #f0f0f0;
+            cursor: not-allowed;
+        }
+        .date-filter-container .clear-dates-btn {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+
+        .search-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            color: var(--text-color-muted);
+        }
+        #library-search-input {
+            width: 300px;
+            padding: 8px 40px; /* Increased right padding for clear button */
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            font-family: var(--font-family-sans);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        #library-search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(29, 38, 134, 0.2);
+        }
+        
+        /* NEW: Style for the clear search button */
+        .clear-search-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--text-color-muted);
+            cursor: pointer;
+            padding: 0 5px;
+            line-height: 1;
+        }
+        .clear-search-btn:hover {
+            color: var(--text-color-dark);
+        }
+        
+        .assessment-library-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* Each card takes a full row */
+            gap: 15px;
+        }
+        
+        .assessment-card {
+            background-color: #fff;
+            border: 1px solid var(--border-color-light);
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            height: 80px;
+            padding: 0 20px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .assessment-card:hover {
+             transform: translateY(-4px);
+             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-main-content {
+             display: flex;
+             align-items: center;
+             flex-grow: 1;
+             gap: 15px;
+             overflow: hidden;
+        }
+        
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: var(--text-color-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .card-title-section {
+            display: flex; 
+            align-items: center; 
+            flex-grow: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex; /* For vertical alignment of duplicate tag */
+            align-items: center; /* For vertical alignment of duplicate tag */
+        }
+        
+        /* UPDATED: Duplicate tag styling */
+        .duplicate-tag {
+            color: var(--danger-color);
+            font-size: 15px;
+            font-weight: normal;
+            margin-left: 10px;
+        }
+        
+        .card-date {
+            font-size: 12px;
+            color: var(--text-color-muted);
+        }
+
+        .card-stats {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+            margin: 0 30px;
+            flex-shrink: 0;
+        }
+
+        .stat-item {
+            font-size: 14px;
+            color: var(--text-color-dark);
+            text-align: center;
+        }
+
+        .stat-item .stat-value {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+        
+        .card-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+        
+        .card-action-btn {
+            background: none;
+            border: 1px solid var(--text-color-muted);
+            color: var(--text-color-dark);
+            padding: 5px 12px;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* NEW: Styles for icon-only buttons */
+        .card-action-btn.icon-only {
+            padding: 8px;
+            width: 36px;
+            height: 36px;
+        }
+        .card-action-btn.icon-only i {
+            font-size: 14px;
+        }
+
+        .card-action-btn:hover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color);
+            color: var(--text-color-light);
+        }
+        .card-action-btn.delete:hover {
+            border-color: var(--danger-color);
+            background-color: var(--danger-color);
+            color: var(--text-color-light);
+        }
+        .card-action-btn.restore:hover {
+            border-color: var(--warning-color);
+            background-color: var(--warning-color);
+            color: var(--text-color-dark);
+        }
+
+        .empty-library-message {
+            text-align: center;
+            padding: 50px 20px;
+            background-color: #fff;
+            border-radius: var(--border-radius-md);
+            color: var(--text-color-muted);
+        }
+        .empty-library-message h2 {
+            font-size: 22px;
+            color: var(--text-color-dark);
+            margin-bottom: 10px;
+        }
+
+        .pagination-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 30px;
+            padding: 10px 0;
+        }
+        .pagination-btn {
+            background-color: #fff;
+            border: 1px solid var(--border-color-medium);
+            color: var(--primary-color);
+            padding: 8px 14px;
+            margin: 0 4px;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .pagination-btn:hover {
+            background-color: var(--primary-color-light);
+            color: var(--text-color-light);
+            border-color: var(--primary-color-light);
+        }
+        .pagination-btn.active {
+            background-color: var(--primary-color);
+            color: var(--text-color-light);
+            border-color: var(--primary-color);
+            cursor: default;
+        }
+        .pagination-btn:disabled {
+            background-color: #f0f0f0;
+            color: var(--text-color-muted);
+            cursor: not-allowed;
+            border-color: var(--border-color-light);
+        }
+
+        
+        /* --- MODAL STYLES --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.visible {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            border-radius: var(--border-radius-md);
+            width: 95%;
+            height: 90vh;
+            max-width: 1400px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            border-bottom: 1px solid var(--border-color-light);
+            background-color: #f7f7f7;
+            flex-shrink: 0;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-color-muted);
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+        }
+        .modal-close-btn:hover {
+            color: var(--danger-color);
+        }
+
+        .modal-body {
+            padding: 25px;
+            overflow-y: auto;
+            flex-grow: 1;
+            background-color: #fcfcfc;
+        }
+
+        .modal-question-item {
+            background-color: #fff;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-md);
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+        .modal-question-item h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .modal-options-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+        }
+
+        .modal-options-list li {
+            padding: 8px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .modal-options-list li label {
+            margin-left: 10px;
+        }
+
+        .modal-options-list li input[type="radio"],
+        .modal-options-list li input[type="checkbox"] {
+            margin-right: 10px;
+            accent-color: var(--primary-color);
+        }
+
+        .modal-options-list li .fa-check-circle {
+            color: var(--success-color);
+            margin-left: 10px;
+        }
+        .modal-options-list pre {
+            background-color: #f0f0f0; 
+            padding: 10px; 
+            border-radius: 5px; 
+            margin-top: 5px; 
+            overflow-x: auto; 
+            white-space: pre-wrap; 
+            word-break: break-all;
+        }
+
+        /* --- NEW: Styles for Recycle Bin Bulk Actions --- */
+        .recycle-bin-actions {
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color-medium);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .bulk-action-btn {
+            background-color: #fff;
+            border: 1px solid var(--border-color-medium);
+            padding: 8px 15px;
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .bulk-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .bulk-action-btn.restore {
+            color: var(--warning-color);
+            border-color: var(--warning-color);
+        }
+        .bulk-action-btn.restore:not(:disabled):hover {
+            background-color: var(--warning-color);
+            color: var(--text-color-dark);
+        }
+        .bulk-action-btn.delete {
+            color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+        .bulk-action-btn.delete:not(:disabled):hover {
+            background-color: var(--danger-color);
+            color: var(--text-color-light);
+        }
+        .selection-count {
+            font-size: 14px;
+            color: var(--text-color-muted);
+            font-weight: 500;
+        }
+
+
+        /* Styles for Recycle Bin Table */
+        .recycle-bin-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .recycle-bin-table th, .recycle-bin-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color-light);
+            text-align: left;
+            vertical-align: middle;
+        }
+        .recycle-bin-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--text-color-dark);
+        }
+        .recycle-bin-table td {
+            color: var(--text-color-dark);
+        }
+        .recycle-bin-table .actions-cell {
+            display: flex;
+            gap: 10px;
+        }
+        /* NEW: Styles for checkbox column */
+        .recycle-bin-table .checkbox-cell {
+            width: 40px;
+            text-align: center;
+        }
+        .recycle-bin-table input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary-color);
+        }
+
+        /* --- NEW: STYLES FOR REVIEW PAGE --- */
+        #library-review-page-container {
+            display: none;
+            padding: 20px;
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            background-color: #fff;
+            border-radius: var(--border-radius-md);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            height: calc(100vh - var(--total-header-height) - 20px);
+            overflow-y: auto;
+        }
+
+        #library-review-page-container .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color-medium);
+        }
+
+        #library-review-page-container .review-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+        }
+        
+        #library-review-page-container .review-question-item {
+            background-color: #fcfcfc;
+            border: 1px solid var(--border-color-light);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #library-review-page-container .review-question-item h4 {
+            font-size: 16px;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-color-light);
+            position: relative;
+            z-index: 2;
+            /* MODIFIED: Add padding to the right to avoid overlapping the delete button */
+            padding-right: 40px;
+        }
+
+        #library-review-page-container .review-question-item p {
+            font-size: 14px;
+            color: var(--text-color-dark);
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+
+        #library-review-page-container .review-options-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        #library-review-page-container .review-options-list li {
+            padding: 5px 0;
+            font-size: 13px;
+            color: var(--text-color-dark);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        #library-review-page-container .review-options-list input[type="radio"],
+        #library-review-page-container .review-options-list input[type="checkbox"] {
+            margin-right: 8px;
+            accent-color: var(--primary-color);
+        }
+        
+        .review-question-item .delete-question-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 3;
+            transition: color 0.2s ease;
+        }
+
+        .review-question-item .delete-question-btn:hover {
+            color: #a71d2a;
+        }
+        
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 1.5em;
+            color: rgba(128, 128, 128, 0.1);
+            pointer-events: none;
+            z-index: 1;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* --- STYLES FOR NEW QUESTION TYPES --- */
+        .classification-container {
+            margin-top: 15px;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-md);
+            padding: 15px;
+            background-color: #f7f9fc;
+        }
+        .classification-section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-color-dark);
+            margin-bottom: 10px;
+        }
+        .original-items-box {
+            background-color: #e9ecef;
+            border: 1px solid var(--border-color-light);
+            border-radius: var(--border-radius-sm);
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .user-classification-box {
+             background-color: #fff;
+             padding: 5px;
+             border-radius: var(--border-radius-sm);
+        }
+        .classified-item-tag {
+            display: inline-block;
+            background-color: #3b82f6; /* A nice blue */
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-right: 8px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .classification-category {
+            margin-bottom: 15px;
+        }
+        .classification-category-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+            text-transform: capitalize;
+        }
+        .classification-drop-zone {
+            border: 2px dashed var(--border-color-medium);
+            border-radius: var(--border-radius-sm);
+            padding: 15px;
+            min-height: 60px;
+            background-color: #fdfdfd;
+        }
+        .classification-drop-zone:empty::after {
+            content: "Drop items here";
+            color: var(--text-color-muted);
+            font-style: italic;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+        .review-resequence-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .review-resequence-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            background-color: #f9f9f9;
+        }
+        .review-resequence-item .resequence-letter {
+            font-weight: bold;
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+        .review-resequence-item .resequence-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-grow: 1;
+        }
+        .review-resequence-item .resequence-text {
+            font-size: 14px;
+        }
+        .review-resequence-item .resequence-image {
+            max-width: 100px;
+            max-height: 60px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+        .label-image-container {
+            position: relative;
+            margin-top: 15px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .label-image-container img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color-medium);
+        }
+        .image-label-dot {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            background-color: rgba(220, 53, 69, 0.8);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+        }
+        .image-label-text {
+            position: absolute;
+            background-color: rgba(0, 0, 0, 0.75);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            white-space: nowrap;
+            transform: translate(-50%, calc(-100% - 20px));
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s, visibility 0.2s;
+            pointer-events: none;
+        }
+        .image-label-dot:hover .image-label-text {
+            opacity: 1;
+            visibility: visible;
+        }
+        .recording-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid var(--border-color-medium);
+            border-radius: var(--border-radius-md);
+            background-color: #f7f9fc;
+            margin-top: 10px;
+        }
+        .recording-section video,
+        .recording-section audio {
+            width: 100%;
+            max-width: 480px;
+            height: auto;
+            background-color: #000;
+            border-radius: var(--border-radius-sm);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .recording-section .no-recording-message {
+            color: var(--text-color-muted);
+            font-style: italic;
+        }
+        
+        /* --- NEW: Candidate View Interactive Styles --- */
+        .candidate-draggable {
+            cursor: grab;
+            transition: box-shadow 0.2s, background-color 0.2s;
+        }
+        .candidate-draggable.dragging {
+            opacity: 0.5;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .classification-drop-zone.drag-over {
+            background-color: #e0e7ff;
+            border-color: var(--primary-color-light);
+        }
+        .review-resequence-item.draggable {
+            cursor: grab;
+        }
+        .review-resequence-item.drag-over {
+            background-color: #e0e7ff;
+        }
+
+        /* --- NEW: Sentence Response Review Styles --- */
+        .description-review-container {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color-light);
+        }
+
+        .description-review-box {
+            background-color: #f1f5f9; /* Light grey background */
+            border-radius: var(--border-radius-md);
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .listen-to-description-btn {
+            background-color: #007bff; /* Blue from screenshot */
+            color: var(--text-color-light);
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--border-radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .listen-to-description-btn:hover {
+            background-color: #0056b3; /* Darker blue */
+        }
+
+        @media (max-width: 1200px) {
+            .filter-controls {
+                justify-content: flex-start;
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .card-stats { display: none; }
+        }
+
+        @media (max-width: 768px) {
+             .header { flex-direction: column; align-items: flex-start; height: auto; padding-bottom: 10px; }
+             .breadcrumb { margin-bottom: 10px; flex-wrap: wrap; }
+             .status { width: 100%; justify-content: space-between; margin-top:10px; }
+             .library-header { flex-direction: column; align-items: flex-start; gap: 10px;}
+             .filter-controls { flex-direction: column; align-items: stretch; }
+             .search-container, #library-search-input { width: 100%; }
+             .assessment-card { height: auto; flex-direction: column; align-items: flex-start; padding: 15px; }
+             .card-main-content { width: 100%; }
+             .card-footer { width: 100%; justify-content: flex-start; margin-top: 15px; }
+             .card-stats { display: flex; width: 100%; justify-content: space-between; margin: 15px 0 0 0; padding-top: 15px; border-top: 1px solid var(--border-color-light);}
+        }
+    </style>
+</head>
+<body>
+    <!-- Consistent Header -->
+    <div class="top-header">
+        <div class="brand-title"  >
+            <span class="brand-title-text"onclick=redirectFDI() >FDI</span>
+            <div class="header-top-icons">
+                <!-- UPDATED: Profile Menu Container -->
+                <div class="profile-menu-container" id="profileMenuContainer">
+                <div class="profile-avatar">{% if employer %}
+                  {{ employer.first_name|slice:":1" }}{{ employer.last_name|slice:":1" }}
+               {% else %}
+                   G
+               {% endif %}
+        </div>
+            <!-- <i class="fas fa-question-circle profile-help-icon" id="helpIcon"></i> -->
+ 
+            <div class="profile-dropdown" id="profileDropdown">
+                <div class="profile-dropdown-header">
+                    {% if employer %}
+                        <span>{{ employer.first_name }}</span><br>
+                        <small>{{ employer.email }}</small><br>
+                        <small>{{ employer.organization_name }}</small>
+                    {% else %}
+                        <span>Guest</span><br>
+                        <small>Not Logged In</small>
+                    {% endif %}
+                </div>
+                    <a href="/company-profile/" class="profile-dropdown-item">
+                        <i class="fas fa-building"></i> Company Profile
+                    </a>
+                    <a href="/team-members/" class="profile-dropdown-item">
+                        <i class="fas fa-users"></i> Team Members
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-envelope"></i> Email Templates
+                    </a>
+                    <a href="/question-library/" class="profile-dropdown-item">
+                        <i class="fas fa-question-circle"></i> Connect Question Library
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-chart-bar"></i> Plan Usage
+                    </a>
+                    <a href="/setting/" class="profile-dropdown-item">
+                        <i class="fas fa-cog"></i> Setting Options
+                    </a>
+                    <a href="#" class="profile-dropdown-item">
+                        <i class="fas fa-user-circle"></i> My Account
+                    </a>
+                    <a href="/logout/" class="profile-dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+ 
+                <div class="recycle-bin-icon-container" id="recycleBinContainer">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span class="recycle-bin-item-count" id="recycle-bin-item-count-display">0</span>
+                </div>
+                <i id="helpIcon"></i>
+            </div>
+        </div>
+
+        <div class="header">
+          <!-- UPDATED: Breadcrumb with Back button -->
+          <div class="breadcrumb">
+            <span class="breadcrumb-link" onclick="history.back()">
+                <i class="fas fa-arrow-left"></i> Back
+            </span>
+            <span class="breadcrumb-page-title">Assessment Library</span>
+          </div>
+
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="library-container">
+        <div class="library-header">
+            <h1>My Assessment Library</h1>
+            <div class="filter-controls">
+                <!-- Date Filter Section -->
+                <div class="date-filter-container">
+                    <label for="from-date">From:</label>
+                    <input type="date" id="from-date">
+                    <label for="to-date">To:</label>
+                    <input type="date" id="to-date">
+                    <button class="clear-dates-btn" id="clear-dates-btn">Clear</button>
+                </div>
+                <!-- Search Bar Section -->
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="library-search-input" placeholder="Search by assessment name...">
+                    <!-- NEW: Clear search button -->
+                    <button class="clear-search-btn" id="clear-search-btn" style="display: none;">&times;</button>
+                </div>
+            </div>
+        </div>
+        <div class="assessment-library-grid">
+            {% if assessments %}
+                {% for assessment in assessments %}
+                    <div class="assessment-card" data-id="{{ assessment.id }}">
+                        <div class="card-main-content">
+                            <div class="card-icon">
+                                {{ assessment.display_name|slice:":2"|upper }}
+                            </div>
+                            <div class="card-title-section">
+                                <div>
+                                    <h2 class="card-title" title="{{ assessment.display_name }}">
+                                        <span>{{ assessment.display_name }}</span>
+                                    </h2>
+                                    <p class="card-date">Created on: {{ assessment.created_at|date:"F d, Y" }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-stats">
+                            <div class="stat-item"><span class="stat-value">{{ assessment.total_questions }}</span> Questions</div>
+                            <div class="stat-item"><span class="stat-value">{{ assessment.total_time_min }}</span> Total Time</div>
+                            <div class="stat-item"><span class="stat-value">{{ assessment.total_points }}</span> Total Points</div>
+                        </div>
+                        <div class="card-footer">
+                            <!-- Example: link to detail page -->
+                            <a href="{% url 'manual_candidate_preview' assessment.id %}" class="card-action-btn icon-only view-interviewer" title="Candidate Preview">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <!-- NEW: Add trash icon next to the eye -->
+                            <button class="card-action-btn icon-only delete" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-library-message">
+                    <h2>Your Assessment Library is Empty</h2>
+                    <p>Create a new assessment to see it here.</p>
+                </div>
+            {% endif %}
+        </div>
+        <div class="pagination-container" id="pagination-container">
+            <!-- Pagination buttons will be injected here -->
+        </div>
+    </main>
+
+    <!-- NEW: Assessment Review Page Container -->
+    <div id="library-review-page-container">
+        <div class="review-header">
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <button class="card-action-btn" id="backToLibraryBtn" style="background-color: #6c757d; color: white; border-color: #6c757d; min-width: auto; padding: 10px 18px; font-size: 14px; line-height: 1;">
+                    <i class="fas fa-arrow-left" style="margin-right: 8px;"></i> Back to Library
+                </button>
+                <h2 id="review-page-title">Assessment Details</h2>
+            </div>
+        </div>
+        <div id="selected-questions-display">
+            <!-- Questions will be dynamically injected here -->
+            {% if selected_assessment and selected_assessment.questions %}
+                {% for q in selected_assessment.questions %}
+                <div class="modal-question-item">
+                    <h4>Q{{ forloop.counter }}. {{ q.text }}</h4>
+                    {% if q.question_type == "Multiple Choice" or q.question_type == "MCQ" %}
+                        <ul class="modal-options-list">
+                        {% for option in q.options %}
+                            <li>
+                                <input type="radio" name="question_{{ forloop.parentloop.counter0 }}" value="{{ forloop.counter0 }}" disabled>
+                                <label>{{ option }}</label>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% elif q.question_type == "Multiple Selection" %}
+                        <ul class="modal-options-list">
+                        {% for option in q.options %}
+                            <li>
+                                <input type="checkbox" name="question_{{ forloop.parentloop.counter0 }}" value="{{ forloop.counter0 }}" disabled>
+                                <label>{{ option }}</label>
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+
+
+    <!-- Recycle Bin Modal -->
+    <div class="modal-overlay" id="recycleBinModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Recycle Bin</h2>
+                <button class="modal-close-btn" data-modal-id="recycleBinModal">&times;</button>
+            </div>
+            <div class="modal-body" id="recycleBinBodyContent">
+                <!-- Recycled items will be injected here -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // --- DOM Elements ---
+        const profileMenuContainer = document.getElementById('profileMenuContainer');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const recycleBinContainer = document.getElementById('recycleBinContainer');
+        const grid = document.querySelector('.assessment-library-grid');
+        const paginationContainer = document.getElementById('pagination-container');
+        const searchInput = document.getElementById('library-search-input');
+        const fromDateInput = document.getElementById('from-date');
+        const toDateInput = document.getElementById('to-date');
+        const clearDatesBtn = document.getElementById('clear-dates-btn');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+        const mainLibraryContainer = document.querySelector('.library-container');
+        const reviewPageContainer = document.getElementById('library-review-page-container');
+        const backToLibraryBtn = document.getElementById('backToLibraryBtn');
+        const recycleBinBody = document.getElementById('recycleBinBodyContent');
+
+        // --- Local Storage Keys and Constants ---
+        const RECYCLE_BIN_STORAGE_KEY = 'assessmentRecycleBin';
+        const DELETION_PERIOD_DAYS = 30;
+if (profileMenuContainer) {
+            profileMenuContainer.addEventListener('click', function(event) {
+                event.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+        }
+ 
+        // Close profile dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            if (profileMenuContainer && !profileMenuContainer.contains(event.target)) {
+                profileDropdown.classList.remove('show');
+            }
+        });
+ 
+ 
+        
+        // --- DELEGATED EVENT LISTENERS ---
+        grid.addEventListener('click', function(event) {
+            const deleteButton = event.target.closest('.delete');
+            if (deleteButton) {
+                const card = event.target.closest('.assessment-card');
+                const assessmentId = card.dataset.id;
+                deleteAssessment(assessmentId, card);
+            }
+        });
+
+        recycleBinBody.addEventListener('click', function(event) {
+            const target = event.target;
+            const assessmentId = target.closest('[data-id]')?.dataset.id;
+
+            if (target.closest('.restore')) {
+                restoreAssessment(assessmentId);
+            } else if (target.closest('.delete')) {
+                permanentlyDeleteAssessment(assessmentId);
+            } else if (target.id === 'bulkRestoreBtn') {
+                restoreSelectedAssessments();
+            } else if (target.id === 'bulkDeleteBtn') {
+                permanentlyDeleteSelectedAssessments();
+            } else if (target.matches('.row-checkbox') || target.id === 'selectAllCheckbox') {
+                updateBulkButtonsState();
+            }
+        });
+
+
+        // Listen for changes on any filter control
+        searchInput.addEventListener('input', () => {
+            clearSearchBtn.style.display = searchInput.value.length > 0 ? 'block' : 'none';
+            filterAssessments();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearSearchBtn.style.display = 'none';
+            filterAssessments();
+        });
+
+        fromDateInput.addEventListener('input', () => {
+            if (fromDateInput.value) {
+                toDateInput.disabled = false;
+                toDateInput.min = fromDateInput.value;
+                if (toDateInput.value && toDateInput.value < fromDateInput.value) {
+                    toDateInput.value = '';
+                }
+            } else {
+                toDateInput.disabled = true;
+                toDateInput.value = '';
+                toDateInput.min = '';
+            }
+            filterAssessments();
+        });
+
+        toDateInput.addEventListener('input', () => {
+             filterAssessments();
+        });
+
+        clearDatesBtn.addEventListener('click', () => {
+            fromDateInput.value = '';
+            toDateInput.value = '';
+            toDateInput.min = ''; 
+            toDateInput.disabled = true;
+            filterAssessments();
+        });
+
+        backToLibraryBtn.addEventListener('click', hideReviewMode);
+
+
+        // --- Generic Modal Control ---
+        document.querySelectorAll('.modal-close-btn').forEach(btn => {
+            btn.addEventListener('click', () => closeModal(btn.dataset.modalId));
+        });
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    closeModal(overlay.id);
+                }
+            });
+        });
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('visible');
+                document.body.classList.add('modal-open');
+            }
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('visible');
+                document.body.classList.remove('modal-open');
+            }
+        }
+
+        /**
+         * Filters assessments based on search and date inputs.
+         */
+        function filterAssessments() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+            const fromDateStr = fromDateInput.value;
+            const toDateStr = toDateInput.value;
+            const assessmentCards = grid.querySelectorAll('.assessment-card');
+
+            assessmentCards.forEach(card => {
+                const title = card.querySelector('.card-title span').textContent.toLowerCase();
+                const dateText = card.querySelector('.card-date').textContent;
+                const cardDate = new Date(dateText.replace('Created on: ', ''));
+
+                const matchesSearch = title.includes(searchTerm);
+                
+                let matchesDate = true;
+                if (fromDateStr || toDateStr) {
+                    cardDate.setHours(0, 0, 0, 0); 
+
+                    if(fromDateStr){
+                        const startDate = new Date(fromDateStr);
+                        startDate.setMinutes(startDate.getMinutes() + startDate.getTimezoneOffset());
+                         if(cardDate < startDate) matchesDate = false;
+                    }
+                    if(toDateStr){
+                        const endDate = new Date(toDateStr);
+                        endDate.setMinutes(endDate.getMinutes() + endDate.getTimezoneOffset());
+                        if(cardDate > endDate) matchesDate = false;
+                    }
+                }
+
+                if (matchesSearch && matchesDate) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+
+        /**
+         * Moves an assessment from the main library to the recycle bin.
+         * @param {string} assessmentId - The ID of the assessment to delete.
+         * @param {HTMLElement} cardElement - The card element to remove from the view.
+         */
+        function deleteAssessment(assessmentId, cardElement) {
+            // Call Django endpoint to soft-delete in DB
+            fetch(`/delete-assessment/${assessmentId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    // Remove from UI and optionally add to localStorage Recycle Bin
+                    cardElement.remove();
+                    updateRecycleBinCount();
+                } else {
+                    alert('Failed to delete assessment from database.');
+                }
+            })
+            .catch(() => alert('Error deleting assessment.'));
+        }
+
+        // --- Review Mode Functions ---
+        function displayAssessmentInReviewMode(assessmentId, viewMode = 'interviewer') {
+            // This function would fetch full assessment data from Django via AJAX
+            // to build the detailed review page.
+            console.log(`Displaying assessment ${assessmentId} in ${viewMode} mode.`);
+            mainLibraryContainer.style.display = 'none';
+            reviewPageContainer.style.display = 'block';
+        }
+
+        function hideReviewMode() {
+            mainLibraryContainer.style.display = 'block';
+            reviewPageContainer.style.display = 'none';
+        }
+
+
+        // --- Recycle Bin Functions ---
+        function openRecycleBin() {
+            fetch('/get-deleted-assessments/')
+                .then(res => res.json())
+                .then(data => {
+                    const assessments = data.assessments || [];
+                    recycleBinBody.innerHTML = '';
+                    if (assessments.length === 0) {
+                        recycleBinBody.innerHTML = `<div class="empty-library-message"><h2>Recycle Bin is Empty</h2><p>Items deleted in the last 30 days will appear here.</p></div>`;
+                    } else {
+                        let table = `<table class="recycle-bin-table"><thead>
+                            <tr><th>Assessment</th><th>Deleted At</th><th>Questions</th><th>Points</th><th>Time</th><th>Actions</th></tr>
+                        </thead><tbody>`;
+                        assessments.forEach(item => {
+                            table += `<tr data-id="${item.id}">
+                                <td>${item.name}</td>
+                                <td>${item.deleted_at}</td>
+                                <td>${item.total_questions}</td>
+                                <td>${item.total_points}</td>
+                                <td>${item.total_time} min</td>
+                                <td>
+                                    <button class="card-action-btn restore" onclick="restoreAssessment(${item.id})">Restore</button>
+                                </td>
+                            </tr>`;
+                        });
+                        table += '</tbody></table>';
+                        recycleBinBody.innerHTML = table;
+                    }
+                    openModal('recycleBinModal');
+                });
+        }
+
+        if (recycleBinContainer) {
+            recycleBinContainer.addEventListener('click', openRecycleBin);
+        }
+
+        function updateBulkButtonsState() {
+            const selectedCount = recycleBinBody.querySelectorAll('.row-checkbox:checked').length;
+            const bulkRestoreBtn = recycleBinBody.querySelector('#bulkRestoreBtn');
+            const bulkDeleteBtn = recycleBinBody.querySelector('#bulkDeleteBtn');
+            const selectionCountSpan = recycleBinBody.querySelector('#selectionCount');
+            const selectAllCheckbox = recycleBinBody.querySelector('#selectAllCheckbox');
+            const totalCheckboxes = recycleBinBody.querySelectorAll('.row-checkbox').length;
+
+            if (selectionCountSpan) {
+                 selectionCountSpan.textContent = `${selectedCount} selected`;
+            }
+           
+            if(bulkRestoreBtn && bulkDeleteBtn){
+                const anySelected = selectedCount > 0;
+                bulkRestoreBtn.disabled = !anySelected;
+                bulkDeleteBtn.disabled = !anySelected;
+            }
+
+            if(selectAllCheckbox){
+                 selectAllCheckbox.checked = selectedCount === totalCheckboxes && totalCheckboxes > 0;
+            }
+        }
+
+        function getSelectedIds() {
+            const selectedCheckboxes = recycleBinBody.querySelectorAll('.row-checkbox:checked');
+            return Array.from(selectedCheckboxes).map(cb => cb.closest('tr').dataset.id);
+        }
+
+        function restoreSelectedAssessments() {
+            const idsToRestore = getSelectedIds();
+            if (idsToRestore.length === 0) return;
+            idsToRestore.forEach(id => restoreAssessment(id, true)); // Pass flag to prevent multiple reloads
+            window.location.reload(); // Reload once after all are processed
+        }
+
+        function permanentlyDeleteSelectedAssessments() {
+            const idsToDelete = getSelectedIds();
+            if (idsToDelete.length === 0) return;
+            idsToDelete.forEach(id => permanentlyDeleteAssessment(id, true)); // Pass flag to prevent multiple re-renders
+            openRecycleBin(); // Re-render the bin once after all are deleted
+        }
+
+        function restoreAssessment(assessmentId, isBulk = false) {
+            fetch(`/assessments/${assessmentId}/restore/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'ok') {
+                    openRecycleBin(); // Refresh bin
+                    window.location.reload(); // Optionally reload main list
+                } else {
+                    alert('Failed to restore assessment.');
+                }
+            });
+        }
+        
+        function permanentlyDeleteAssessment(assessmentId, isBulk = false) {
+            let bin = getFromStorage(RECYCLE_BIN_STORAGE_KEY, []); 
+            const updatedBin = bin.filter(item => item.assessmentId !== assessmentId);
+            setToStorage(RECYCLE_BIN_STORAGE_KEY, updatedBin);
+
+            if (!isBulk) {
+                openRecycleBin(); // Re-render the modal
+                updateRecycleBinCount();
+            }
+        }
+
+        function updateRecycleBinCount() {
+            const bin = getFromStorage(RECYCLE_BIN_STORAGE_KEY, []);
+            const countDisplay = document.getElementById('recycle-bin-item-count-display');
+            if (countDisplay) {
+                countDisplay.textContent = bin.length;
+                countDisplay.style.display = bin.length > 0 ? 'block' : 'none';
+            }
+        }
+
+        // --- Utility Functions ---
+        function getFromStorage(key, defaultValue = []) {
+            const storedValue = localStorage.getItem(key);
+            if (storedValue) {
+                try {
+                    const parsed = JSON.parse(storedValue);
+                    return Array.isArray(parsed) ? parsed : defaultValue;
+                } catch(e) { console.error(`Error parsing JSON from ${key}:`, e); }
+            }
+            return defaultValue;
+        }
+
+        function setToStorage(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        // --- Initial Call ---
+        toDateInput.disabled = true;
+        updateRecycleBinCount();
+    });
+
+    document.getElementById('saveToLibraryBtn').addEventListener('click', function() {
+    // Collect assessment data from your form or page
+    const assessmentName = document.getElementById('assessment-name-input').value.trim();
+    // Collect questions from your builder (adjust as needed)
+    const questions = getQuestionsFromBuilder(); // You should have a function for this
+
+    fetch('/save-assessment/', {
+    method: 'POST',
+    headers: {
+        'X-CSRFToken': getCookie('csrftoken')
+    },
+    body: JSON.stringify({
+        name: assessmentName,      // <-- Add this line!
+        questions: questions
+    })
+})
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            // Redirect to library or show success
+            window.location.href = '/assessment-library/';
+        } else {
+            alert('Error saving assessment');
+        }
+    });
+});
+
+// Helper to get CSRF token (if not already present)
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+    function redirectFDI(){
+        window.location.href="/home/";
+    }
+    </script>
+    <script>
+    // Remove trailing numeric suffixes from assessment card titles for display only
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.card-title span').forEach(function(span){
+            try {
+                // Remove patterns like ' - 12345', '_12345', ' 12345' at end of name
+                span.textContent = span.textContent.replace(/[\s_-]*\d{3,}\s*$/,'').trim();
+            } catch (e) { /* ignore */ }
+        });
+    });
+    </script>
+    </script>
+</body>
+</html>

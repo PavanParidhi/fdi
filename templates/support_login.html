@@ -1,0 +1,579 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Support Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* General Body and Animation Styles */
+    body {
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: linear-gradient(-45deg, #6b7280, #374151, #111827, #1f2937);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+    }
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+    
+    /* Custom Fonts */
+    .font-brand {
+      font-family: 'Caveat', cursive;
+      font-size: 6rem; /* Equivalent to text-8xl */
+    }
+
+    /* Main Container */
+    #auth-container {
+      width: 100%;
+      max-width: 64rem; /* max-w-4xl */
+      margin: auto;
+      transition: all 0.5s ease-in-out;
+    }
+
+    /* Card Layout */
+    .auth-card {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-radius: 0.75rem; /* rounded-xl */
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); /* shadow-2xl */
+      overflow: hidden;
+      background-color: #ffffff;
+    }
+
+    /* Form Section (Left side of cards) */
+    .form-section {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 500px;
+    }
+    .form-section.login-section {
+      background-color: #1f2937; /* bg-slate-800 */
+      color: #ffffff;
+    }
+    
+    /* Image Section (Right side of cards) */
+    .image-section {
+      position: relative;
+      min-height: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .image-section img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+    }
+    .image-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+    }
+    .image-content {
+       position: relative;
+       display: flex;
+       flex-direction: column;
+       align-items: center;
+       justify-content: center;
+       height: 100%;
+       padding: 2rem;
+       text-align: center;
+    }
+
+    /* Specific Section Styles */
+    .login-image-section { background: linear-gradient(to bottom right, #4f46e5, #7c3aed); } /* from-indigo-600 to-purple-700 */
+    .login-image-section .image-overlay { background-color: rgba(30, 41, 59, 0.2); } /* bg-slate-900/20 */
+    .login-image-section .image-content { color: #ffffff; }
+
+    .register-image-section .image-overlay { background-color: rgba(250, 204, 21, 0.3); } /* bg-yellow-400/30 */
+    .register-image-section .image-content { color: #78350f; } /* text-yellow-900 */
+    
+    /* Fallback styles for when image fails */
+    .image-fallback {
+      display: none;
+      position: absolute;
+      inset: 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      color: white;
+      text-align: center;
+      background: linear-gradient(to bottom right, #4f46e5, #7c3aed);
+    }
+    .fallback-icon-container {
+      width: 5rem;
+      height: 5rem;
+      margin: 0 auto 1.5rem;
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fallback-icon-container svg {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    /* Typography */
+    .title {
+      font-size: 1.875rem; /* text-3xl */
+      font-weight: 700; /* font-bold */
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      margin-bottom: 2rem;
+    }
+    .login-section .subtitle { color: #cbd5e1; } /* text-slate-300 */
+    .register-section .subtitle { color: #4b5563; } /* text-gray-600 */
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.875rem; /* text-sm */
+      font-weight: 500; /* font-medium */
+      margin-bottom: 0.5rem;
+    }
+    .login-section .form-label { color: #cbd5e1; } /* text-slate-300 */
+
+    .form-input, .form-select {
+      width: 100%;
+      border-radius: 0.5rem; /* rounded-lg */
+      padding: 0.75rem 1rem;
+      outline: none;
+      transition: box-shadow 0.2s;
+    }
+    .login-section .form-input {
+      background-color: #334155; /* bg-slate-700 */
+      border: 1px solid #475569; /* border-slate-600 */
+      color: #ffffff;
+    }
+    .login-section .form-input:focus {
+      box-shadow: 0 0 0 2px #6366f1; /* focus:ring-2 focus:ring-indigo-500 */
+    }
+    
+    .register-section .form-input, .register-section .form-select {
+      border: 1px solid #d1d5db; /* border-gray-300 */
+    }
+    .register-section .form-input:focus, .register-section .form-select:focus {
+      box-shadow: 0 0 0 2px #f59e0b; /* focus:ring-2 focus:ring-yellow-500 */
+    }
+
+    .form-input.input-error {
+        border-color: #ef4444; /* border-red-500 */
+    }
+
+    .form-select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.5rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+    }
+
+    .submit-button {
+      width: 100%;
+      color: #ffffff;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 500;
+      font-size: 1.125rem; /* text-lg */
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06); /* shadow-lg */
+    }
+    .submit-button:hover {
+        transform: translateY(-2px);
+    }
+    .login-button { background-color: #4f46e5; } /* bg-indigo-600 */
+    .login-button:hover { background-color: #4338ca; } /* hover:bg-indigo-700 */
+    .login-button:hover { box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4), 0 4px 6px -2px rgba(79, 70, 229, 0.4); } /* hover:shadow-indigo-500/40 */
+
+    .register-button { background-color: #14b8a6; } /* bg-teal-500 */
+    .register-button:hover { background-color: #0d9488; } /* hover:bg-teal-600 */
+    .register-button:hover { box-shadow: 0 10px 15px -3px rgba(20, 184, 166, 0.4), 0 4px 6px -2px rgba(20, 184, 166, 0.4); } /* hover:shadow-teal-500/40 */
+
+    /* Alert / Message Boxes */
+    .message-box {
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      border-radius: 0.375rem; /* rounded-md */
+      font-size: 0.875rem; /* text-sm */
+      border: 1px solid;
+    }
+    /* Login error */
+    .message-box.error-login { background-color: rgba(239,68,68,0.2); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+    /* Login success */
+    .message-box.success-login { background-color: rgba(34,197,94,0.2); border-color: rgba(34,197,94,0.3); color: #86efac; }
+    /* Register error */
+    .message-box.error-register { background-color: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+    /* Register success */
+    .message-box.success-register { background-color: #d1fae5; border-color: #a7f3d0; color: #065f46; }
+
+    /* Password Requirements */
+    #password-requirements {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .password-req {
+      display: flex;
+      align-items: center;
+      font-size: 0.75rem;
+    }
+    .req-icon {
+      width: 1rem; height: 1rem;
+      border-radius: 9999px;
+      border-width: 2px;
+      margin-right: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .password-req.valid .req-icon {
+      border-color: #4ade80; /* border-green-400 */
+      background-color: #4ade80; /* bg-green-400 */
+      color: #ffffff; /* text-white */
+      font-size: 0.75rem; /* text-xs */
+    }
+    .password-req.valid .req-text {
+      color: #166534; /* text-green-600 */
+    }
+    .password-req.invalid .req-icon {
+      border-color: #f87171; /* border-red-400 */
+    }
+    .password-req.invalid .req-text {
+      color: #dc2626; /* text-red-600 */
+    }
+
+    /* Error Text */
+    .error-text {
+      color: #dc2626;
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+    }
+    
+    /* Toggle Links */
+    .toggle-container {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 0.875rem;
+    }
+    .toggle-container p { color: #6b7280; } /* text-gray-600 / text-slate-400 */
+    .login-section .toggle-container p { color: #94a3b8; }
+
+    .toggle-link {
+      cursor: pointer;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .login-section .toggle-link { color: #818cf8; } /* text-indigo-400 */
+    .login-section .toggle-link:hover { color: #a5b4fc; } /* hover:text-indigo-300 */
+    .register-section .toggle-link { color: #0d9488; } /* text-teal-600 */
+    .register-section .toggle-link:hover { color: #0f766e; } /* hover:text-teal-700 */
+
+    /* View transition styles */
+    .form-view {
+      transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+    }
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn 0.6s ease-in-out forwards; }
+    .fade-out { animation: fadeOut 0.6s ease-in-out forwards; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeOut {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-10px); }
+    }
+    
+    /* Responsive Styles */
+    @media (min-width: 768px) { /* md: prefix */
+      .auth-card {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-section {
+        padding: 3rem;
+      }
+      .register-section { order: 1; }
+      .register-image-section { order: 2; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="auth-container">
+    
+    <!-- Login View -->
+    <div id="login-view" class="form-view auth-card" data-show-register="{% if show_register %}true{% else %}false{% endif %}">
+      <div class="form-section login-section">
+        <h1 class="title">Support Login</h1>
+        <p class="subtitle">Sign in to access your tickets</p>
+        
+        {% if error and not show_register %}
+          <div class="message-box error-login">{{ error }}</div>
+        {% endif %}
+        {% if success and not show_register %}
+          <div class="message-box success-login">{{ success }}</div>
+        {% endif %}
+
+        <form method="post" action="{% url 'support_login' %}">
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="login">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input name="email" type="email" required class="form-input" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" required class="form-input" placeholder="••••••••" />
+          </div>
+          <div style="margin-top: 2rem;">
+            <button type="submit" class="submit-button login-button">Sign In</button>
+          </div>
+          <div class="toggle-container">
+            <p>Not registered? <span id="show-register-link" class="toggle-link">Create an account</span></p>
+          </div>
+        </form>
+      </div>
+      <div class="image-section login-image-section">
+        <img src="{% static 'support_login_logo.png' %}" alt="Support agent with headset"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+        <div class="image-fallback">
+          <div class="fallback-icon-container">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192L5.636 18.364M12 2.25a9.75 9.75 0 100 19.5 9.75 9.75 0 000-19.5z"></path></svg>
+          </div>
+          <h2 class="title">World-Class Support</h2>
+          <p>Available 24/7 to help you with any issue.</p>
+        </div>
+        <div class="image-overlay"></div>
+        <div class="image-content">
+          <h2 class="title">World-Class Support</h2>
+          <p style="max-width: 280px;">Available 24/7 to help you with any issue.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Register View -->
+    <div id="register-view" class="form-view hidden auth-card">
+      <div class="form-section register-section">
+        <h1 class="title" style="color: #1f2937;">Register for our Service</h1>
+        <p class="subtitle">And get access to our support portal.</p>
+        
+        {% if error and show_register %}
+          <div class="message-box error-register">{{ error }}</div>
+        {% endif %}
+        {% if success and show_register %}
+          <div class="message-box success-register">{{ success }}</div>
+        {% endif %}
+
+        <form method="post" action="{% url 'support_login' %}">
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="register">
+          <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <input name="name" type="text" required class="form-input" placeholder="Full Name" />
+            <input name="email" type="email" required class="form-input" placeholder="Email Address" />
+            <select name="role" class="form-select">
+              <option value="agent">Support Agent</option>
+            </select>
+            <input type="password" name="password" required class="form-input" placeholder="Password" />
+            <div id="password-length-error" class="error-text hidden"></div>
+            
+            <div class="hidden" id="password-requirements">
+              <div class="password-req invalid" id="req-length"><span class="req-icon" id="req-length-icon">✗</span><span class="req-text" id="req-length-text">8-15 characters</span></div>
+              <div class="password-req invalid" id="req-uppercase"><span class="req-icon" id="req-uppercase-icon">✗</span><span class="req-text" id="req-uppercase-text">One uppercase letter</span></div>
+              <div class="password-req invalid" id="req-lowercase"><span class="req-icon" id="req-lowercase-icon">✗</span><span class="req-text" id="req-lowercase-text">One lowercase letter</span></div>
+              <div class="password-req invalid" id="req-number"><span class="req-icon" id="req-number-icon">✗</span><span class="req-text" id="req-number-text">One number</span></div>
+              <div class="password-req invalid" id="req-special"><span class="req-icon" id="req-special-icon">✗</span><span class="req-text" id="req-special-text">One special character (@$!%*?&)</span></div>
+            </div>
+            
+            <input type="password" name="confirm_password" required class="form-input" placeholder="Confirm Password" />
+            <div id="confirm-password-error" class="error-text hidden"></div>
+          </div>
+          <div style="margin-top: 2rem;">
+            <button type="submit" class="submit-button register-button">Create Account</button>
+          </div>
+          <div class="toggle-container">
+            <p>Already have an account? <span id="show-login-link" class="toggle-link">Login here</span></p>
+          </div>
+        </form>
+      </div>
+      <div class="image-section register-image-section">
+        <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=2069&auto=format&fit=crop" alt="Team collaborating">
+        <div class="image-overlay"></div>
+        <div class="image-content">
+          <h2 class="font-brand">welcome</h2>
+          <p style="margin-top: 0.5rem; font-size: 1.25rem; font-weight: 500;">Join our community today!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const loginView = document.getElementById('login-view');
+      const registerView = document.getElementById('register-view');
+      const showRegisterLink = document.getElementById('show-register-link');
+      const showLoginLink = document.getElementById('show-login-link');
+      
+      const registerForm = registerView.querySelector('form');
+      const registerPasswordInput = registerView.querySelector('input[name="password"]');
+      const confirmPasswordInput = registerView.querySelector('input[name="confirm_password"]');
+      const confirmPasswordError = document.getElementById('confirm-password-error');
+      const passwordLengthError = document.getElementById('password-length-error');
+      const passwordRequirements = document.getElementById('password-requirements');
+
+      // Password validation functions
+      const validations = {
+        length: (p) => p.length >= 8 && p.length <= 15,
+        uppercase: (p) => /[A-Z]/.test(p),
+        lowercase: (p) => /[a-z]/.test(p),
+        number: (p) => /\d/.test(p),
+        special: (p) => /[@$!%*?&]/.test(p),
+      };
+
+      function validateAll(password) {
+        return Object.values(validations).every(func => func(password));
+      }
+      
+      function updateRequirementUI(requirementId, isValid) {
+        const reqElement = document.getElementById(`req-${requirementId}`);
+        if (reqElement) {
+          reqElement.classList.toggle('valid', isValid);
+          reqElement.classList.toggle('invalid', !isValid);
+          document.getElementById(`req-${requirementId}-icon`).textContent = isValid ? '✓' : '✗';
+        }
+      }
+      
+      function validateRegisterPasswords() {
+        const password = registerPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        // Check overall password length for a specific message
+        let isLengthValid = true;
+        if (password.length > 0) {
+          if (password.length < 8) {
+            passwordLengthError.textContent = 'Password must be at least 8 characters long';
+            passwordLengthError.classList.remove('hidden');
+            registerPasswordInput.classList.add('input-error');
+            isLengthValid = false;
+          } else if (password.length > 15) {
+            passwordLengthError.textContent = 'Password must not exceed 15 characters';
+            passwordLengthError.classList.remove('hidden');
+            registerPasswordInput.classList.add('input-error');
+            isLengthValid = false;
+          }
+        } 
+        if (isLengthValid) {
+            passwordLengthError.classList.add('hidden');
+            if (password.length > 0) registerPasswordInput.classList.remove('input-error');
+        }
+        
+        // Update individual requirement indicators
+        for (const key in validations) {
+          updateRequirementUI(key, validations[key](password));
+        }
+        
+        // Validate password confirmation
+        if (confirmPassword && password !== confirmPassword) {
+          confirmPasswordError.textContent = 'Passwords do not match';
+          confirmPasswordError.classList.remove('hidden');
+          confirmPasswordInput.classList.add('input-error');
+        } else {
+          confirmPasswordError.classList.add('hidden');
+          confirmPasswordInput.classList.remove('input-error');
+        }
+      }
+      
+      if (registerPasswordInput) {
+        registerPasswordInput.addEventListener('focus', () => passwordRequirements.classList.remove('hidden'));
+        registerPasswordInput.addEventListener('blur', () => {
+          if (registerPasswordInput.value === '') {
+             passwordRequirements.classList.add('hidden');
+          }
+        });
+        registerPasswordInput.addEventListener('input', validateRegisterPasswords);
+      }
+      
+      if (confirmPasswordInput) {
+        confirmPasswordInput.addEventListener('input', validateRegisterPasswords);
+      }
+      
+      if (registerForm) {
+        registerForm.addEventListener('submit', function(e) {
+          const password = registerPasswordInput.value;
+          const confirmPassword = confirmPasswordInput.value;
+          
+          if (!validateAll(password)) {
+            e.preventDefault();
+            // The visual cues are enough, alert is intrusive
+            registerPasswordInput.focus();
+            return;
+          }
+          
+          if (password !== confirmPassword) {
+            e.preventDefault();
+            confirmPasswordError.textContent = 'Passwords do not match';
+            confirmPasswordError.classList.remove('hidden');
+            confirmPasswordInput.classList.add('input-error');
+            confirmPasswordInput.focus();
+          }
+        });
+      }
+      
+      function switchView(viewToShow, viewToHide) {
+        viewToHide.classList.add('fade-out');
+        viewToHide.addEventListener('animationend', function handler() {
+          viewToHide.classList.add('hidden');
+          viewToHide.classList.remove('fade-out');
+          viewToShow.classList.remove('hidden');
+          viewToShow.classList.add('fade-in');
+          viewToShow.addEventListener('animationend', () => viewToShow.classList.remove('fade-in'), { once: true });
+        }, { once: true });
+      }
+
+      showRegisterLink.addEventListener('click', () => switchView(registerView, loginView));
+      showLoginLink.addEventListener('click', () => switchView(loginView, registerView));
+
+      // Initial view setup based on Django context
+      if (loginView.getAttribute('data-show-register') === 'true') {
+        loginView.classList.add('hidden');
+        registerView.classList.remove('hidden');
+      } else {
+        registerView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
